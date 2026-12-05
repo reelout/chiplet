@@ -1,0 +1,6 @@
+{
+  "package.json": "sort-package-json",
+  "*.{css,js,jsx,ts,tsx}": "stylelint --fix",
+  "*.{js,jsx,ts,tsx}": "eslint --fix",
+  "*": "prettier --write --ignore-unknown"
+}

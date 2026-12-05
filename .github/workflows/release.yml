@@ -1,0 +1,43 @@
+name: Release
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      allow-empty:
+        description: 'Release even when no releasable changes are detected.'
+        type: boolean
+        default: false
+      dry-run:
+        description: 'Preview the release without writing files, creating commits or tags, or publishing anything.'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.15'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validate
+      - run: |
+          ARGS=()
+          [ "$RELEASE_ALLOW_EMPTY" = "true" ] && ARGS+=("--allow-empty")
+          [ "$RELEASE_DRY_RUN" = "true" ] && ARGS+=("--dry-run")
+          pnpm reelout "${ARGS[@]}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_ALLOW_EMPTY: ${{ inputs.allow-empty }}
+          RELEASE_DRY_RUN: ${{ inputs.dry-run }}
