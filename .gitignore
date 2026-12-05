@@ -3,7 +3,6 @@
 .DS_Store
 .agents
 .env.local
-.rollup.cache
 .vercel
 .vitest
 __screenshots__
