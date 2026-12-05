@@ -1,0 +1,9 @@
+{
+  "htmlWhitespaceSensitivity": "ignore",
+  "jsxSingleQuote": true,
+  "printWidth": 100,
+  "quoteProps": "preserve",
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "es5"
+}

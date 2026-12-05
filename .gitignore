@@ -1,0 +1,14 @@
+*.pem
+*.tsbuildinfo
+.DS_Store
+.agents
+.env.local
+.rollup.cache
+.vercel
+.vitest
+__screenshots__
+coverage
+dist
+node_modules
+storybook-static
+test-results
