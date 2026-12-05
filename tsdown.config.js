@@ -8,12 +8,12 @@ export default defineConfig({
   unbundle: true,
   dts: { sourcemap: true },
   outputOptions: {
-    // In unbundle mode, a compiled 'theme.css.ts' module has
-    // chunkInfo.name 'theme.css' and would emit 'theme.css.mjs'. That
-    // filename matches the cssFileFilter of a consumer's vanilla-extract
+    // In unbundle mode, a compiled vanilla-extract module such as
+    // 'Button.css.ts' has chunkInfo.name 'Button.css' and would emit
+    // 'Button.css.mjs'. That filename matches the cssFileFilter of a consumer's vanilla-extract
     // plugin (/\.css\.(js|cjs|mjs|jsx|ts|tsx)(\?used)?$/), so the consumer's
     // plugin would re-process the compiled file and fail with
-    // 'Invalid exports'. Emitting 'theme.css.vanilla.mjs' instead keeps the
+    // 'Invalid exports'. Emitting 'Button.css.vanilla.mjs' instead keeps the
     // file out of that filter while still marking it as compiled
     // vanilla-extract output. chunkFileNames follows the same rule for the
     // rare shared chunk.
