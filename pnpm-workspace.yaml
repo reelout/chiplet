@@ -1,0 +1,97 @@
+allowBuilds:
+  core-js: false
+  esbuild: true
+
+catalog:
+  '@commitlint/cli': ^21.3.0
+  '@commitlint/config-conventional': ^21.3.0
+  '@csstools/postcss-light-dark-function': ^3.0.9
+  '@csstools/postcss-relative-color-syntax': ^4.0.17
+  '@eslint/js': ^10.0.1
+  '@floating-ui/dom': ^1.8.0
+  '@floating-ui/utils': ^0.2.12
+  '@opentelemetry/api': ^1.10.0
+  '@opentelemetry/api-logs': ^0.223.0
+  '@opentelemetry/auto-instrumentations-web': ^0.71.1
+  '@opentelemetry/exporter-logs-otlp-http': ^0.302.0
+  '@opentelemetry/exporter-metrics-otlp-http': ^0.302.0
+  '@opentelemetry/exporter-trace-otlp-http': ^0.302.0
+  '@opentelemetry/instrumentation': ^0.302.0
+  '@opentelemetry/instrumentation-long-task': ^0.70.1
+  '@opentelemetry/instrumentation-web-exception': ^0.19.1
+  '@opentelemetry/opentelemetry-browser-detector': ^0.302.0
+  '@opentelemetry/resources': ^3.1.2
+  '@opentelemetry/sdk-logs': ^3.1.2
+  '@opentelemetry/sdk-metrics': ^3.1.2
+  '@opentelemetry/sdk-trace-web': ^2.12.1
+  '@opentelemetry/semantic-conventions': ^1.45.0
+  '@storybook/addon-a11y': ^11.0.2
+  '@storybook/addon-docs': ^11.0.2
+  '@storybook/addon-links': ^11.0.2
+  '@storybook/addon-themes': ^11.0.2
+  '@storybook/addon-vitest': ^11.0.2
+  '@storybook/react-vite': ^11.0.2
+  '@svgr/rollup': ^8.1.0
+  '@testing-library/jest-dom': ^8.0.0
+  '@testing-library/react': ^16.3.3
+  '@testing-library/user-event': ^14.6.14
+  '@types/node': ^24.12.2
+  '@types/react': ^19.3.3
+  '@types/react-dom': ^19.3.0
+  '@vanilla-extract/css': ^1.21.3
+  '@vanilla-extract/recipes': ^0.5.7
+  '@vanilla-extract/rollup-plugin': ^1.5.4
+  '@vanilla-extract/vite-plugin': ^5.2.6
+  '@vitejs/plugin-react': ^6.3.1
+  '@vitest/browser-playwright': ^5.1.2
+  '@vitest/coverage-istanbul': ^5.1.2
+  clsx: ^2.1.1
+  colorjs.io: ^0.7.1
+  eslint: ^10.16.0
+  eslint-plugin-import-x: ^4.19.0
+  eslint-plugin-jsx-a11y: ^6.10.2
+  eslint-plugin-react: ^7.37.5
+  eslint-plugin-react-compiler: ^19.1.0-rc.2
+  eslint-plugin-react-hooks: ^7.1.1
+  eslint-plugin-react-refresh: ^0.5.8
+  fast-deep-equal: ^3.1.3
+  globals: ^17.15.0
+  husky: ^9.1.7
+  jsdom: ^31.0.1
+  lint-staged: ^17.6.3
+  oxc-transform-react: ^0.158.0
+  playwright: ^1.65.2
+  postcss: ^8.5.34
+  postcss-styled-syntax: ^0.7.4
+  prettier: ^3.10.2
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  reelout: ^0.18.0
+  remark-gfm: ^4.0.1
+  rimraf: ^6.1.4
+  rxjs: ^7.8.2
+  sort-package-json: ^4.1.0
+  storybook: ^11.0.2
+  stylelint: ^18.2.0
+  stylelint-config-recess-order: ^7.10.2
+  stylelint-config-standard: ^41.1.0
+  stylelint-plugin-logical-css: ^2.1.1
+  symbol-observable: ^4.0.0
+  tiny-invariant: ^1.3.3
+  tsdown: ^0.23.8
+  typescript: ^6.0.3
+  typescript-eslint: ^8.74.0
+  vite: ^8.4.1
+  vitest: ^5.1.2
+
+catalogMode: prefer
+
+catalogPrune: true
+
+engineStrict: true
+
+minimumReleaseAge: 0
+
+update:
+  ignoreDeps:
+    - '@types/node'
