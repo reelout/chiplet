@@ -1,4 +1,12 @@
 /* istanbul ignore file */
+import {
+  DarkColorScheme,
+  GlobalContainerStyle,
+  LightColorScheme,
+  theme,
+  themeClass,
+  tokenClass,
+} from '#theme'
 import addonA11y from '@storybook/addon-a11y'
 import addonDocs from '@storybook/addon-docs'
 import {
@@ -9,7 +17,8 @@ import addonLinks from '@storybook/addon-links'
 import addonThemes, { withThemeFromJSXProvider } from '@storybook/addon-themes'
 import addonVitest from '@storybook/addon-vitest'
 import { definePreview } from '@storybook/react-vite'
-import type { PropsWithChildren } from 'react'
+import clsx from 'clsx'
+import { useLayoutEffect, useMemo, type PropsWithChildren } from 'react'
 
 const _autoTheme = {}
 const _lightTheme = {}
@@ -35,7 +44,7 @@ const preview = definePreview({
     },
     docs: {
       container: (props: PropsWithChildren<DocsContainerProps>) => (
-        <div>
+        <div className={clsx(tokenClass, themeClass)}>
           <DocsContainer {...props} />
         </div>
       ),
@@ -46,6 +55,29 @@ const preview = definePreview({
       themes: { auto: _autoTheme, light: _lightTheme, dark: _darkTheme },
       defaultTheme: 'auto',
       Provider(props: PropsWithChildren<{ theme: object }>) {
+        const colorScheme = useMemo(() => {
+          switch (props.theme) {
+            case _lightTheme:
+              return LightColorScheme
+            case _darkTheme:
+              return DarkColorScheme
+            default:
+              return undefined
+          }
+        }, [props.theme])
+
+        useLayoutEffect(() => {
+          document.body.classList.add(...GlobalContainerStyle.split(' '))
+          if (colorScheme) document.body.classList.add(colorScheme)
+          document.body.style.background = theme.background
+
+          return () => {
+            document.body.classList.remove(...GlobalContainerStyle.split(' '))
+            if (colorScheme) document.body.classList.remove(colorScheme)
+            document.body.style.background = ''
+          }
+        }, [colorScheme])
+
         return props.children
       },
     }),
