@@ -2,7 +2,6 @@
 *.tsbuildinfo
 .agents
 .env.local
-.rollup.cache
 .vercel
 .vitest
 __screenshots__
