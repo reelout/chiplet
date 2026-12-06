@@ -3,10 +3,14 @@ import {
   VirtualDisabledSelector,
   VirtualFocusSelector,
 } from '#util'
-import { createVar, globalStyle, style } from '@vanilla-extract/css'
+import {
+  createVar,
+  globalStyle,
+  style,
+  type StyleRule,
+} from '@vanilla-extract/css'
 import { generateDeterministicId } from '../util/random/generateDeterministicId'
 import { theme, themeClass } from './theme.css'
-import { tokenClass } from './token.css'
 
 export const radiusVar = createVar()
 
@@ -18,10 +22,12 @@ export const ActiveSelector = `:is(:active, ${VirtualActiveSelector})`
 
 export const DisabledSelector = `:is(:disabled, ${VirtualDisabledSelector})`
 
-export const stretch: string[] = ['-webkit-fill-available', 'stretch']
+export const stretch: StyleRule['inlineSize'] = [
+  '-webkit-fill-available',
+  'stretch',
+]
 
 export const GlobalContainerStyle = style([
-  tokenClass,
   themeClass,
   {
     padding: '0',
