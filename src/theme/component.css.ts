@@ -173,30 +173,39 @@ export const component = {
     medium: semantic.sizing.icon.medium,
     large: semantic.sizing.icon.large,
     radius: semantic.radius.control,
-    border: {
-      width: semantic.border.control.width,
-      style: semantic.border.control.style,
-      color: semantic.color.foreground.tertiary,
-      colorHover: semantic.color.foreground.strong,
-      colorPressed: semantic.color.foreground.tertiary,
-      colorChecked: semantic.color.action.accent.background.default,
-      colorCheckedHover: semantic.color.action.accent.background.hover,
-      colorCheckedPressed: semantic.color.action.accent.background.pressed,
+    background: 'transparent',
+    foreground: {
+      unchecked: semantic.color.foreground.tertiary,
+      uncheckedHover: semantic.color.foreground.strong,
+      uncheckedPressed: semantic.color.foreground.tertiary,
+      checked: semantic.color.action.accent.background.default,
+      checkedHover: semantic.color.action.accent.background.hover,
+      checkedPressed: semantic.color.action.accent.background.pressed,
+      disabled: semantic.color.foreground.disabled,
     },
-    background: semantic.color.background.transparent,
-    backgroundHover: semantic.color.background.transparent,
-    backgroundPressed: semantic.color.background.transparent,
-    backgroundChecked: semantic.color.action.accent.background.default,
-    backgroundCheckedHover: semantic.color.action.accent.background.hover,
-    backgroundCheckedPressed: semantic.color.action.accent.background.pressed,
-    backgroundDisabled: semantic.color.background.disabled,
-    color: semantic.color.background.transparent,
-    colorHover: semantic.color.background.transparent,
-    colorPressed: semantic.color.background.transparent,
-    colorChecked: semantic.color.action.accent.contrast.default,
-    colorCheckedHover: semantic.color.action.accent.contrast.default,
-    colorCheckedPressed: semantic.color.action.accent.contrast.default,
-    colorDisabled: semantic.color.foreground.disabled,
+    group: {
+      gap: semantic.spacing.inline.small,
+    },
+    transition: {
+      duration: semantic.motion.duration.fast,
+      easing: semantic.motion.easing.standard.default,
+    },
+  },
+  radio: {
+    small: semantic.sizing.icon.small,
+    medium: semantic.sizing.icon.medium,
+    large: semantic.sizing.icon.large,
+    radius: semantic.radius.control,
+    background: 'transparent',
+    foreground: {
+      unchecked: semantic.color.foreground.tertiary,
+      uncheckedHover: semantic.color.foreground.strong,
+      uncheckedPressed: semantic.color.foreground.tertiary,
+      checked: semantic.color.action.accent.background.default,
+      checkedHover: semantic.color.action.accent.background.hover,
+      checkedPressed: semantic.color.action.accent.background.pressed,
+      disabled: semantic.color.foreground.disabled,
+    },
     group: {
       gap: semantic.spacing.inline.small,
     },
@@ -206,15 +215,6 @@ export const component = {
     },
   },
   dialog: {
-    small: {
-      maxWidth: semantic.sizing.container.small,
-    },
-    medium: {
-      maxWidth: semantic.sizing.container.medium,
-    },
-    large: {
-      maxWidth: semantic.sizing.container.large,
-    },
     gutter: semantic.spacing.section.medium,
     radius: semantic.radius.overlay,
     background: semantic.color.background.elevated,
@@ -370,11 +370,6 @@ export const component = {
     motion: {
       enter: semantic.motion.transition.enter.fade,
       exit: semantic.motion.transition.exit.fade,
-    },
-  },
-  radio: {
-    group: {
-      gap: semantic.spacing.inline.small,
     },
   },
   skeleton: {

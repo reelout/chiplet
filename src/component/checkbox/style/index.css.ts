@@ -30,6 +30,27 @@ const translate = createVar()
 const translateChecked = createVar()
 const transition = createVar()
 
+type ToggleTokens = {
+  small: string
+  medium: string
+  large: string
+  radius: string
+  background: string
+  foreground: {
+    unchecked: string
+    uncheckedHover: string
+    uncheckedPressed: string
+    checked: string
+    checkedHover: string
+    checkedPressed: string
+    disabled: string
+  }
+  transition: {
+    duration: string
+    easing: string
+  }
+}
+
 export const CheckboxGroupStyle = style({
   vars: {
     [gap]: theme.checkbox.group.gap,
@@ -54,105 +75,114 @@ export const RadioGroupStyle = style({
   border: 'unset',
 })
 
-export const CheckboxStyle = recipe({
-  base: {
-    vars: {
-      [color]: theme.checkbox.border.color,
-      [colorHover]: theme.checkbox.border.colorHover,
-      [colorPressed]: theme.checkbox.border.colorPressed,
-      [colorChecked]: theme.checkbox.border.colorChecked,
-      [colorCheckedHover]: theme.checkbox.border.colorCheckedHover,
-      [colorCheckedPressed]: theme.checkbox.border.colorCheckedPressed,
-      [colorDisabled]: theme.checkbox.colorDisabled,
-      [cursor]: 'pointer',
-      [cursorDisabled]: 'not-allowed',
-      [transition]: `${theme.checkbox.transition.duration} ${theme.checkbox.transition.easing}`,
-    },
-    position: 'relative',
-    boxSizing: 'border-box',
-    display: 'inline-flex',
-    flexShrink: '0',
-    placeContent: 'center',
-    placeItems: 'center',
-    inlineSize: size,
-    aspectRatio: '1 / 1',
-    verticalAlign: 'top',
-    color,
-    cursor,
-    outlineOffset: theme.focus.indicator.offset,
-    transition,
-    selectors: {
-      // https://kizu.dev/label-to-input/
-      '&:has(:hover, :focus-visible)': {
-        vars: {
-          [color]: colorHover,
+function createToggleStyle(tokens: ToggleTokens) {
+  const ToggleStyle = recipe({
+    base: {
+      vars: {
+        [color]: tokens.foreground.unchecked,
+        [colorHover]: tokens.foreground.uncheckedHover,
+        [colorPressed]: tokens.foreground.uncheckedPressed,
+        [colorChecked]: tokens.foreground.checked,
+        [colorCheckedHover]: tokens.foreground.checkedHover,
+        [colorCheckedPressed]: tokens.foreground.checkedPressed,
+        [colorDisabled]: tokens.foreground.disabled,
+        [cursor]: 'pointer',
+        [cursorDisabled]: 'not-allowed',
+        [transition]: `${tokens.transition.duration} ${tokens.transition.easing}`,
+      },
+      position: 'relative',
+      boxSizing: 'border-box',
+      display: 'inline-flex',
+      flexShrink: '0',
+      placeContent: 'center',
+      placeItems: 'center',
+      inlineSize: size,
+      aspectRatio: '1 / 1',
+      verticalAlign: 'top',
+      borderRadius: tokens.radius,
+      color,
+      cursor,
+      background: tokens.background,
+      outlineOffset: theme.focus.indicator.offset,
+      transition,
+      selectors: {
+        // https://kizu.dev/label-to-input/
+        '&:has(:hover, :focus-visible)': {
+          vars: {
+            [color]: colorHover,
+          },
         },
-      },
-      // https://larsmagnus.co/blog/focus-visible-within-the-missing-pseudo-class#using-has-to-emulate-focus-visible-within
-      '&:has(:focus-visible)': {
-        outline,
-      },
-      '&:has(:active)': {
-        vars: {
-          [color]: colorPressed,
+        // https://larsmagnus.co/blog/focus-visible-within-the-missing-pseudo-class#using-has-to-emulate-focus-visible-within
+        '&:has(:focus-visible)': {
+          outline,
         },
-      },
-      '&:has(:indeterminate, :checked)': {
-        vars: {
-          [color]: colorChecked,
+        '&:has(:active)': {
+          vars: {
+            [color]: colorPressed,
+          },
         },
-      },
-      '&:has(:indeterminate, :checked):where(:has(:hover, :focus-visible))': {
-        vars: {
-          [color]: colorCheckedHover,
+        '&:has(:indeterminate, :checked)': {
+          vars: {
+            [color]: colorChecked,
+          },
         },
-      },
-      '&:has(:indeterminate, :checked):where(:has(:active))': {
-        vars: {
-          [color]: colorCheckedPressed,
+        '&:has(:indeterminate, :checked):where(:has(:hover, :focus-visible))': {
+          vars: {
+            [color]: colorCheckedHover,
+          },
         },
-      },
-      '&:has(:disabled)': {
-        vars: {
-          [color]: colorDisabled,
-          [cursor]: cursorDisabled,
+        '&:has(:indeterminate, :checked):where(:has(:active))': {
+          vars: {
+            [color]: colorCheckedPressed,
+          },
         },
-      },
-    },
-  },
-  variants: {
-    size: {
-      small: {
-        vars: {
-          [size]: theme.checkbox.small,
-          [target]: theme.sizing.target.small,
-        },
-      },
-      medium: {
-        vars: {
-          [size]: theme.checkbox.medium,
-          [target]: theme.sizing.target.medium,
-        },
-      },
-      large: {
-        vars: {
-          [size]: theme.checkbox.large,
-          [target]: theme.sizing.target.large,
+        '&:has(:disabled)': {
+          vars: {
+            [color]: colorDisabled,
+            [cursor]: cursorDisabled,
+          },
         },
       },
     },
-  },
-})
+    variants: {
+      size: {
+        small: {
+          vars: {
+            [size]: tokens.small,
+            [target]: theme.sizing.target.small,
+          },
+        },
+        medium: {
+          vars: {
+            [size]: tokens.medium,
+            [target]: theme.sizing.target.medium,
+          },
+        },
+        large: {
+          vars: {
+            [size]: tokens.large,
+            [target]: theme.sizing.target.large,
+          },
+        },
+      },
+    },
+  })
 
-globalStyle(`${CheckboxStyle.classNames.base} > input`, {
-  position: 'absolute',
-  inset: `calc((${size} - ${target}) / 2)`,
-  margin: '0',
-  appearance: 'none',
-  cursor: 'inherit',
-  outlineColor: 'transparent',
-  borderRadius: '50%',
-})
+  globalStyle(`${ToggleStyle.classNames.base} > input`, {
+    position: 'absolute',
+    inset: `calc((${size} - ${target}) / 2)`,
+    margin: '0',
+    appearance: 'none',
+    cursor: 'inherit',
+    outlineColor: 'transparent',
+    borderRadius: '50%',
+  })
+
+  return ToggleStyle
+}
+
+export const CheckboxStyle = createToggleStyle(theme.checkbox)
+export const RadioStyle = createToggleStyle(theme.radio)
 
 const CheckboxIconStyle = style({
   position: 'absolute',

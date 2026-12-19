@@ -6,7 +6,7 @@ import type { TooltipContent, TooltipProps } from './Tooltip'
 import { renderTooltip } from './renderTooltip'
 import { DialogStyle } from './style/index.css'
 
-export type DialogSize = 'auto' | 'small' | 'medium' | 'large' | 'stretch'
+export type DialogSize = 'auto' | 'stretch'
 
 export interface DialogProps
   extends

@@ -2,6 +2,10 @@ import { createTheme } from '@vanilla-extract/css'
 import { primitive } from './primitive.css'
 import type { Typography } from './primitive.css'
 
+function feedback(color: string, hue: number) {
+  return `oklch(from ${color} l c ${hue})`
+}
+
 export const [semanticClass, semantic] = createTheme({
   color: {
     background: {
@@ -148,26 +152,26 @@ export const [semanticClass, semantic] = createTheme({
     },
     feedback: {
       info: {
-        background: `light-dark(color-mix(in oklch, ${primitive.palette.blue4} calc(${primitive.opacity[12]} * 100%), transparent), color-mix(in oklch, ${primitive.palette.blue3} calc(${primitive.opacity[15]} * 100%), transparent))`,
-        foreground: `light-dark(${primitive.palette.blue4}, ${primitive.palette.blue3})`,
+        background: `light-dark(color-mix(in oklch, ${primitive.palette.blue4} calc(${primitive.opacity[12]} * 100%), transparent), color-mix(in oklch, ${primitive.palette.blue5} calc(${primitive.opacity[15]} * 100%), transparent))`,
+        foreground: `light-dark(${feedback(primitive.palette.blue4, 242.5)}, ${feedback(primitive.palette.blue3, 242.5)})`,
         contrast: primitive.palette.neutral1,
         border: `light-dark(${primitive.palette.blue4}, ${primitive.palette.blue5})`,
       },
       success: {
         background: `light-dark(color-mix(in oklch, ${primitive.palette.green3} calc(${primitive.opacity[12]} * 100%), transparent), color-mix(in oklch, ${primitive.palette.green4} calc(${primitive.opacity[15]} * 100%), transparent))`,
-        foreground: `light-dark(${primitive.palette.green7}, ${primitive.palette.green4})`,
+        foreground: `light-dark(${feedback(primitive.palette.green7, 152.5)}, ${feedback(primitive.palette.green4, 152.5)})`,
         contrast: primitive.palette.neutral16,
         border: `light-dark(${primitive.palette.green3}, ${primitive.palette.green4})`,
       },
       warning: {
         background: `light-dark(color-mix(in oklch, ${primitive.palette.amber3} calc(${primitive.opacity[12]} * 100%), transparent), color-mix(in oklch, ${primitive.palette.amber4} calc(${primitive.opacity[15]} * 100%), transparent))`,
-        foreground: `light-dark(${primitive.palette.amber7}, ${primitive.palette.amber4})`,
+        foreground: `light-dark(${feedback(primitive.palette.amber7, 64)}, ${feedback(primitive.palette.amber4, 64)})`,
         contrast: primitive.palette.neutral16,
         border: `light-dark(${primitive.palette.amber3}, ${primitive.palette.amber4})`,
       },
       error: {
-        background: `light-dark(color-mix(in oklch, ${primitive.palette.red4} calc(${primitive.opacity[12]} * 100%), transparent), color-mix(in oklch, ${primitive.palette.red3} calc(${primitive.opacity[15]} * 100%), transparent))`,
-        foreground: `light-dark(${primitive.palette.red4}, ${primitive.palette.red3})`,
+        background: `light-dark(color-mix(in oklch, ${primitive.palette.red4} calc(${primitive.opacity[12]} * 100%), transparent), color-mix(in oklch, ${primitive.palette.red5} calc(${primitive.opacity[15]} * 100%), transparent))`,
+        foreground: `light-dark(${feedback(primitive.palette.red4, 22.5)}, ${feedback(primitive.palette.red3, 22.5)})`,
         contrast: primitive.palette.neutral1,
         border: `light-dark(${primitive.palette.red4}, ${primitive.palette.red5})`,
       },
@@ -501,7 +505,7 @@ export const [semanticClass, semantic] = createTheme({
     none: primitive.radius[0],
     control: primitive.radius[6],
     container: primitive.radius[8],
-    overlay: primitive.radius[8],
+    overlay: primitive.radius[6],
     full: primitive.radius.full,
   },
   border: {

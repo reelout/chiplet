@@ -53,7 +53,7 @@ const preview = definePreview({
         useLayoutEffect(() => {
           document.body.classList.add(...GlobalContainerStyle.split(' '))
           if (colorScheme) document.body.classList.add(colorScheme)
-          document.body.style.background = theme.color.background.canvas
+          document.body.style.background = theme.color.background.primary
 
           return () => {
             document.body.classList.remove(...GlobalContainerStyle.split(' '))

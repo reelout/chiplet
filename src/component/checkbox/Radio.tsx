@@ -2,7 +2,7 @@ import type { ChangeCallback } from '#hook/form/useDefault'
 import { useRadio } from '#hook/form/useRadio'
 import clsx from 'clsx'
 import { RadioChecked, RadioUnchecked } from './icon'
-import { CheckboxStyle, RadioCheckedIconStyle, RadioUncheckedIconStyle } from './style/index.css'
+import { RadioCheckedIconStyle, RadioStyle, RadioUncheckedIconStyle } from './style/index.css'
 
 export type RadioSize = 'small' | 'medium' | 'large'
 
@@ -25,7 +25,7 @@ export function Radio(props: RadioProps) {
   return (
     <div
       {...slot?.root}
-      className={clsx(CheckboxStyle({ size }), slot?.root?.className, className)}
+      className={clsx(RadioStyle({ size }), slot?.root?.className, className)}
       style={style}
     >
       <input

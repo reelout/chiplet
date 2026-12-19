@@ -16,7 +16,7 @@ export const Playground = meta.story({
   argTypes: {
     size: {
       control: 'radio',
-      options: ['auto', 'small', 'medium', 'large', 'stretch'] satisfies DialogSize[],
+      options: ['auto', 'stretch'] satisfies DialogSize[],
     },
   },
   args: {
@@ -146,54 +146,6 @@ export const Size = meta.story({
 
       <Dialog
         {...props}
-        size='small'
-        anchor={<Button>Small</Button>}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '1rem',
-          placeItems: 'center',
-          padding: '1.25rem',
-        }}
-      >
-        <Heading1 style={{ textAlign: 'center' }}>Small size dialog</Heading1>
-        <DismissButton aria-label='Close' />
-      </Dialog>
-
-      <Dialog
-        {...props}
-        size='medium'
-        anchor={<Button>Medium</Button>}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '1rem',
-          placeItems: 'center',
-          padding: '1.25rem',
-        }}
-      >
-        <Heading1 style={{ textAlign: 'center' }}>Medium size dialog</Heading1>
-        <DismissButton aria-label='Close' />
-      </Dialog>
-
-      <Dialog
-        {...props}
-        size='large'
-        anchor={<Button>Large</Button>}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '1rem',
-          placeItems: 'center',
-          padding: '1.25rem',
-        }}
-      >
-        <Heading1 style={{ textAlign: 'center' }}>Large size dialog</Heading1>
-        <DismissButton aria-label='Close' />
-      </Dialog>
-
-      <Dialog
-        {...props}
         size='stretch'
         anchor={<Button>Stretch</Button>}
         style={{
@@ -213,10 +165,7 @@ export const Size = meta.story({
     canvas = within(document.body)
 
     const anchor1 = canvas.getByRole('button', { name: 'Auto (default)' })
-    const anchor2 = canvas.getByRole('button', { name: 'Small' })
-    const anchor3 = canvas.getByRole('button', { name: 'Medium' })
-    const anchor4 = canvas.getByRole('button', { name: 'Large' })
-    const anchor5 = canvas.getByRole('button', { name: 'Stretch' })
+    const anchor2 = canvas.getByRole('button', { name: 'Stretch' })
 
     expect(canvas.queryByRole('dialog')).toBeNull()
 
@@ -247,87 +196,9 @@ export const Size = meta.story({
     }
 
     {
-      await step('open small dialog', () => {
+      await step('open stretch dialog', () => {
         anchor2.focus()
         anchor2.click()
-      })
-
-      const dialog = canvas.getByRole('dialog')
-
-      expect(dialog.computedStyleMap?.().get('inline-size')?.toString()).toBeOneOf([
-        '240px',
-        undefined,
-      ])
-
-      expect(dialog).toHaveStyle({
-        inset: '0',
-        maxInlineSize: 'calc(100% - 96px)',
-        maxBlockSize: 'calc(100% - 96px)',
-      })
-
-      await step('close', () => {
-        const dismiss = canvas.getByRole('button', { name: 'Close' })
-        dismiss.focus()
-        dismiss.click()
-      })
-    }
-
-    {
-      await step('open medium dialog', () => {
-        anchor3.focus()
-        anchor3.click()
-      })
-
-      const dialog = canvas.getByRole('dialog')
-
-      expect(dialog.computedStyleMap?.().get('inline-size')?.toString()).toBeOneOf([
-        '480px',
-        undefined,
-      ])
-
-      expect(dialog).toHaveStyle({
-        inset: '0',
-        maxInlineSize: 'calc(100% - 96px)',
-        maxBlockSize: 'calc(100% - 96px)',
-      })
-
-      await step('close', () => {
-        const dismiss = canvas.getByRole('button', { name: 'Close' })
-        dismiss.focus()
-        dismiss.click()
-      })
-    }
-
-    {
-      await step('open large dialog', () => {
-        anchor4.focus()
-        anchor4.click()
-      })
-
-      const dialog = canvas.getByRole('dialog')
-
-      expect(dialog.computedStyleMap?.().get('inline-size')?.toString()).toBeOneOf([
-        '720px',
-        undefined,
-      ])
-
-      expect(dialog).toHaveStyle({
-        inset: '0',
-        maxInlineSize: 'calc(100% - 96px)',
-        maxBlockSize: 'calc(100% - 96px)',
-      })
-
-      await step('close', () => {
-        const dismiss = canvas.getByRole('button', { name: 'Close' })
-        dismiss.focus()
-        dismiss.click()
-      })
-    }
-
-    {
-      await step('open stretch dialog', () => {
-        anchor5.focus()
-        anchor5.click()
       })
 
       const dialog = canvas.getByRole('dialog')

@@ -76,15 +76,6 @@ export const DialogStyle = recipe({
       stretch: {
         inlineSize: stretch,
       },
-      small: {
-        inlineSize: theme.dialog.small.maxWidth,
-      },
-      medium: {
-        inlineSize: theme.dialog.medium.maxWidth,
-      },
-      large: {
-        inlineSize: theme.dialog.large.maxWidth,
-      },
     },
   },
 })
