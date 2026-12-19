@@ -8,7 +8,7 @@ import {
   shade,
   tint,
   tone,
-} from '#theme/palette'
+} from '#theme/color'
 import { expect, expectTypeOf, test } from 'vitest'
 
 test('contrastColor', () => {

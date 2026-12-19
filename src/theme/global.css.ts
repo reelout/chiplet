@@ -1,12 +1,11 @@
-import { createVar, globalStyle, style } from '@vanilla-extract/css'
+import { createVar, globalStyle, style, type StyleRule } from '@vanilla-extract/css'
 import {
   VirtualActiveSelector,
   VirtualDisabledSelector,
   VirtualFocusSelector,
 } from '../util/document/accessibility.css'
 import { generateDeterministicId } from '../util/random/generateDeterministicId'
-import { theme, themeClass } from './theme.css'
-import { tokenClass } from './token.css'
+import { theme, themeClass } from './theme'
 
 export const radiusVar = createVar()
 
@@ -18,27 +17,28 @@ export const ActiveSelector = `:is(:active, ${VirtualActiveSelector})`
 
 export const DisabledSelector = `:is(:disabled, ${VirtualDisabledSelector})`
 
-export const stretch: string[] = ['-webkit-fill-available', 'stretch']
+export const outline = `${theme.focus.indicator.width} ${theme.focus.indicator.style} ${theme.focus.indicator.color.default}`
+
+export const stretch: StyleRule['inlineSize'] = ['-webkit-fill-available', 'stretch']
 
 export const GlobalContainerStyle = style([
-  tokenClass,
   themeClass,
   {
+    ...theme.typography.body.medium,
     padding: '0',
     margin: '0',
-    font: theme.body2,
     WebkitFontSmoothing: 'antialiased',
-    color: theme.color,
+    color: theme.color.foreground.primary,
     // Enables 'light-dark()' in the theme tokens; it resolves only with an
     // explicit 'color-scheme'.
     // https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark
     colorScheme: 'light dark',
-    background: theme.paper.background,
+    background: theme.color.background.canvas,
   },
 ])
 
 globalStyle(`${GlobalContainerStyle} ${FocusSelector}`, {
-  outline: theme.outline,
+  outline,
 })
 
 export const LightColorScheme = style({

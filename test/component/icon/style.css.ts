@@ -1,4 +1,4 @@
-import { theme } from '#theme/theme.css'
+import { theme } from '#theme/theme'
 import { style } from '@vanilla-extract/css'
 
 export const ListStyle = style({
@@ -18,13 +18,13 @@ export const ItemStyle = style({
   textAlign: 'center',
   cursor: 'pointer',
   userSelect: 'none',
-  backgroundColor: theme.background,
-  border: theme.border,
-  borderRadius: `calc(${theme.radius} * 2)`,
+  backgroundColor: theme.color.background.primary,
+  border: `${theme.border.control.width} ${theme.border.control.style} ${theme.color.border.primary}`,
+  borderRadius: `calc(${theme.radius.control} * 2)`,
   cornerShape: 'squircle',
-  boxShadow: theme.shadow,
+  boxShadow: theme.shadow.control,
   ':hover': {
-    backgroundColor: theme.hover.background,
+    backgroundColor: theme.color.background.hover,
   },
 })
 

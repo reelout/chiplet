@@ -1,13 +1,14 @@
 import { createVar, keyframes } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
-import { theme } from '../../../theme/theme.css'
+import { theme } from '../../../theme/theme'
 
 const size = createVar()
 const color = createVar()
 const border = createVar()
-const borderSize = createVar()
+const borderWidth = createVar()
 const animation = createVar()
 const duration = createVar()
+const easing = createVar()
 
 const SpinnerAnimation = keyframes({
   '0%': {
@@ -48,9 +49,10 @@ export const SpinnerStyle = recipe({
   base: {
     vars: {
       [color]: theme.spinner.color,
-      [border]: `${borderSize} solid currentcolor`,
+      [border]: `${borderWidth} solid currentcolor`,
       [animation]: SpinnerAnimation,
-      [duration]: theme.spinner.duration,
+      [duration]: theme.spinner.animation.duration,
+      [easing]: theme.spinner.animation.easing,
     },
     boxSizing: 'border-box',
     display: 'block',
@@ -59,26 +61,26 @@ export const SpinnerStyle = recipe({
     color,
     border,
     borderRadius: '50%',
-    animation: `${duration} linear infinite ${animation}`,
+    animation: `${duration} ${easing} infinite ${animation}`,
   },
   variants: {
     size: {
       small: {
         vars: {
-          [size]: theme.spinner.size.small,
-          [borderSize]: '2px',
+          [size]: theme.spinner.small.size,
+          [borderWidth]: theme.spinner.small.strokeWidth,
         },
       },
       medium: {
         vars: {
-          [size]: theme.spinner.size.medium,
-          [borderSize]: '2px',
+          [size]: theme.spinner.medium.size,
+          [borderWidth]: theme.spinner.medium.strokeWidth,
         },
       },
       large: {
         vars: {
-          [size]: theme.spinner.size.large,
-          [borderSize]: '2px',
+          [size]: theme.spinner.large.size,
+          [borderWidth]: theme.spinner.large.strokeWidth,
         },
       },
     },

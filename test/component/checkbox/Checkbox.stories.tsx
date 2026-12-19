@@ -168,16 +168,16 @@ export const Size = meta.story({
     })
 
     expect(canvas.getByRole('checkbox', { name: 'Small' })).toMatchObject({
-      scrollWidth: 16 + 8 * 2,
-      scrollHeight: 16 + 8 * 2,
+      scrollWidth: 40,
+      scrollHeight: 40,
     })
     expect(canvas.getByRole('checkbox', { name: 'Medium' })).toMatchObject({
-      scrollWidth: 20 + 8 * 2,
-      scrollHeight: 20 + 8 * 2,
+      scrollWidth: 44,
+      scrollHeight: 44,
     })
     expect(canvas.getByRole('checkbox', { name: 'Large' })).toMatchObject({
-      scrollWidth: 24 + 8 * 2,
-      scrollHeight: 24 + 8 * 2,
+      scrollWidth: 48,
+      scrollHeight: 48,
     })
   },
 })

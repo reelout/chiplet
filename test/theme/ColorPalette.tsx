@@ -1,13 +1,26 @@
 import { Switch } from '#component/checkbox/Switch'
 import { Roving } from '#hook/accessibility/keyboard/Roving'
-import { palette as _palette, rgbaToRgb } from '#theme/palette'
-import { token } from '#theme/token.css'
+import { rgbaToRgb } from '#theme/color'
+import { primitive } from '#theme/primitive.css'
+import { semantic } from '#theme/semantic.css'
 import Color from 'colorjs.io'
 import { createContext, use, useCallback, useEffect, useRef, useState } from 'react'
 
-type ColorName = keyof typeof token.palette
+type ResolvedColorScheme = 'light' | 'dark'
+type ColorName = keyof typeof primitive.palette
+type ColorToken = { name: string; value: string }
+type ColorEntry = ColorName | ColorToken
 
-const palette = token.palette
+const palette = primitive.palette
+
+const mixAlpha = (
+  base: ColorName,
+  opacity: keyof typeof primitive.opacity,
+  name: string
+): ColorToken => ({
+  name,
+  value: `color-mix(in oklch, ${palette[base]} calc(${primitive.opacity[opacity]} * 100%), transparent)`,
+})
 
 const LightBack = 'neutral1' satisfies ColorName
 const LightFore = 'neutral16' satisfies ColorName
@@ -15,77 +28,159 @@ const LightFore = 'neutral16' satisfies ColorName
 const DarkBack = 'neutral16' satisfies ColorName
 const DarkFore = 'neutral2' satisfies ColorName
 
+const ActionNeutral: readonly ColorToken[] = [
+  {
+    name: 'action.neutral.background.default',
+    value: semantic.color.action.neutral.background.default,
+  },
+  {
+    name: 'action.neutral.background.hover',
+    value: semantic.color.action.neutral.background.hover,
+  },
+  {
+    name: 'action.neutral.background.pressed',
+    value: semantic.color.action.neutral.background.pressed,
+  },
+]
+
 const Disabled = {
-  light: {
-    color: 'neutral7',
-    background: 'background5',
-    border: 'border4',
-  },
-  dark: {
-    color: 'neutral13',
-    background: 'background1',
-    border: 'border1',
-  },
+  color: {
+    name: 'foreground.disabled',
+    value: semantic.color.foreground.disabled,
+  } satisfies ColorToken,
+  background: {
+    name: 'background.disabled',
+    value: semantic.color.background.disabled,
+  } satisfies ColorToken,
+  border: {
+    name: 'border.disabled',
+    value: semantic.color.border.disabled,
+  } satisfies ColorToken,
 } as const
 
 const Accent = {
   red: {
     light: {
-      normal: 'accentRed4',
-      hover: 'accentRed3',
-      active: 'accentRed5',
-      foreground: 'accentRed4',
+      normal: 'red4' satisfies ColorName,
+      hover: 'red3' satisfies ColorName,
+      pressed: 'red5' satisfies ColorName,
+      foreground: 'red4' satisfies ColorName,
     },
     dark: {
-      normal: 'accentRed5',
-      hover: 'accentRed4',
-      active: 'accentRed6',
-      foreground: 'accentRed3',
+      normal: 'red5' satisfies ColorName,
+      hover: 'red4' satisfies ColorName,
+      pressed: 'red6' satisfies ColorName,
+      foreground: 'red3' satisfies ColorName,
     },
   },
   amber: {
     light: {
-      normal: 'accentAmber3',
-      hover: 'accentAmber2',
-      active: 'accentAmber4',
-      foreground: 'accentAmber7',
+      normal: 'amber3' satisfies ColorName,
+      hover: 'amber2' satisfies ColorName,
+      pressed: 'amber4' satisfies ColorName,
+      foreground: 'amber7' satisfies ColorName,
     },
     dark: {
-      normal: 'accentAmber4',
-      hover: 'accentAmber3',
-      active: 'accentAmber5',
-      foreground: 'accentAmber4',
+      normal: 'amber4' satisfies ColorName,
+      hover: 'amber3' satisfies ColorName,
+      pressed: 'amber5' satisfies ColorName,
+      foreground: 'amber4' satisfies ColorName,
     },
   },
   green: {
     light: {
-      normal: 'accentGreen3',
-      hover: 'accentGreen2',
-      active: 'accentGreen4',
-      foreground: 'accentGreen7',
+      normal: 'green3' satisfies ColorName,
+      hover: 'green2' satisfies ColorName,
+      pressed: 'green4' satisfies ColorName,
+      foreground: 'green7' satisfies ColorName,
     },
     dark: {
-      normal: 'accentGreen4',
-      hover: 'accentGreen3',
-      active: 'accentGreen5',
-      foreground: 'accentGreen4',
+      normal: 'green4' satisfies ColorName,
+      hover: 'green3' satisfies ColorName,
+      pressed: 'green5' satisfies ColorName,
+      foreground: 'green4' satisfies ColorName,
     },
   },
   blue: {
     light: {
-      normal: 'accentBlue4',
-      hover: 'accentBlue3',
-      active: 'accentBlue5',
-      foreground: 'accentBlue4',
+      normal: 'blue4' satisfies ColorName,
+      hover: 'blue3' satisfies ColorName,
+      pressed: 'blue5' satisfies ColorName,
+      foreground: 'blue4' satisfies ColorName,
     },
     dark: {
-      normal: 'accentBlue5',
-      hover: 'accentBlue4',
-      active: 'accentBlue6',
-      foreground: 'accentBlue3',
+      normal: 'blue5' satisfies ColorName,
+      hover: 'blue4' satisfies ColorName,
+      pressed: 'blue6' satisfies ColorName,
+      foreground: 'blue3' satisfies ColorName,
     },
   },
 } as const
+
+const Feedback = {
+  error: {
+    name: 'feedback.error.background',
+    value: semantic.color.feedback.error.background,
+  } satisfies ColorToken,
+  warning: {
+    name: 'feedback.warning.background',
+    value: semantic.color.feedback.warning.background,
+  } satisfies ColorToken,
+  success: {
+    name: 'feedback.success.background',
+    value: semantic.color.feedback.success.background,
+  } satisfies ColorToken,
+  info: {
+    name: 'feedback.info.background',
+    value: semantic.color.feedback.info.background,
+  } satisfies ColorToken,
+} as const
+
+const BackgroundScale = {
+  light: [
+    mixAlpha('neutral11', 12, 'neutral11/12%'),
+    mixAlpha('neutral11', 32, 'neutral11/32%'),
+    mixAlpha('neutral11', 52, 'neutral11/52%'),
+    mixAlpha('neutral11', 72, 'neutral11/72%'),
+  ],
+  dark: [
+    mixAlpha('neutral10', 12, 'neutral10/12%'),
+    mixAlpha('neutral10', 32, 'neutral10/32%'),
+    mixAlpha('neutral10', 52, 'neutral10/52%'),
+    mixAlpha('neutral10', 72, 'neutral10/72%'),
+  ],
+} as const
+
+const BorderScale = {
+  light: [
+    mixAlpha('neutral11', 15, 'neutral11/15%'),
+    mixAlpha('neutral11', 35, 'neutral11/35%'),
+    mixAlpha('neutral11', 55, 'neutral11/55%'),
+  ],
+  dark: [
+    mixAlpha('neutral10', 15, 'neutral10/15%'),
+    mixAlpha('neutral10', 35, 'neutral10/35%'),
+    mixAlpha('neutral10', 55, 'neutral10/55%'),
+  ],
+} as const
+
+const ShadowScale = {
+  light: [
+    mixAlpha('neutral11', 9, 'neutral11/9%'),
+    mixAlpha('neutral11', 29, 'neutral11/29%'),
+    mixAlpha('neutral11', 49, 'neutral11/49%'),
+  ],
+  dark: [
+    mixAlpha('neutral10', 9, 'neutral10/9%'),
+    mixAlpha('neutral10', 29, 'neutral10/29%'),
+    mixAlpha('neutral10', 49, 'neutral10/49%'),
+  ],
+} as const
+
+const OverlayToken: ColorToken = {
+  name: 'background.backdrop',
+  value: semantic.color.background.backdrop,
+}
 
 const CategoryStyle: React.CSSProperties = {
   fontWeight: 'bold',
@@ -100,12 +195,14 @@ const CellStyle: React.CSSProperties = {
 
 const LightCellStyle: React.CSSProperties = {
   ...CellStyle,
+  colorScheme: 'light',
   color: palette[LightFore],
   backgroundColor: palette[LightBack],
 }
 
 const DarkCellStyle: React.CSSProperties = {
   ...CellStyle,
+  colorScheme: 'dark',
   color: palette[DarkFore],
   backgroundColor: palette[DarkBack],
 }
@@ -143,30 +240,24 @@ export function ColorPalette() {
               <th style={LightCellStyle}>
                 Light
                 <br />
-                <i>normal/hover/active</i>
+                <i>default/hover/pressed</i>
               </th>
               <th style={DarkCellStyle}>
                 Dark
                 <br />
-                <i>normal/hover/active</i>
+                <i>default/hover/pressed</i>
               </th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td></td>
-              <td>primary</td>
+              <td>neutral</td>
               <LightCell>
-                <ColorGradient
-                  colors={['primary5', 'primary4', 'primary6']}
-                  style={{ color: palette[DarkFore] }}
-                />
+                <ColorGradient colors={ActionNeutral} style={{ color: palette[DarkFore] }} />
               </LightCell>
               <DarkCell>
-                <ColorGradient
-                  colors={['primary2', 'primary1', 'primary3']}
-                  style={{ color: palette[LightFore] }}
-                />
+                <ColorGradient colors={ActionNeutral} style={{ color: palette[LightFore] }} />
               </DarkCell>
             </tr>
             <tr>
@@ -179,7 +270,7 @@ export function ColorPalette() {
                   colors={[
                     Accent.red.light.normal,
                     Accent.red.light.hover,
-                    Accent.red.light.active,
+                    Accent.red.light.pressed,
                   ]}
                   contrast={LightBack}
                   style={{ color: palette[LightBack] }}
@@ -189,7 +280,7 @@ export function ColorPalette() {
               </LightCell>
               <DarkCell>
                 <ColorGradient
-                  colors={[Accent.red.dark.normal, Accent.red.dark.hover, Accent.red.dark.active]}
+                  colors={[Accent.red.dark.normal, Accent.red.dark.hover, Accent.red.dark.pressed]}
                   contrast={LightBack}
                   style={{ color: palette[LightBack] }}
                 >
@@ -204,7 +295,7 @@ export function ColorPalette() {
                   colors={[
                     Accent.amber.light.normal,
                     Accent.amber.light.hover,
-                    Accent.amber.light.active,
+                    Accent.amber.light.pressed,
                   ]}
                   contrast={DarkBack}
                   style={{ color: palette[DarkBack] }}
@@ -217,7 +308,7 @@ export function ColorPalette() {
                   colors={[
                     Accent.amber.dark.normal,
                     Accent.amber.dark.hover,
-                    Accent.amber.dark.active,
+                    Accent.amber.dark.pressed,
                   ]}
                   contrast={DarkBack}
                   style={{ color: palette[DarkBack] }}
@@ -233,7 +324,7 @@ export function ColorPalette() {
                   colors={[
                     Accent.green.light.normal,
                     Accent.green.light.hover,
-                    Accent.green.light.active,
+                    Accent.green.light.pressed,
                   ]}
                   contrast={DarkBack}
                   style={{ color: palette[DarkBack] }}
@@ -246,7 +337,7 @@ export function ColorPalette() {
                   colors={[
                     Accent.green.dark.normal,
                     Accent.green.dark.hover,
-                    Accent.green.dark.active,
+                    Accent.green.dark.pressed,
                   ]}
                   contrast={DarkBack}
                   style={{ color: palette[DarkBack] }}
@@ -262,7 +353,7 @@ export function ColorPalette() {
                   colors={[
                     Accent.blue.light.normal,
                     Accent.blue.light.hover,
-                    Accent.blue.light.active,
+                    Accent.blue.light.pressed,
                   ]}
                   contrast={LightBack}
                   style={{ color: palette[LightBack] }}
@@ -275,7 +366,7 @@ export function ColorPalette() {
                   colors={[
                     Accent.blue.dark.normal,
                     Accent.blue.dark.hover,
-                    Accent.blue.dark.active,
+                    Accent.blue.dark.pressed,
                   ]}
                   contrast={LightBack}
                   style={{ color: palette[LightBack] }}
@@ -286,41 +377,41 @@ export function ColorPalette() {
             </tr>
             <tr>
               <td rowSpan={4} style={CategoryStyle}>
-                Semantic
+                Feedback
               </td>
               <td>error</td>
               <LightCell>
-                <ColorGradient colors={['semanticError1']} />
+                <ColorGradient colors={[Feedback.error]} />
               </LightCell>
               <DarkCell>
-                <ColorGradient colors={['semanticError2']} />
+                <ColorGradient colors={[Feedback.error]} />
               </DarkCell>
             </tr>
             <tr>
               <td>warning</td>
               <LightCell>
-                <ColorGradient colors={['semanticWarning1']} />
+                <ColorGradient colors={[Feedback.warning]} />
               </LightCell>
               <DarkCell>
-                <ColorGradient colors={['semanticWarning2']} />
+                <ColorGradient colors={[Feedback.warning]} />
               </DarkCell>
             </tr>
             <tr>
               <td>success</td>
               <LightCell>
-                <ColorGradient colors={['semanticSuccess1']} />
+                <ColorGradient colors={[Feedback.success]} />
               </LightCell>
               <DarkCell>
-                <ColorGradient colors={['semanticSuccess2']} />
+                <ColorGradient colors={[Feedback.success]} />
               </DarkCell>
             </tr>
             <tr>
               <td>info</td>
               <LightCell>
-                <ColorGradient colors={['semanticInfo1']} />
+                <ColorGradient colors={[Feedback.info]} />
               </LightCell>
               <DarkCell>
-                <ColorGradient colors={['semanticInfo2']} />
+                <ColorGradient colors={[Feedback.info]} />
               </DarkCell>
             </tr>
             <tr>
@@ -363,13 +454,13 @@ export function ColorPalette() {
               <td>foreground</td>
               <LightCell>
                 <ColorGradient
-                  colors={[LightFore, 'neutral13', 'neutral11', Disabled.light.color]}
+                  colors={[LightFore, 'neutral13', 'neutral11', 'neutral7']}
                   style={{ color: palette[DarkFore] }}
                 />
               </LightCell>
               <DarkCell>
                 <ColorGradient
-                  colors={[DarkFore, 'neutral7', 'neutral10', Disabled.dark.color]}
+                  colors={[DarkFore, 'neutral7', 'neutral10', 'neutral13']}
                   style={{ color: palette[LightFore] }}
                 />
               </DarkCell>
@@ -377,41 +468,37 @@ export function ColorPalette() {
             <tr>
               <td>background</td>
               <LightCell>
-                <ColorGradient
-                  colors={['background5', 'background6', 'background7', 'background8']}
-                />
+                <ColorGradient colors={BackgroundScale.light} />
               </LightCell>
               <DarkCell>
-                <ColorGradient
-                  colors={['background1', 'background2', 'background3', 'background4']}
-                />
+                <ColorGradient colors={BackgroundScale.dark} />
               </DarkCell>
             </tr>
             <tr>
               <td>border</td>
               <LightCell>
-                <ColorGradient colors={['border4', 'border5', 'border6']} />
+                <ColorGradient colors={BorderScale.light} />
               </LightCell>
               <DarkCell>
-                <ColorGradient colors={['border1', 'border2', 'border3']} />
+                <ColorGradient colors={BorderScale.dark} />
               </DarkCell>
             </tr>
             <tr>
               <td>shadow</td>
               <LightCell>
-                <ColorGradient colors={['shadow4', 'shadow5', 'shadow6']} />
+                <ColorGradient colors={ShadowScale.light} />
               </LightCell>
               <DarkCell>
-                <ColorGradient colors={['shadow1', 'shadow2', 'shadow3']} />
+                <ColorGradient colors={ShadowScale.dark} />
               </DarkCell>
             </tr>
             <tr>
               <td>overlay</td>
               <LightCell>
-                <ColorGradient colors={['overlay2']} />
+                <ColorGradient colors={[OverlayToken]} />
               </LightCell>
               <DarkCell>
-                <ColorGradient colors={['overlay1']} />
+                <ColorGradient colors={[OverlayToken]} />
               </DarkCell>
             </tr>
             <tr>
@@ -425,20 +512,20 @@ export function ColorPalette() {
                 </a>
               </td>
               <LightCell>
-                <ColorGradient colors={[Disabled.light.background, Disabled.light.color]}>
+                <ColorGradient colors={[Disabled.background, Disabled.color]}>
                   <ColorItem
-                    color={Disabled.light.background}
-                    contrast={Disabled.light.color}
-                    border={Disabled.light.border}
+                    color={Disabled.background}
+                    contrast={Disabled.color}
+                    border={Disabled.border}
                   />
                 </ColorGradient>
               </LightCell>
               <DarkCell>
-                <ColorGradient colors={[Disabled.dark.background, Disabled.dark.color]}>
+                <ColorGradient colors={[Disabled.background, Disabled.color]}>
                   <ColorItem
-                    color={Disabled.dark.background}
-                    contrast={Disabled.dark.color}
-                    border={Disabled.dark.border}
+                    color={Disabled.background}
+                    contrast={Disabled.color}
+                    border={Disabled.border}
                   />
                 </ColorGradient>
               </DarkCell>
@@ -450,13 +537,17 @@ export function ColorPalette() {
   )
 }
 
-const CellContext = createContext({
-  background: LightBack as ColorName,
+const CellContext = createContext<{
+  background: ColorEntry
+  scheme: ResolvedColorScheme
+}>({
+  background: LightBack,
+  scheme: 'light',
 })
 
 function LightCell(props: React.ComponentProps<'td'>) {
   return (
-    <CellContext value={{ background: LightBack }}>
+    <CellContext value={{ background: LightBack, scheme: 'light' }}>
       <td
         {...props}
         style={{
@@ -470,7 +561,7 @@ function LightCell(props: React.ComponentProps<'td'>) {
 
 function DarkCell(props: React.ComponentProps<'td'>) {
   return (
-    <CellContext value={{ background: DarkBack }}>
+    <CellContext value={{ background: DarkBack, scheme: 'dark' }}>
       <td
         {...props}
         style={{
@@ -483,8 +574,8 @@ function DarkCell(props: React.ComponentProps<'td'>) {
 }
 
 function ColorGradient(props: {
-  colors: readonly ColorName[]
-  contrast?: ColorName | null
+  colors: readonly ColorEntry[]
+  contrast?: ColorEntry | null
   style?: React.CSSProperties
   children?: React.ReactNode
 }) {
@@ -541,41 +632,59 @@ function ColorGradient(props: {
 }
 
 function ColorItem(props: {
-  color: ColorName
-  contrast: ColorName | null | undefined
-  border?: ColorName | undefined
+  color: ColorEntry
+  contrast: ColorEntry | null | undefined
+  border?: ColorEntry | undefined
   style?: React.CSSProperties
 }) {
   const { showContrastRatio } = use(Context)
 
-  const { background: canvas } = use(CellContext)
+  const { background: canvas, scheme } = use(CellContext)
 
   const { contrast = canvas } = props
 
+  const itemRef = useRef<HTMLDivElement>(null)
   const timerRef = useRef(0)
 
   const [copied, setCopied] = useState(false)
+  const [title, setTitle] = useState(() => getColorName(props.color))
+  const [ratio, setRatio] = useState<string | null>(null)
+
+  const name = getColorName(props.color)
 
   const onClick = useCallback(() => {
-    navigator.clipboard.writeText(props.color)
+    navigator.clipboard.writeText(name)
 
     setCopied(true)
 
     window.clearTimeout(timerRef.current)
 
     timerRef.current = window.setTimeout(() => setCopied(false), 1000)
-  }, [props.color])
+  }, [name])
 
   useEffect(() => () => window.clearTimeout(timerRef.current), [])
 
+  useEffect(() => {
+    const scope = itemRef.current ?? document.body
+
+    setTitle(
+      contrast
+        ? `${getColorDescription(contrast, scheme, scope)} on ${getColorDescription(props.color, scheme, scope)}`
+        : getColorDescription(props.color, scheme, scope)
+    )
+
+    if (showContrastRatio && contrast) {
+      setRatio(contrastRatio(contrast, props.color, canvas, scheme, scope).toFixed(2))
+    } else {
+      setRatio(null)
+    }
+  }, [canvas, contrast, props.color, scheme, showContrastRatio])
+
   return (
     <Roving
-      title={
-        contrast
-          ? `${getColorDescription(contrast)} on ${getColorDescription(props.color)}`
-          : getColorDescription(props.color)
-      }
-      aria-label={props.color}
+      ref={itemRef}
+      title={title}
+      aria-label={name}
       role='listitem'
       onClick={onClick}
       style={{
@@ -587,17 +696,17 @@ function ColorItem(props: {
         margin: 'auto',
         fontSize: '0.875rem',
         lineHeight: '3rem',
-        color: contrast ? palette[contrast] : 'inherit',
+        color: contrast ? getColorValue(contrast) : 'inherit',
         textAlign: 'center',
         cursor: 'pointer',
         userSelect: 'none',
-        background: palette[props.color],
-        border: props.border ? `1px solid ${palette[props.border]}` : 'none',
+        background: getColorValue(props.color),
+        border: props.border ? `1px solid ${getColorValue(props.border)}` : 'none',
         borderRadius: '0.25rem',
         ...props.style,
       }}
     >
-      {showContrastRatio && contrast && contrastRatio(contrast, props.color, canvas).toFixed(2)}
+      {showContrastRatio && contrast && ratio}
       {copied && (
         <div
           style={{
@@ -619,10 +728,24 @@ function ColorItem(props: {
   )
 }
 
-function contrastRatio(foreground: ColorName, background: ColorName, canvas: ColorName) {
-  let color1 = new Color(resolveColorValue(foreground))
-  let color2 = new Color(resolveColorValue(background))
-  const color3 = new Color(resolveColorValue(canvas))
+function getColorName(entry: ColorEntry) {
+  return typeof entry === 'string' ? entry : entry.name
+}
+
+function getColorValue(entry: ColorEntry) {
+  return typeof entry === 'string' ? palette[entry] : entry.value
+}
+
+function contrastRatio(
+  foreground: ColorEntry,
+  background: ColorEntry,
+  canvas: ColorEntry,
+  scheme: ResolvedColorScheme,
+  scope: HTMLElement
+) {
+  let color1 = new Color(resolveColorValue(foreground, scheme, scope))
+  let color2 = new Color(resolveColorValue(background, scheme, scope))
+  const color3 = new Color(resolveColorValue(canvas, scheme, scope))
 
   if (color2.alpha < 1) {
     color2 = new Color(rgbaToRgb(toHex(color2), toHex(color3)))
@@ -635,14 +758,21 @@ function contrastRatio(foreground: ColorName, background: ColorName, canvas: Col
   return color1.contrastWCAG21(color2)
 }
 
-function resolveColorValue(name: ColorName) {
-  return _palette[name]
+function resolveColorValue(entry: ColorEntry, scheme: ResolvedColorScheme, scope: HTMLElement) {
+  const probe = document.createElement('span')
+  probe.style.colorScheme = scheme
+  probe.style.color = getColorValue(entry)
+  probe.style.display = 'none'
+  scope.appendChild(probe)
+  const resolved = getComputedStyle(probe).color
+  probe.remove()
+  return resolved
 }
 
-function getColorDescription(name: ColorName) {
-  const color = new Color(resolveColorValue(name))
+function getColorDescription(entry: ColorEntry, scheme: ResolvedColorScheme, scope: HTMLElement) {
+  const color = new Color(resolveColorValue(entry, scheme, scope))
 
-  return `${name} ${((color.oklch.l ?? 0) * 100).toFixed(2)}% (${toHex(color)})`
+  return `${getColorName(entry)} ${((color.oklch.l ?? 0) * 100).toFixed(2)}% (${toHex(color)})`
 }
 
 function toHex(color: Color) {

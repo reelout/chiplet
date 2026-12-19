@@ -1,25 +1,28 @@
 import { createVar, globalStyle, style } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
 import { radiusVar, SquircleStyle, stretch } from '../../../theme/global.css'
-import { theme } from '../../../theme/theme.css'
+import { theme } from '../../../theme/theme'
 
 const gap = createVar()
 const height = createVar()
 const padding = createVar()
-const font = createVar()
 const icon = createVar()
 const color = createVar()
+const colorReadOnly = createVar()
 const colorDisabled = createVar()
 const background = createVar()
 const backgroundHover = createVar()
 const backgroundFocus = createVar()
+const backgroundReadOnly = createVar()
 const backgroundDisabled = createVar()
 const border = createVar()
 const borderColor = createVar()
 const borderColorHover = createVar()
 const borderColorFocus = createVar()
+const borderColorReadOnly = createVar()
+const borderColorError = createVar()
 const borderColorDisabled = createVar()
-const borderSize = createVar()
+const borderWidth = createVar()
 const placeholder = createVar()
 const before = createVar()
 const after = createVar()
@@ -29,7 +32,9 @@ export const InputStyle = recipe({
     SquircleStyle,
     {
       vars: {
-        [border]: `${borderSize} solid`,
+        [borderWidth]: theme.input.border.width,
+        [border]: `${borderWidth} ${theme.input.border.style}`,
+        [radiusVar]: theme.input.radius,
         [placeholder]: theme.input.placeholder,
         [before]: theme.input.before,
         [after]: theme.input.after,
@@ -38,11 +43,11 @@ export const InputStyle = recipe({
       display: 'flex',
       placeItems: 'center',
       blockSize: height,
-      font,
       color,
       background,
       border,
       borderColor,
+      transition: `${theme.input.transition.duration} ${theme.input.transition.easing}`,
       ':hover': {
         vars: {
           [background]: backgroundHover,
@@ -56,6 +61,18 @@ export const InputStyle = recipe({
         },
       },
       selectors: {
+        '&:has(> input:read-only)': {
+          vars: {
+            [color]: colorReadOnly,
+            [background]: backgroundReadOnly,
+            [borderColor]: borderColorReadOnly,
+          },
+        },
+        '&:has(> input[aria-invalid="true"])': {
+          vars: {
+            [borderColor]: borderColorError,
+          },
+        },
         '&:has(> input:disabled)': {
           vars: {
             [color]: colorDisabled,
@@ -71,65 +88,67 @@ export const InputStyle = recipe({
     variant: {
       primary: {
         vars: {
-          [color]: theme.input.color,
-          [colorDisabled]: theme.disabled.color,
+          [color]: theme.input.primary.color,
+          [colorReadOnly]: theme.input.primary.colorReadOnly,
+          [colorDisabled]: theme.input.primary.colorDisabled,
           [background]: theme.input.primary.background,
           [backgroundHover]: theme.input.primary.backgroundHover,
           [backgroundFocus]: theme.input.primary.backgroundFocus,
-          [backgroundDisabled]: theme.disabled.background,
+          [backgroundReadOnly]: theme.input.primary.backgroundReadOnly,
+          [backgroundDisabled]: theme.input.primary.backgroundDisabled,
           [borderColor]: theme.input.primary.border,
           [borderColorHover]: theme.input.primary.borderHover,
           [borderColorFocus]: theme.input.primary.borderFocus,
-          [borderColorDisabled]: theme.disabled.border,
+          [borderColorReadOnly]: theme.input.primary.borderReadOnly,
+          [borderColorError]: theme.input.primary.borderError,
+          [borderColorDisabled]: theme.input.primary.borderDisabled,
         },
       },
       secondary: {
         vars: {
-          [color]: theme.input.color,
-          [colorDisabled]: theme.disabled.color,
+          [color]: theme.input.secondary.color,
+          [colorReadOnly]: theme.input.secondary.colorReadOnly,
+          [colorDisabled]: theme.input.secondary.colorDisabled,
           [background]: theme.input.secondary.background,
           [backgroundHover]: theme.input.secondary.backgroundHover,
           [backgroundFocus]: theme.input.secondary.backgroundFocus,
-          [backgroundDisabled]: theme.disabled.background,
+          [backgroundReadOnly]: theme.input.secondary.backgroundReadOnly,
+          [backgroundDisabled]: theme.input.secondary.backgroundDisabled,
           [borderColor]: theme.input.secondary.border,
           [borderColorHover]: theme.input.secondary.borderHover,
           [borderColorFocus]: theme.input.secondary.borderFocus,
-          [borderColorDisabled]: theme.disabled.border,
+          [borderColorReadOnly]: theme.input.secondary.borderReadOnly,
+          [borderColorError]: theme.input.secondary.borderError,
+          [borderColorDisabled]: theme.input.secondary.borderDisabled,
         },
       },
     },
     size: {
       small: {
+        ...theme.input.small.font,
         vars: {
-          [gap]: theme.input.gap,
-          [height]: theme.input.height.small,
-          [padding]: theme.input.padding.small,
-          [font]: theme.input.font.small,
-          [icon]: theme.icon.size.small,
-          [borderSize]: theme.input.border.small,
-          [radiusVar]: theme.input.radius.small,
+          [gap]: theme.input.small.gap,
+          [height]: theme.input.small.height,
+          [padding]: theme.input.small.padding,
+          [icon]: theme.input.small.icon,
         },
       },
       medium: {
+        ...theme.input.medium.font,
         vars: {
-          [gap]: theme.input.gap,
-          [height]: theme.input.height.medium,
-          [padding]: theme.input.padding.medium,
-          [font]: theme.input.font.medium,
-          [icon]: theme.icon.size.medium,
-          [borderSize]: theme.input.border.medium,
-          [radiusVar]: theme.input.radius.medium,
+          [gap]: theme.input.medium.gap,
+          [height]: theme.input.medium.height,
+          [padding]: theme.input.medium.padding,
+          [icon]: theme.input.medium.icon,
         },
       },
       large: {
+        ...theme.input.large.font,
         vars: {
-          [gap]: theme.input.gap,
-          [height]: theme.input.height.large,
-          [padding]: theme.input.padding.large,
-          [font]: theme.input.font.large,
-          [icon]: theme.icon.size.large,
-          [borderSize]: theme.input.border.large,
-          [radiusVar]: theme.input.radius.large,
+          [gap]: theme.input.large.gap,
+          [height]: theme.input.large.height,
+          [padding]: theme.input.large.padding,
+          [icon]: theme.input.large.icon,
         },
       },
     },

@@ -1,7 +1,6 @@
 /* istanbul ignore file */
 import { DarkColorScheme, GlobalContainerStyle, LightColorScheme } from '#theme/global.css'
-import { theme, themeClass } from '#theme/theme.css'
-import { tokenClass } from '#theme/token.css'
+import { theme, themeClass } from '#theme/theme'
 import addonA11y from '@storybook/addon-a11y'
 import addonDocs from '@storybook/addon-docs'
 import { DocsContainer, type DocsContainerProps } from '@storybook/addon-docs/blocks'
@@ -9,7 +8,6 @@ import addonLinks from '@storybook/addon-links'
 import addonThemes, { withThemeFromJSXProvider } from '@storybook/addon-themes'
 import addonVitest from '@storybook/addon-vitest'
 import { definePreview } from '@storybook/react-vite'
-import clsx from 'clsx'
 import { useLayoutEffect, useMemo, type PropsWithChildren } from 'react'
 
 const _autoTheme = {}
@@ -30,7 +28,7 @@ const preview = definePreview({
     },
     docs: {
       container: (props: PropsWithChildren<DocsContainerProps>) => (
-        <div className={clsx(tokenClass, themeClass)}>
+        <div className={themeClass}>
           <DocsContainer {...props} />
         </div>
       ),
@@ -55,7 +53,7 @@ const preview = definePreview({
         useLayoutEffect(() => {
           document.body.classList.add(...GlobalContainerStyle.split(' '))
           if (colorScheme) document.body.classList.add(colorScheme)
-          document.body.style.background = theme.background
+          document.body.style.background = theme.color.background.canvas
 
           return () => {
             document.body.classList.remove(...GlobalContainerStyle.split(' '))

@@ -1,27 +1,30 @@
 import { createVar, globalStyle, style, type StyleRule } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
-import { theme } from '../../../theme/theme.css'
+import { outline } from '../../../theme/global.css'
+import { theme } from '../../../theme/theme'
 
-const outset = createVar()
 const gap = createVar()
 const width = createVar()
 const height = createVar()
 const size = createVar()
+const target = createVar()
 const padding = createVar()
 const color = createVar()
 const colorHover = createVar()
-const colorActive = createVar()
+const colorPressed = createVar()
 const colorChecked = createVar()
 const colorCheckedHover = createVar()
-const colorCheckedActive = createVar()
+const colorCheckedPressed = createVar()
 const colorDisabled = createVar()
 const cursor = createVar()
 const cursorDisabled = createVar()
 const background = createVar()
+const backgroundHover = createVar()
 const backgroundChecked = createVar()
+const backgroundCheckedHover = createVar()
 const backgroundDisabled = createVar()
 const scale = createVar()
-const scaleActive = createVar()
+const scalePressed = createVar()
 const scaleDisabled = createVar()
 const translate = createVar()
 const translateChecked = createVar()
@@ -29,7 +32,7 @@ const transition = createVar()
 
 export const CheckboxGroupStyle = style({
   vars: {
-    [gap]: theme.group.gap,
+    [gap]: theme.checkbox.group.gap,
   },
   display: 'flex',
   flexDirection: 'column',
@@ -41,7 +44,7 @@ export const CheckboxGroupStyle = style({
 
 export const RadioGroupStyle = style({
   vars: {
-    [gap]: theme.group.gap,
+    [gap]: theme.radio.group.gap,
   },
   display: 'flex',
   flexDirection: 'column',
@@ -54,16 +57,16 @@ export const RadioGroupStyle = style({
 export const CheckboxStyle = recipe({
   base: {
     vars: {
-      [color]: theme.checkbox.color,
-      [colorHover]: theme.checkbox.colorHover,
-      [colorActive]: theme.checkbox.colorActive,
-      [colorChecked]: theme.checkbox.colorChecked,
-      [colorCheckedHover]: theme.checkbox.colorCheckedHover,
-      [colorCheckedActive]: theme.checkbox.colorCheckedActive,
-      [colorDisabled]: theme.disabled.color,
+      [color]: theme.checkbox.border.color,
+      [colorHover]: theme.checkbox.border.colorHover,
+      [colorPressed]: theme.checkbox.border.colorPressed,
+      [colorChecked]: theme.checkbox.border.colorChecked,
+      [colorCheckedHover]: theme.checkbox.border.colorCheckedHover,
+      [colorCheckedPressed]: theme.checkbox.border.colorCheckedPressed,
+      [colorDisabled]: theme.checkbox.colorDisabled,
       [cursor]: 'pointer',
       [cursorDisabled]: 'not-allowed',
-      [transition]: theme.checkbox.transition,
+      [transition]: `${theme.checkbox.transition.duration} ${theme.checkbox.transition.easing}`,
     },
     position: 'relative',
     boxSizing: 'border-box',
@@ -76,7 +79,7 @@ export const CheckboxStyle = recipe({
     verticalAlign: 'top',
     color,
     cursor,
-    outlineOffset: theme.checkbox.outline,
+    outlineOffset: theme.focus.indicator.offset,
     transition,
     selectors: {
       // https://kizu.dev/label-to-input/
@@ -87,11 +90,11 @@ export const CheckboxStyle = recipe({
       },
       // https://larsmagnus.co/blog/focus-visible-within-the-missing-pseudo-class#using-has-to-emulate-focus-visible-within
       '&:has(:focus-visible)': {
-        outline: theme.outline,
+        outline,
       },
       '&:has(:active)': {
         vars: {
-          [color]: colorActive,
+          [color]: colorPressed,
         },
       },
       '&:has(:indeterminate, :checked)': {
@@ -106,7 +109,7 @@ export const CheckboxStyle = recipe({
       },
       '&:has(:indeterminate, :checked):where(:has(:active))': {
         vars: {
-          [color]: colorCheckedActive,
+          [color]: colorCheckedPressed,
         },
       },
       '&:has(:disabled)': {
@@ -121,20 +124,20 @@ export const CheckboxStyle = recipe({
     size: {
       small: {
         vars: {
-          [outset]: theme.checkbox.outset,
-          [size]: theme.checkbox.size.small,
+          [size]: theme.checkbox.small,
+          [target]: theme.sizing.target.small,
         },
       },
       medium: {
         vars: {
-          [outset]: theme.checkbox.outset,
-          [size]: theme.checkbox.size.medium,
+          [size]: theme.checkbox.medium,
+          [target]: theme.sizing.target.medium,
         },
       },
       large: {
         vars: {
-          [outset]: theme.checkbox.outset,
-          [size]: theme.checkbox.size.large,
+          [size]: theme.checkbox.large,
+          [target]: theme.sizing.target.large,
         },
       },
     },
@@ -143,7 +146,7 @@ export const CheckboxStyle = recipe({
 
 globalStyle(`${CheckboxStyle.classNames.base} > input`, {
   position: 'absolute',
-  inset: `calc(-1 * ${outset})`,
+  inset: `calc((${size} - ${target}) / 2)`,
   margin: '0',
   appearance: 'none',
   cursor: 'inherit',
@@ -209,21 +212,23 @@ export const RadioCheckedIconStyle = style([
 export const SwitchStyle = recipe({
   base: {
     vars: {
-      [size]: `calc(${height} - ${padding} * 2)`,
-      [color]: theme.switch.color,
-      [colorChecked]: theme.switch.colorChecked,
-      [colorDisabled]: theme.disabled.color,
+      [padding]: theme.switch.track.padding,
+      [color]: theme.switch.thumb.background,
+      [colorChecked]: theme.switch.thumb.backgroundChecked,
+      [colorDisabled]: theme.switch.thumb.backgroundDisabled,
       [cursor]: 'pointer',
       [cursorDisabled]: 'not-allowed',
-      [background]: theme.switch.background,
-      [backgroundChecked]: theme.switch.backgroundChecked,
-      [backgroundDisabled]: theme.disabled.background,
+      [background]: theme.switch.track.background,
+      [backgroundHover]: theme.switch.track.backgroundHover,
+      [backgroundChecked]: theme.switch.track.backgroundChecked,
+      [backgroundCheckedHover]: theme.switch.track.backgroundCheckedHover,
+      [backgroundDisabled]: theme.switch.track.backgroundDisabled,
       [scale]: '1',
-      [scaleActive]: '1.25',
+      [scalePressed]: '1.25',
       [scaleDisabled]: '1',
       [translate]: padding,
       [translateChecked]: `calc(${width} - ${size} * ${scale} - ${padding})`,
-      [transition]: theme.switch.transition,
+      [transition]: `${theme.switch.transition.duration} ${theme.switch.transition.easing}`,
     },
     position: 'relative',
     boxSizing: 'border-box',
@@ -236,10 +241,10 @@ export const SwitchStyle = recipe({
     padding,
     color,
     cursor,
-    outlineOffset: theme.switch.outline,
+    outlineOffset: theme.focus.indicator.offset,
     background,
-    borderRadius: height,
-    transition,
+    borderRadius: theme.switch.track.radius,
+    transition: `background-color ${transition}, color ${transition}`,
     '::after': {
       position: 'absolute',
       insetInlineStart: '0',
@@ -248,17 +253,23 @@ export const SwitchStyle = recipe({
       pointerEvents: 'none',
       content: '',
       background: 'currentcolor',
-      borderRadius: 'inherit',
+      borderRadius: theme.switch.thumb.radius,
+      boxShadow: theme.switch.thumb.shadow,
       translate,
-      transition: 'inherit',
+      transition: `translate ${transition}, inline-size ${transition}`,
     },
     selectors: {
+      '&:has(:hover)': {
+        vars: {
+          [background]: backgroundHover,
+        },
+      },
       '&:has(:focus-visible)': {
-        outline: theme.outline,
+        outline,
       },
       '&:has(:active)': {
         vars: {
-          [scale]: scaleActive,
+          [scale]: scalePressed,
         },
       },
       '&:has(:checked)': {
@@ -266,6 +277,11 @@ export const SwitchStyle = recipe({
           [color]: colorChecked,
           [background]: backgroundChecked,
           [translate]: translateChecked,
+        },
+      },
+      '&:has(:checked):where(:has(:hover))': {
+        vars: {
+          [background]: backgroundCheckedHover,
         },
       },
       '&:has(:disabled)': {
@@ -282,26 +298,26 @@ export const SwitchStyle = recipe({
     size: {
       small: {
         vars: {
-          [outset]: theme.switch.outset,
-          [width]: theme.switch.width.small,
-          [height]: theme.switch.height.small,
-          [padding]: theme.switch.padding.small,
+          [width]: theme.switch.track.small.width,
+          [height]: theme.switch.track.small.height,
+          [size]: theme.switch.thumb.small,
+          [target]: theme.sizing.target.small,
         },
       },
       medium: {
         vars: {
-          [outset]: theme.switch.outset,
-          [width]: theme.switch.width.medium,
-          [height]: theme.switch.height.medium,
-          [padding]: theme.switch.padding.medium,
+          [width]: theme.switch.track.medium.width,
+          [height]: theme.switch.track.medium.height,
+          [size]: theme.switch.thumb.medium,
+          [target]: theme.sizing.target.medium,
         },
       },
       large: {
         vars: {
-          [outset]: theme.switch.outset,
-          [width]: theme.switch.width.large,
-          [height]: theme.switch.height.large,
-          [padding]: theme.switch.padding.large,
+          [width]: theme.switch.track.large.width,
+          [height]: theme.switch.track.large.height,
+          [size]: theme.switch.thumb.large,
+          [target]: theme.sizing.target.large,
         },
       },
     },
@@ -310,7 +326,8 @@ export const SwitchStyle = recipe({
 
 export const SwitchInputStyle = style({
   position: 'absolute',
-  inset: `calc(-1 * ${outset})`,
+  insetBlock: `calc((${height} - ${target}) / 2)`,
+  insetInline: `calc((${width} - ${target}) / 2)`,
   margin: '0',
   appearance: 'none',
   cursor: 'inherit',
