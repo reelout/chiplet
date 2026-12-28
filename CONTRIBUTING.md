@@ -12,5 +12,5 @@ Use Corepack to run the pnpm version pinned in the root `package.json`.
 | Type-check tests and their imported source | `pnpm test run --project=typecheck` |
 | Build the library and Storybook            | `pnpm build`                        |
 | Apply lint fixes and formatting            | `pnpm format`                       |
-| Lint with Stylelint, ESLint, and Prettier  | `pnpm lint`                         |
+| Lint with ESLint and Prettier              | `pnpm lint`                         |
 | Run the full validation sequence           | `pnpm validate`                     |
