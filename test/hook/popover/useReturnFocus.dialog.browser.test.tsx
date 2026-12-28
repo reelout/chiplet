@@ -795,6 +795,13 @@ test('emits beforetoggle and toggle events with open then closed states for sibl
     expect(dialog1).toHaveProperty('open', true)
     expect(dialog2).toHaveProperty('open', true)
 
+    // `toggle` is queued as a task while `beforetoggle` is synchronous.
+    // Let the open toggles fire so closing cannot coalesce them into one event.
+    await vi.waitFor(() => {
+      expect(spy1).toHaveBeenCalledTimes(1)
+      expect(spy2).toHaveBeenCalledTimes(1)
+    })
+
     await userEvent.keyboard('{Escape}')
 
     expect(dialog1).toHaveProperty('open', false)
@@ -1000,6 +1007,13 @@ test('bubbles nested toggle events through the outer dialog', async () => {
 
     expect(dialog1).toHaveProperty('open', true)
     expect(dialog2).toHaveProperty('open', true)
+
+    // `toggle` is queued as a task while `beforetoggle` is synchronous.
+    // Let the open toggles fire so closing cannot coalesce them into one event.
+    await vi.waitFor(() => {
+      expect(spy1).toHaveBeenCalledTimes(2)
+      expect(spy2).toHaveBeenCalledTimes(1)
+    })
 
     await userEvent.keyboard('{Escape}')
 

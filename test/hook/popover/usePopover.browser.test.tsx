@@ -434,8 +434,16 @@ test('closes the inner popover first on escape', async () => {
     })
   }
 
-  const spy1 = (container1.current!.ontoggle = vi.fn())
-  const spy2 = (container2.current!.ontoggle = vi.fn())
+  const spy1 = vi.fn()
+  const spy2 = vi.fn()
+  // `toggle` is queued as a task, so ignore any open event that
+  // arrives late; count the closed toggles only.
+  container1.current!.ontoggle = (ev) => {
+    if (ev.newState === 'closed') spy1(ev)
+  }
+  container2.current!.ontoggle = (ev) => {
+    if (ev.newState === 'closed') spy2(ev)
+  }
   const spy3 = vi.fn()
   container1.current?.addEventListener('beforetoggle', spy3, true)
   const spy4 = vi.fn()
@@ -710,8 +718,16 @@ test('closes sibling popovers one at a time on escape', async () => {
     })
   }
 
-  const spy1 = (container3.current!.ontoggle = vi.fn())
-  const spy2 = (container4.current!.ontoggle = vi.fn())
+  const spy1 = vi.fn()
+  const spy2 = vi.fn()
+  // `toggle` is queued as a task, so ignore any open event that
+  // arrives late; count the closed toggles only.
+  container3.current!.ontoggle = (ev) => {
+    if (ev.newState === 'closed') spy1(ev)
+  }
+  container4.current!.ontoggle = (ev) => {
+    if (ev.newState === 'closed') spy2(ev)
+  }
   const spy3 = vi.fn()
   container3.current?.addEventListener('beforetoggle', spy3, true)
   const spy4 = vi.fn()
