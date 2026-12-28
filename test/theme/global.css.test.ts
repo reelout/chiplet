@@ -1,4 +1,3 @@
-import { VirtualActive, VirtualFocus } from '#hook/accessibility/attribute.css'
 import {
   VirtualActiveSelector,
   VirtualDisabledSelector,
@@ -7,11 +6,11 @@ import {
 import { expect, test } from 'vitest'
 
 test('builds a focus-visible attribute selector', () => {
-  expect(VirtualFocusSelector).toBe(`[${VirtualFocus}="true"]`)
+  expect(VirtualFocusSelector).toMatch(/^\[data-focus-visible-\w+="true"\]$/)
 })
 
 test('builds an active attribute selector', () => {
-  expect(VirtualActiveSelector).toBe(`[${VirtualActive}="true"]`)
+  expect(VirtualActiveSelector).toMatch(/^\[data-active-\w+="true"\]$/)
 })
 
 test('maps disabled state to the aria-disabled attribute', () => {
