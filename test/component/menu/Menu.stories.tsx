@@ -5,7 +5,7 @@ import { MenuItemCheckbox } from '#component/menu/MenuItemCheckbox'
 import { MenuItemRadio } from '#component/menu/MenuItemRadio'
 import { Group } from '#component/select/Group'
 import { Separator } from '#component/select/Separator'
-import { clearAllMocks, expect, fn, waitFor, within } from 'storybook/test'
+import { clearAllMocks, expect, fn, within } from 'storybook/test'
 import { preview } from '../../support/preview'
 
 const meta = preview.meta({
@@ -61,8 +61,12 @@ export const Playground = meta.story({
         await userEvent.click(button)
       })
 
+      const menu = canvas.getByRole('menu')
+
+      await Promise.all(menu.getAnimations().map((animation) => animation.finished))
+
       expect(button).toHaveAttribute('aria-expanded', 'true')
-      expect(button.ariaControlsElements).toEqual([canvas.getByRole('menu')])
+      expect(button.ariaControlsElements).toEqual([menu])
       expect(button).toHaveFocus()
 
       const groupLabel = canvas.getByText('Font Size')
@@ -70,19 +74,18 @@ export const Playground = meta.story({
 
       if (!groupHeader) throw new Error('Menu group header was not rendered')
 
-      await waitFor(() => {
-        expect(groupHeader.getBoundingClientRect().height).toBe(24)
-      })
+      expect(groupHeader.offsetHeight).toBe(24)
 
       const boldItem = canvas.getByRole('menuitemcheckbox', { name: 'Bold' })
       const boldContent = boldItem.children[1]
 
       if (!boldContent) throw new Error('Menu item content was not rendered')
 
+      expect(boldItem.offsetHeight).toBe(28)
+
       const itemRect = boldItem.getBoundingClientRect()
       const contentRect = boldContent.getBoundingClientRect()
 
-      expect(itemRect.height).toBe(28)
       expect(contentRect.top - itemRect.top).toBe(4)
 
       await step('move focus', async () => {
