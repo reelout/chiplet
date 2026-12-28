@@ -38,6 +38,21 @@ test('keeps href and native tab order while enabled', () => {
   expect(result.current.props['aria-disabled']).toBeUndefined()
 })
 
+test('keeps an explicit tabIndex while enabled and forces -1 while disabled', () => {
+  let disabled: boolean | undefined = undefined
+
+  const { result, rerender } = renderHook(() =>
+    useLink<LinkProps>({ disabled, href: '/foo', tabIndex: 2 })
+  )
+
+  expect(result.current.props.tabIndex).toBe(2)
+
+  disabled = true
+  rerender()
+
+  expect(result.current.props.tabIndex).toBe(-1)
+})
+
 test('defaults rel to noopener noreferrer', () => {
   const { result } = renderHook(() => useLink<LinkProps>({ href: '/foo' }))
 

@@ -3,7 +3,9 @@ import { renderHook } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 
 test('defaults the native type to button', () => {
-  const { result } = renderHook(() => useButton({ type: undefined }))
+  const { result } = renderHook(() =>
+    useButton<React.ButtonHTMLAttributes<HTMLButtonElement>>({ type: undefined })
+  )
 
   expect(result.current.props.type).toBe('button')
 })
