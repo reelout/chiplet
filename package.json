@@ -58,8 +58,11 @@
     "@opentelemetry/sdk-trace-web": "catalog:",
     "@opentelemetry/semantic-conventions": "catalog:",
     "@vanilla-extract/recipes": "catalog:",
+    "better-auth": "catalog:",
     "clsx": "catalog:",
     "fast-deep-equal": "catalog:",
+    "mobx-react-lite": "catalog:",
+    "nuqs": "catalog:",
     "rxjs": "catalog:",
     "symbol-observable": "catalog:",
     "tiny-invariant": "catalog:"
