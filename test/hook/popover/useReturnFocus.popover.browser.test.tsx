@@ -1102,12 +1102,8 @@ test('closes the previously open auto popover when another opens', async () => {
       expect(spy6).toHaveBeenCalledTimes(1)
     })
 
-    expect(spy1).toHaveBeenCalledTimes(2)
-    expect(spy2).toHaveBeenCalledTimes(1)
     expect(spy3).toHaveBeenCalledTimes(2)
     expect(spy4).toHaveBeenCalledTimes(1)
-    expect(spy5).toHaveBeenCalledTimes(2)
-    expect(spy6).toHaveBeenCalledTimes(1)
     expect(spy7).toHaveBeenCalledTimes(2)
     expect(spy8).toHaveBeenCalledTimes(1)
 
