@@ -19,7 +19,7 @@ function Page(props: {
   )
 }
 
-test('moves disabled out of the anchor props', () => {
+test('moves disabled out of the anchor props and normalizes href/tabIndex/aria-disabled', () => {
   const { result } = renderHook(() => useLink<LinkProps>({ href: '/foo', disabled: true }))
 
   expect(result.current.disabled).toBe(true)

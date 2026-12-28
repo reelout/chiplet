@@ -16,6 +16,6 @@ test('builds an active attribute selector', () => {
   expect(VirtualActiveSelector).toContain(VirtualActive)
 })
 
-test('maps disabled state to the aria-disabled attribute', () => {
+test('builds an aria-disabled attribute selector', () => {
   expect(VirtualDisabledSelector).toBe('[aria-disabled="true"]')
 })

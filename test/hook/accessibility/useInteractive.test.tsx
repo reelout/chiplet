@@ -17,6 +17,8 @@ test('returns button props and removes click handlers when disabled', () => {
     useInteractive({ disabled, onClick, onClickCapture, onKeyDown, onKeyUp })
   )
 
+  expect(result.current.props).not.toHaveProperty('disabled')
+
   expect(result.current).toEqual({
     props: {
       role: 'button',
