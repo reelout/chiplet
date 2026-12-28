@@ -1,4 +1,5 @@
 import { preventDefault } from '../../util/document/event'
+import { VirtualDisabled } from './attribute.css'
 
 interface Props extends React.AriaAttributes {
   disabled?: boolean | undefined
@@ -22,7 +23,7 @@ export function useButton<P extends Props>(
       ...rest,
       type: type || 'button',
       tabIndex: disabled ? -1 : tabIndex,
-      'aria-disabled': disabled,
+      [VirtualDisabled]: disabled,
       onClick: disabled ? preventDefault : onClick,
       onClickCapture: disabled ? undefined : onClickCapture,
     },

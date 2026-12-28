@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { VirtualActive } from './attribute.css'
+import { VirtualActive, VirtualDisabled } from './attribute.css'
 import { useActivate } from './useActivate'
 
 type Props = Pick<
@@ -44,8 +44,9 @@ export function useInteractive<P extends Props>(
     props: {
       ...rest,
       role: role || 'button',
+      // Can still receive focus even when disabled
       tabIndex: tabIndex ?? (disabled ? -1 : 0),
-      'aria-disabled': disabled,
+      [VirtualDisabled]: disabled,
       ...(!disabled && isActivated ? { [VirtualActive]: true } : undefined),
       onClick: disabled ? undefined : onClick,
       onClickCapture: disabled ? undefined : onClickCapture,
