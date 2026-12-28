@@ -1081,18 +1081,26 @@ test('closes the previously open auto popover when another opens', async () => {
   popover2.addEventListener('beforetoggle', spy8, false)
 
   {
-    await new Promise((resolve) => setTimeout(resolve, 16.6667))
-
     popover1.showPopover()
 
-    await new Promise((resolve) => setTimeout(resolve, 16.6667))
+    // `toggle` is dispatched from a queued task.
+    // Let popover1's open event fire so opening popover2 cannot coalesce it.
+    await vi.waitFor(() => {
+      expect(spy1).toHaveBeenCalledTimes(1)
+      expect(spy5).toHaveBeenCalledTimes(1)
+    })
 
     popover2.showPopover()
 
-    await new Promise((resolve) => setTimeout(resolve, 16.6667))
-
     expect(popover1.matches(':popover-open')).toBe(false)
     expect(popover2.matches(':popover-open')).toBe(true)
+
+    await vi.waitFor(() => {
+      expect(spy1).toHaveBeenCalledTimes(2)
+      expect(spy2).toHaveBeenCalledTimes(1)
+      expect(spy5).toHaveBeenCalledTimes(2)
+      expect(spy6).toHaveBeenCalledTimes(1)
+    })
 
     expect(spy1).toHaveBeenCalledTimes(2)
     expect(spy2).toHaveBeenCalledTimes(1)
