@@ -1,4 +1,3 @@
-export * from './attribute.css'
 export * from './keyboard'
 export * from './useActivate'
 export * from './useButton'
