@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { useButton } from '../../hook/accessibility/useButton'
 import { buttonRecipe } from './Button.css'
 
 export type ButtonColor = 'default' | 'primary' | 'success' | 'warning' | 'danger'
@@ -20,27 +21,21 @@ export interface ButtonProps
 }
 
 export function Button(props: ButtonProps) {
+  const button = useButton(props)
+
   const {
     color = 'default',
     variant = 'primary',
     size = 'medium',
     shape = 'rounded',
     block = false,
-    disabled,
-    onClick,
-    onClickCapture,
     ...attrs
-  } = props
+  } = button.props
 
   return (
     <button
       {...attrs}
       className={clsx(buttonRecipe({ color, variant, size, shape, block }), attrs.className)}
-      type={attrs.type || 'button'}
-      tabIndex={disabled ? -1 : attrs.tabIndex}
-      onClick={disabled ? undefined : onClick}
-      onClickCapture={disabled ? undefined : onClickCapture}
-      aria-disabled={disabled}
     />
   )
 }

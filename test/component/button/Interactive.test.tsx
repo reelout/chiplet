@@ -1,6 +1,6 @@
 import { Interactive } from '#component/button/Interactive'
-import { VirtualActive } from '#theme/global.css'
-import { render } from '@testing-library/react'
+import { VirtualActive } from '#hook/accessibility/attribute.css'
+import { fireEvent, render } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { act, createRef } from 'react'
 import { expect, test, vi } from 'vitest'
@@ -121,4 +121,20 @@ test('holds the active state and fires onClick on Space keyup', async () => {
   expect(onClick).toHaveBeenCalledTimes(1)
   expect(onKeyDown).toHaveBeenCalledTimes(1)
   expect(onKeyUp).toHaveBeenCalledTimes(1)
+})
+
+test('ignores clicks while disabled', () => {
+  const onClick = vi.fn()
+
+  const { getByTestId, rerender } = render(<Interactive data-testid='button' onClick={onClick} />)
+
+  fireEvent.click(getByTestId('button'))
+
+  expect(onClick).toHaveBeenCalledTimes(1)
+
+  rerender(<Interactive data-testid='button' disabled={true} onClick={onClick} />)
+
+  fireEvent.click(getByTestId('button'))
+
+  expect(onClick).toHaveBeenCalledTimes(1)
 })

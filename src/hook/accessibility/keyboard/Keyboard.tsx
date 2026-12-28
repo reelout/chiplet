@@ -1,7 +1,7 @@
 'use client'
 import { useImperativeHandle, useMemo } from 'react'
 import invariant from 'tiny-invariant'
-import { useActivate, type ActivateCallback } from '../../react/useActivate'
+import { useActivate, type ActivateCallback } from '../useActivate'
 import { KeyboardContext } from './context'
 import {
   useLastFocused,

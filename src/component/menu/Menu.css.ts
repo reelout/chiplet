@@ -1,6 +1,7 @@
 import { style } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
-import { activeSelector, disabledSelector, highlightName } from '../../theme/global.css'
+import { highlightName } from '../../hook/document/useHighlight.css'
+import { activeSelector, disabledSelector } from '../../theme/global.css'
 import { font } from '../../theme/font'
 import { squircle } from '../../theme/rule'
 import { theme } from '../../theme/theme.css'

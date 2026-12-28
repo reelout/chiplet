@@ -1,6 +1,7 @@
 import clsx from 'clsx'
-import { buttonRecipe, linkButtonClass } from './Button.css'
+import { useLink } from '../../hook/accessibility/useLink'
 import type { ButtonColor, ButtonShape, ButtonSize, ButtonVariant } from './Button'
+import { buttonRecipe, linkButtonClass } from './Button.css'
 
 export interface LinkButtonProps
   extends React.AnchorHTMLAttributes<HTMLAnchorElement>, React.RefAttributes<HTMLAnchorElement> {
@@ -13,35 +14,25 @@ export interface LinkButtonProps
 }
 
 export function LinkButton(props: LinkButtonProps) {
+  const link = useLink(props)
+
   const {
     color = 'primary',
     variant = 'secondary',
     size = 'medium',
     shape = 'rounded',
     block = false,
-    disabled,
-    href,
-    onClick,
-    onClickCapture,
     ...attrs
-  } = props
+  } = link.props
 
   return (
     <a
       {...attrs}
-      // A disabled link must not navigate: 'aria-disabled' alone does not
-      // prevent activation of an anchor with an 'href'.
-      href={disabled ? undefined : href}
       className={clsx(
         buttonRecipe({ color, variant, size, shape, block }),
         linkButtonClass,
         attrs.className
       )}
-      rel={attrs.rel || 'noopener noreferrer'}
-      tabIndex={disabled ? -1 : attrs.tabIndex}
-      onClick={disabled ? undefined : onClick}
-      onClickCapture={disabled ? undefined : onClickCapture}
-      aria-disabled={disabled}
     >
       {attrs.children}
     </a>

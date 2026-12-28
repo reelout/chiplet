@@ -1,6 +1,6 @@
 import { Keyboard } from '#hook/accessibility/keyboard/Keyboard'
 import { useKeyboard } from '#hook/accessibility/keyboard/useKeyboard'
-import { VirtualActive, VirtualFocus } from '#theme/global.css'
+import { VirtualActive, VirtualFocus } from '#hook/accessibility/attribute.css'
 import { preventDefault } from '#util/document/event'
 import { render } from '@testing-library/react'
 import { act, createRef, useEffect } from 'react'

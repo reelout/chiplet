@@ -1,11 +1,11 @@
 import { Portal } from '#component/popover/Portal'
+import { VirtualFocus } from '#hook/accessibility/attribute.css'
 import {
   darkColorSchemeClass,
   darkLightColorSchemeClass,
   lightColorSchemeClass,
   lightDarkColorSchemeClass,
   rootClass,
-  VirtualFocus,
 } from '#theme/global.css'
 import { semantic } from '#theme/semantic.css'
 import { theme, themeClass } from '#theme/theme.css'

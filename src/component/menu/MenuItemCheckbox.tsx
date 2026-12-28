@@ -1,6 +1,6 @@
 import { useChange } from '../../hook/form/useChange'
 import { useCheckbox } from '../../hook/form/useCheckbox'
-import { useInteractive } from '../../hook/react/useInteractive'
+import { useInteractive } from '../../hook/accessibility/useInteractive'
 import { useKeyboard } from '../../hook/accessibility/keyboard/useKeyboard'
 import { Checkmark24Regular } from '../icon'
 import { menuItemIconClass } from './Menu.css'
@@ -19,9 +19,9 @@ export function MenuItemCheckbox(props: MenuItemCheckboxProps) {
   props = useCheckbox(props)
   props = useChange(props.checked, props)
   props = useKeyboard(props)
-  props = useInteractive(props)
+  const interactive = useInteractive(props)
 
-  const { name, value, defaultChecked, checked, disabled, onChange, children, ...attrs } = props
+  const { name, value, defaultChecked, checked, onChange, children, ...attrs } = interactive.props
 
   return renderMenuItem({
     ...attrs,

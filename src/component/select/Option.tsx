@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { useChange } from '../../hook/form/useChange'
 import { useClose } from '../../hook/popover/useClose'
-import { useInteractive } from '../../hook/react/useInteractive'
+import { useInteractive } from '../../hook/accessibility/useInteractive'
 import { useKeyboard } from '../../hook/accessibility/keyboard/useKeyboard'
 import { useOption, type OptionValue } from '../../hook/form/useOption'
 import type { ChangeCallback } from '../../hook/form/useDefault'
@@ -37,7 +37,8 @@ export function Option<T extends OptionValue>(props: OptionProps<T>) {
   props = useChange(props.selected, props)
   props = useClose(props, props.multiple)
   props = useKeyboard(props)
-  props = useInteractive(props)
+
+  const interactive = useInteractive(props)
 
   const {
     name,
@@ -47,11 +48,10 @@ export function Option<T extends OptionValue>(props: OptionProps<T>) {
     defaultSelected,
     selected,
     multiple,
-    disabled,
     onChange,
     slot,
     ...attrs
-  } = props
+  } = interactive.props
 
   return (
     <li
@@ -61,7 +61,6 @@ export function Option<T extends OptionValue>(props: OptionProps<T>) {
       role='option'
       value={value}
       aria-selected={selected}
-      aria-disabled={disabled}
     >
       <Checkmark24Regular
         {...slot?.icon}
