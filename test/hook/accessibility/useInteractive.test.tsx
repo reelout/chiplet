@@ -1,5 +1,5 @@
-import { useInteractive } from '#hook/react/useInteractive'
-import { VirtualActive } from '#theme/global.css'
+import { useInteractive } from '#hook/accessibility/useInteractive'
+import { VirtualActive } from '#hook/accessibility/attribute.css'
 import { preventDefault } from '#util/document/event'
 import { fireEvent, render, renderHook } from '@testing-library/react'
 import { act, createRef } from 'react'
@@ -18,30 +18,34 @@ test('returns button props and removes click handlers when disabled', () => {
   )
 
   expect(result.current).toEqual({
-    role: 'button',
-    tabIndex: 0,
-    disabled: undefined,
-    'aria-disabled': undefined,
-    [VirtualActive]: undefined,
-    onClick,
-    onClickCapture,
-    onKeyDown: expect.any(Function),
-    onKeyUp: expect.any(Function),
+    props: {
+      role: 'button',
+      tabIndex: 0,
+      'aria-disabled': undefined,
+      [VirtualActive]: undefined,
+      onClick,
+      onClickCapture,
+      onKeyDown: expect.any(Function),
+      onKeyUp: expect.any(Function),
+    },
+    disabled: false,
   })
 
   disabled = true
   rerender()
 
   expect(result.current).toEqual({
-    role: 'button',
-    tabIndex: -1,
+    props: {
+      role: 'button',
+      tabIndex: -1,
+      'aria-disabled': true,
+      [VirtualActive]: undefined,
+      onClick: undefined,
+      onClickCapture: undefined,
+      onKeyDown: expect.any(Function),
+      onKeyUp: expect.any(Function),
+    },
     disabled: true,
-    'aria-disabled': true,
-    [VirtualActive]: undefined,
-    onClick: undefined,
-    onClickCapture: undefined,
-    onKeyDown: expect.any(Function),
-    onKeyUp: expect.any(Function),
   })
 })
 
@@ -55,32 +59,36 @@ test('skips activation while disabled but still calls the key handlers', async (
   const { result, rerender } = renderHook(() => useInteractive({ disabled, onKeyDown, onKeyUp }))
 
   await act(() =>
-    result.current.onKeyDown(createEvent({ target, type: 'keydown', key: 'Enter', detail: 11 }))
+    result.current.props.onKeyDown(
+      createEvent({ target, type: 'keydown', key: 'Enter', detail: 11 })
+    )
   )
   await act(() =>
-    result.current.onKeyUp(createEvent({ target, type: 'keyup', key: 'Enter', detail: 12 }))
+    result.current.props.onKeyUp(createEvent({ target, type: 'keyup', key: 'Enter', detail: 12 }))
   )
   await act(() =>
-    result.current.onKeyDown(createEvent({ target, type: 'keydown', key: ' ', detail: 13 }))
+    result.current.props.onKeyDown(createEvent({ target, type: 'keydown', key: ' ', detail: 13 }))
   )
   await act(() =>
-    result.current.onKeyUp(createEvent({ target, type: 'keyup', key: ' ', detail: 14 }))
+    result.current.props.onKeyUp(createEvent({ target, type: 'keyup', key: ' ', detail: 14 }))
   )
 
   disabled = true
   rerender()
 
   await act(() =>
-    result.current.onKeyDown(createEvent({ target, type: 'keydown', key: 'Enter', detail: 21 }))
+    result.current.props.onKeyDown(
+      createEvent({ target, type: 'keydown', key: 'Enter', detail: 21 })
+    )
   )
   await act(() =>
-    result.current.onKeyUp(createEvent({ target, type: 'keyup', key: 'Enter', detail: 22 }))
+    result.current.props.onKeyUp(createEvent({ target, type: 'keyup', key: 'Enter', detail: 22 }))
   )
   await act(() =>
-    result.current.onKeyDown(createEvent({ target, type: 'keydown', key: ' ', detail: 23 }))
+    result.current.props.onKeyDown(createEvent({ target, type: 'keydown', key: ' ', detail: 23 }))
   )
   await act(() =>
-    result.current.onKeyUp(createEvent({ target, type: 'keyup', key: ' ', detail: 24 }))
+    result.current.props.onKeyUp(createEvent({ target, type: 'keyup', key: ' ', detail: 24 }))
   )
 
   expect(onClick).toHaveBeenCalledTimes(2)
@@ -135,29 +143,33 @@ test('skips activation when a key handler prevents the default', async () => {
   const { result } = renderHook(() => useInteractive({ onKeyDown, onKeyUp }))
 
   await act(() =>
-    result.current.onKeyDown(createEvent({ target, type: 'keydown', key: 'Enter', detail: 11 }))
+    result.current.props.onKeyDown(
+      createEvent({ target, type: 'keydown', key: 'Enter', detail: 11 })
+    )
   )
   await act(() =>
-    result.current.onKeyUp(createEvent({ target, type: 'keyup', key: 'Enter', detail: 12 }))
+    result.current.props.onKeyUp(createEvent({ target, type: 'keyup', key: 'Enter', detail: 12 }))
   )
   await act(() =>
-    result.current.onKeyDown(createEvent({ target, type: 'keydown', key: ' ', detail: 13 }))
+    result.current.props.onKeyDown(createEvent({ target, type: 'keydown', key: ' ', detail: 13 }))
   )
   await act(() =>
-    result.current.onKeyUp(createEvent({ target, type: 'keyup', key: ' ', detail: 14 }))
+    result.current.props.onKeyUp(createEvent({ target, type: 'keyup', key: ' ', detail: 14 }))
   )
 
   await act(() =>
-    result.current.onKeyDown(createEvent({ target, type: 'keydown', key: 'Enter', detail: 21 }))
+    result.current.props.onKeyDown(
+      createEvent({ target, type: 'keydown', key: 'Enter', detail: 21 })
+    )
   )
   await act(() =>
-    result.current.onKeyUp(createEvent({ target, type: 'keyup', key: 'Enter', detail: 22 }))
+    result.current.props.onKeyUp(createEvent({ target, type: 'keyup', key: 'Enter', detail: 22 }))
   )
   await act(() =>
-    result.current.onKeyDown(createEvent({ target, type: 'keydown', key: ' ', detail: 23 }))
+    result.current.props.onKeyDown(createEvent({ target, type: 'keydown', key: ' ', detail: 23 }))
   )
   await act(() =>
-    result.current.onKeyUp(createEvent({ target, type: 'keyup', key: ' ', detail: 24 }))
+    result.current.props.onKeyUp(createEvent({ target, type: 'keyup', key: ' ', detail: 24 }))
   )
 
   expect(onClick).toHaveBeenCalledTimes(2)
@@ -203,17 +215,15 @@ test('preserves a custom role and derives tabIndex from disabled', () => {
   const { result, rerender } = renderHook(() => useInteractive({ role: 'menuitem', disabled }))
 
   expect(result.current).toMatchObject({
-    role: 'menuitem',
-    tabIndex: 0,
-    disabled: undefined,
+    props: { role: 'menuitem', tabIndex: 0 },
+    disabled: false,
   })
 
   disabled = true
   rerender()
 
   expect(result.current).toMatchObject({
-    role: 'menuitem',
-    tabIndex: -1,
+    props: { role: 'menuitem', tabIndex: -1 },
     disabled: true,
   })
 })
@@ -225,9 +235,8 @@ test('keeps an explicit tabIndex when disabled', () => {
   const { result, rerender } = renderHook(() => useInteractive({ tabIndex, disabled }))
 
   expect(result.current).toMatchObject({
-    role: 'button',
-    tabIndex: -1,
-    disabled: undefined,
+    props: { role: 'button', tabIndex: -1 },
+    disabled: false,
   })
 
   tabIndex = 0
@@ -235,8 +244,7 @@ test('keeps an explicit tabIndex when disabled', () => {
   rerender()
 
   expect(result.current).toMatchObject({
-    role: 'button',
-    tabIndex: 0,
+    props: { role: 'button', tabIndex: 0 },
     disabled: true,
   })
 })
@@ -259,7 +267,7 @@ test('forwards click events to onClick and onClickCapture', async () => {
           onKeyDown,
           onKeyUp,
           ref,
-        })}
+        }).props}
       />
     )
   }
@@ -304,7 +312,7 @@ test('forwards click events to onClick and onClickCapture', async () => {
 
 test('toggles VirtualActive on Space and restores an explicit prop value', async () => {
   function Page(props: React.ComponentProps<'div'>) {
-    return <div {...useInteractive(props)} />
+    return <div {...useInteractive(props).props} />
   }
 
   const { getByRole, rerender } = render(null)
@@ -379,7 +387,7 @@ test('clicks on Enter keydown but not keyup, and not while disabled', async () =
           onKeyDown,
           onKeyUp,
           ref,
-        })}
+        }).props}
       />
     )
   }
@@ -528,7 +536,7 @@ test('sets active on Space keydown, clicks on keyup, and clears active when disa
           onKeyDown,
           onKeyUp,
           ref,
-        })}
+        }).props}
       />
     )
   }
@@ -685,7 +693,7 @@ test('does not click on Enter when the key handlers prevent the default', async 
           onKeyDown,
           onKeyUp,
           ref,
-        })}
+        }).props}
       />
     )
   }
@@ -761,7 +769,7 @@ test('does not click on Space when the key handlers prevent the default', async 
           onKeyDown,
           onKeyUp,
           ref,
-        })}
+        }).props}
       />
     )
   }
@@ -835,7 +843,7 @@ test('keeps the active state through an Enter press while Space is held', async 
           onKeyDown,
           onKeyUp,
           ref,
-        })}
+        }).props}
       />
     )
   }
@@ -937,7 +945,7 @@ test('clears the active state and calls onBlur when focus moves away', async () 
             onFocus,
             onBlur,
             ref: ref1,
-          })}
+          }).props}
         />
         <button ref={ref2} />
       </>
@@ -1062,7 +1070,7 @@ test('does not click on Space keyup after focus returns from a blur', async () =
             onFocus,
             onBlur,
             ref: ref1,
-          })}
+          }).props}
         />
         <button ref={ref2} />
       </>

@@ -10,8 +10,8 @@ import { useClose } from '#hook/popover/useClose'
 import type { Overlay } from '#hook/popover/useOverlay'
 import type { PopoverOptions } from '#hook/popover/usePopover'
 import { usePopover } from '#hook/popover/usePopover'
-import { useInteractive } from '#hook/react/useInteractive'
-import { VirtualFocus } from '#theme/global.css'
+import { useInteractive } from '#hook/accessibility/useInteractive'
+import { VirtualFocus } from '#hook/accessibility/attribute.css'
 import { preventDefault } from '#util/document/event'
 import { render, renderHook } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -112,10 +112,12 @@ function Option(
   props = useOption(props)
   props = useChange(props.selected, props)
   props = useClose(props, false)
-  props = useInteractive(props)
   props = useKeyboard(props)
 
-  const { name, value, defaultChecked, checked, defaultSelected, selected, ...attrs } = props
+  const interactive = useInteractive(props)
+
+  const { name, value, defaultChecked, checked, defaultSelected, selected, ...attrs } =
+    interactive.props
 
   return (
     <li

@@ -1,4 +1,4 @@
-import { useActivate } from '#hook/react/useActivate'
+import { useActivate } from '#hook/accessibility/useActivate'
 import { preventDefault } from '#util/document/event'
 import { renderHook } from '@testing-library/react'
 import { act } from 'react'

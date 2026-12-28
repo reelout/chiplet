@@ -1,4 +1,5 @@
 export * from './Button'
+export { buttonRecipe, iconButtonClass, interactiveClass, linkButtonClass } from './Button.css'
 export * from './IconButton'
 export * from './Interactive'
 export * from './LinkButton'

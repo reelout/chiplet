@@ -1,26 +1,15 @@
-import { generateIdentifier, globalStyle, style } from '@vanilla-extract/css'
+import { globalStyle, style } from '@vanilla-extract/css'
+import { VirtualActive, VirtualDisabled, VirtualFocus } from '../hook/accessibility/attribute.css'
 import { font } from './font'
 import { focusRing } from './rule'
 import { semanticClass } from './semantic.css'
 import { theme } from './theme.css'
 
-function createId<P extends string>(prefix: P) {
-  return (prefix + generateIdentifier({ debugId: '', debugFileName: false })) as `${P}${string}`
-}
-
-export const highlightName = createId('highlight-')
-
-export const VirtualFocus = createId('data-focus-visible-')
-
 export const VirtualFocusSelector = `[${VirtualFocus}="true"]` as const
-
-export const VirtualActive = createId('data-active-')
 
 export const VirtualActiveSelector = `[${VirtualActive}="true"]` as const
 
-export const VirtualDisabled = 'aria-disabled'
-
-export const VirtualDisabledSelector = '[aria-disabled="true"]'
+export const VirtualDisabledSelector = `[${VirtualDisabled}="true"]` as const
 
 export const focusSelector = `:where(:focus-visible, ${VirtualFocusSelector})`
 

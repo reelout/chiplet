@@ -1,7 +1,5 @@
 export * from './refValue'
-export * from './useActivate'
 export * from './useConst'
-export * from './useInteractive'
 export * from './useIsomorphicLayoutEffect'
 export * from './useRefCallback'
 export * from './useRefObject'

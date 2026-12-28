@@ -1,5 +1,5 @@
 import { use, useCallback } from 'react'
-import { VirtualActive, VirtualFocus } from '../../../theme/global.css'
+import { VirtualActive, VirtualFocus } from '../attribute.css'
 import type { GlobalAttributes } from '../../react/element'
 import { useRefCallback } from '../../react/useRefCallback'
 import { useUniqueId } from '../../react/useUniqueId'

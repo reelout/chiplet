@@ -1,6 +1,6 @@
 import { useChange } from '../../hook/form/useChange'
 import { useClose } from '../../hook/popover/useClose'
-import { useInteractive } from '../../hook/react/useInteractive'
+import { useInteractive } from '../../hook/accessibility/useInteractive'
 import { useKeyboard } from '../../hook/accessibility/keyboard/useKeyboard'
 import { useRadio } from '../../hook/form/useRadio'
 import { Checkmark24Regular } from '../icon'
@@ -21,9 +21,9 @@ export function MenuItemRadio(props: MenuItemRadioProps) {
   props = useChange(props.checked, props)
   props = useClose(props)
   props = useKeyboard(props)
-  props = useInteractive(props)
+  const interactive = useInteractive(props)
 
-  const { name, value, defaultChecked, checked, disabled, onChange, children, ...attrs } = props
+  const { name, value, defaultChecked, checked, onChange, children, ...attrs } = interactive.props
 
   return renderMenuItem({
     ...attrs,
