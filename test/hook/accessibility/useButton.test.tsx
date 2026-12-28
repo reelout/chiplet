@@ -31,6 +31,7 @@ test('maps disabled to aria-disabled, tabIndex and a blocking click handler', ()
   expect(result.current.props['aria-disabled']).toBe(true)
   expect(result.current.props.tabIndex).toBe(-1)
   expect(result.current.props.onClick).toEqual(expect.any(Function))
+  expect(result.current.props.onClick).not.toBe(onClick)
   expect(result.current.props.onClickCapture).toBeUndefined()
 })
 
