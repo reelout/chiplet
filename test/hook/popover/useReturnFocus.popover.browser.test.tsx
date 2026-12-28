@@ -441,7 +441,8 @@ test('does not close sibling manual popovers on escape', async () => {
     expect(document.activeElement).toBe(trigger2)
 
     // `toggle` is dispatched from a queued task.
-    // Wait for the open events so assertions and Escape see them already fired.
+    // Wait for the queued open toggles so the count assertions are not
+    // timing-dependent. Manual popovers ignore Escape, so no close can merge here.
     await vi.waitFor(() => {
       expect(spy1).toHaveBeenCalledTimes(1)
       expect(spy2).toHaveBeenCalledTimes(1)
@@ -596,7 +597,8 @@ test('keeps manual popovers open when closing is prevented', async () => {
     expect(popover2.matches(':popover-open')).toBe(true)
 
     // `toggle` is dispatched from a queued task.
-    // Wait for the open events so assertions and Escape see them already fired.
+    // Wait for the queued open toggles so the count assertions are not
+    // timing-dependent. Manual popovers ignore Escape, so no close can merge here.
     await vi.waitFor(() => {
       expect(spy1).toHaveBeenCalledTimes(1)
       expect(spy2).toHaveBeenCalledTimes(1)
@@ -747,7 +749,8 @@ test('does not close nested manual popovers on escape', async () => {
     expect(document.activeElement).toBe(trigger1)
 
     // `toggle` is dispatched from a queued task.
-    // Wait for the open events so assertions and Escape see them already fired.
+    // Wait for the queued open toggles so the count assertions are not
+    // timing-dependent. Manual popovers ignore Escape, so no close can merge here.
     await vi.waitFor(() => {
       expect(spy1).toHaveBeenCalledTimes(2)
       expect(spy2).toHaveBeenCalledTimes(1)
@@ -925,7 +928,8 @@ test('keeps nested manual popovers open when closing is prevented', async () => 
     expect(popover2.matches(':popover-open')).toBe(true)
 
     // `toggle` is dispatched from a queued task.
-    // Wait for the open events so assertions and Escape see them already fired.
+    // Wait for the queued open toggles so the count assertions are not
+    // timing-dependent. Manual popovers ignore Escape, so no close can merge here.
     await vi.waitFor(() => {
       expect(spy1).toHaveBeenCalledTimes(2)
       expect(spy2).toHaveBeenCalledTimes(1)
@@ -1267,7 +1271,8 @@ test('emits open toggle events for sibling popovers and none on escape', async (
     expect(document.activeElement).toBe(trigger2)
 
     // `toggle` is dispatched from a queued task.
-    // Wait for the open events so assertions and Escape see them already fired.
+    // Wait for the queued open toggles so the count assertions are not
+    // timing-dependent. Manual popovers ignore Escape, so no close can merge here.
     await vi.waitFor(() => {
       expect(spy1).toHaveBeenCalledTimes(1)
       expect(spy2).toHaveBeenCalledTimes(1)
@@ -1423,7 +1428,8 @@ test('bubbles nested toggle events and ignores escape', async () => {
     expect(document.activeElement).toBe(trigger1)
 
     // `toggle` is dispatched from a queued task.
-    // Wait for the open events so assertions and Escape see them already fired.
+    // Wait for the queued open toggles so the count assertions are not
+    // timing-dependent. Manual popovers ignore Escape, so no close can merge here.
     await vi.waitFor(() => {
       expect(spy1).toHaveBeenCalledTimes(2)
       expect(spy2).toHaveBeenCalledTimes(1)
