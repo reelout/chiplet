@@ -1,11 +1,9 @@
 import { useButton } from '#hook/accessibility/useButton'
 import { renderHook } from '@testing-library/react'
-import { expect, test, vi } from 'vitest'
+import { expect, expectTypeOf, test, vi } from 'vitest'
 
 test('defaults the native type to button', () => {
-  const { result } = renderHook(() =>
-    useButton<React.ButtonHTMLAttributes<HTMLButtonElement>>({ type: undefined })
-  )
+  const { result } = renderHook(() => useButton({ type: undefined }))
 
   expect(result.current.props.type).toBe('button')
 })
@@ -16,12 +14,12 @@ test('preserves an explicit type', () => {
   expect(result.current.props.type).toBe('submit')
 })
 
-test('maps disabled to aria-disabled, tabIndex and a blocking click handler', () => {
+test('maps disabled to the native attribute', () => {
   const onClick = vi.fn()
   const onClickCapture = vi.fn()
 
   const { result } = renderHook(() =>
-    useButton<React.ButtonHTMLAttributes<HTMLButtonElement>>({
+    useButton<React.ComponentProps<'button'>>({
       disabled: true,
       onClick,
       onClickCapture,
@@ -29,12 +27,11 @@ test('maps disabled to aria-disabled, tabIndex and a blocking click handler', ()
   )
 
   expect(result.current.disabled).toBe(true)
-  expect(result.current.props).not.toHaveProperty('disabled')
-  expect(result.current.props['aria-disabled']).toBe(true)
-  expect(result.current.props.tabIndex).toBe(-1)
-  expect(result.current.props.onClick).toEqual(expect.any(Function))
-  expect(result.current.props.onClick).not.toBe(onClick)
-  expect(result.current.props.onClickCapture).toBeUndefined()
+  expect(result.current.props.disabled).toBe(true)
+  expect(result.current.props.onClick).toBe(onClick)
+  expect(result.current.props.onClickCapture).toBe(onClickCapture)
+  expect(result.current.props).not.toHaveProperty('aria-disabled')
+  expect(result.current.props).not.toHaveProperty('tabIndex')
 })
 
 test('keeps click handlers while enabled', () => {
@@ -42,40 +39,60 @@ test('keeps click handlers while enabled', () => {
   const onClickCapture = vi.fn()
 
   const { result } = renderHook(() =>
-    useButton<React.ButtonHTMLAttributes<HTMLButtonElement>>({ onClick, onClickCapture })
+    useButton<React.ComponentProps<'button'>>({ onClick, onClickCapture })
   )
 
   expect(result.current.disabled).toBe(false)
+  expect(result.current.props.disabled).toBeUndefined()
   expect(result.current.props.onClick).toBe(onClick)
   expect(result.current.props.onClickCapture).toBe(onClickCapture)
-  expect(result.current.props['aria-disabled']).toBeUndefined()
-  expect(result.current.props.tabIndex).toBeUndefined()
 })
 
-test('keeps an explicit tabIndex while enabled and forces -1 while disabled', () => {
-  let disabled: boolean | undefined = undefined
+test('toggles the disabled prop and keeps the click handler', () => {
+  const onClick = vi.fn()
+  let disabled = true
 
-  const { result, rerender } = renderHook(() =>
-    useButton<React.ButtonHTMLAttributes<HTMLButtonElement>>({ disabled, tabIndex: 2 })
-  )
+  const { result, rerender } = renderHook(() => useButton({ disabled, onClick }))
+
+  expect(result.current.props.disabled).toBe(true)
+  expect(result.current.props.onClick).toBe(onClick)
+
+  disabled = false
+  rerender()
+
+  expect(result.current.props.disabled).toBe(false)
+  expect(result.current.props.onClick).toBe(onClick)
+})
+
+test('passes tabIndex through in both states', () => {
+  let disabled = true
+
+  const { result, rerender } = renderHook(() => useButton({ disabled, tabIndex: 2 }))
 
   expect(result.current.props.tabIndex).toBe(2)
 
-  disabled = true
+  disabled = false
   rerender()
 
-  expect(result.current.props.tabIndex).toBe(-1)
+  expect(result.current.props.tabIndex).toBe(2)
 })
 
-test('prevents the default action from the disabled click handler', () => {
-  const { result } = renderHook(() =>
-    useButton<React.ButtonHTMLAttributes<HTMLButtonElement>>({ disabled: true })
-  )
+test('exposes the normalized props for a narrow input', () => {
+  const onClick = vi.fn()
+  const props: { onClick: () => void; disabled: boolean } = { onClick, disabled: true }
+  const { result } = renderHook(() => useButton(props))
 
-  const preventDefault = vi.fn()
-  const event = { preventDefault } as unknown as React.MouseEvent<HTMLButtonElement>
+  expectTypeOf(result.current.props.type).toEqualTypeOf<'button' | 'submit' | 'reset' | undefined>()
+  expectTypeOf(result.current.props.onClick).toEqualTypeOf<() => void>()
 
-  result.current.props.onClick?.(event)
+  expect(result.current.props.type).toBe('button')
+  expect(result.current.props.onClick).toBe(onClick)
+  expect(result.current.disabled).toBe(true)
+})
 
-  expect(preventDefault).toHaveBeenCalledTimes(1)
+test('passes a consumer-supplied aria-disabled through', () => {
+  const { result } = renderHook(() => useButton({ 'aria-disabled': true }))
+
+  expect(result.current.props['aria-disabled']).toBe(true)
+  expect(result.current.disabled).toBe(false)
 })

@@ -1,6 +1,6 @@
 import { useLink } from '#hook/accessibility/useLink'
 import { fireEvent, render, renderHook } from '@testing-library/react'
-import { expect, test, vi } from 'vitest'
+import { expect, expectTypeOf, test, vi } from 'vitest'
 
 interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   disabled?: boolean | undefined
@@ -63,6 +63,24 @@ test('preserves an explicit rel', () => {
   const { result } = renderHook(() => useLink<LinkProps>({ href: '/foo', rel: 'nofollow' }))
 
   expect(result.current.props.rel).toBe('nofollow')
+})
+
+test('exposes the normalized props for a narrow input', () => {
+  const { result } = renderHook(() => useLink({ href: '/foo' }))
+
+  expectTypeOf(result.current.props.href).toEqualTypeOf<string>()
+  expectTypeOf(result.current.props.rel).toEqualTypeOf<string | undefined>()
+  expectTypeOf(result.current.props.tabIndex).toEqualTypeOf<number | undefined>()
+  expectTypeOf(result.current.props['aria-disabled']).toEqualTypeOf<
+    React.AriaAttributes['aria-disabled']
+  >()
+  expectTypeOf(result.current.props).not.toHaveProperty('disabled')
+
+  expect(result.current.props).not.toHaveProperty('disabled')
+  expect(result.current.props.href).toBe('/foo')
+  expect(result.current.props.rel).toBe('noopener noreferrer')
+  expect(result.current.props.tabIndex).toBeUndefined()
+  expect(result.current.props['aria-disabled']).toBeUndefined()
 })
 
 test('passes click handlers through while enabled', () => {

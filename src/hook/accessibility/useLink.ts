@@ -9,27 +9,29 @@ interface Props extends React.AriaAttributes {
   onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
 }
 
+export type UseLinkProps<P extends Props> = Omit<Omit<Props, keyof P> & P, 'disabled'>
+
 export function useLink<P extends Props>(
   props: P
 ): {
-  props: Omit<P, 'disabled'>
+  props: UseLinkProps<P>
   disabled: boolean
 } {
   const { disabled, ...rest } = props
-  const { href, rel, tabIndex, onClick, onClickCapture } = rest
+  const { href, rel, tabIndex, onClick, onClickCapture } = props
 
   return {
     props: {
       ...rest,
       // 'aria-disabled' alone does not stop an 'href' from being activated
-      // (Enter, middle click, context menu), so drop it instead.
+      // (Enter, middle click, context menu), so drop the 'href' instead.
       href: disabled ? undefined : href,
       rel: rel || 'noopener noreferrer',
       tabIndex: disabled ? -1 : tabIndex,
       [VirtualDisabled]: disabled,
       onClick: disabled ? undefined : onClick,
       onClickCapture: disabled ? undefined : onClickCapture,
-    },
+    } satisfies Omit<Props, 'disabled'> as UseLinkProps<P>,
     disabled: Boolean(disabled),
   }
 }

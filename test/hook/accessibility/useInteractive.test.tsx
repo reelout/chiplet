@@ -3,7 +3,7 @@ import { VirtualActive } from '#hook/accessibility/attribute.css'
 import { preventDefault } from '#util/document/event'
 import { fireEvent, render, renderHook } from '@testing-library/react'
 import { act, createRef } from 'react'
-import { assert, expect, test, vi } from 'vitest'
+import { assert, expect, expectTypeOf, test, vi } from 'vitest'
 import { createKeyboardEvent as createEvent } from '../../support/createKeyboardEvent'
 
 test('returns button props and removes click handlers when disabled', () => {
@@ -49,6 +49,26 @@ test('returns button props and removes click handlers when disabled', () => {
     },
     disabled: true,
   })
+})
+
+test('exposes the normalized props for a narrow input', () => {
+  const { result } = renderHook(() => useInteractive({ role: 'menuitem' }))
+
+  expectTypeOf(result.current.props.role).toEqualTypeOf<'menuitem'>()
+  expectTypeOf(result.current.props['aria-disabled']).toEqualTypeOf<
+    React.AriaAttributes['aria-disabled']
+  >()
+  expectTypeOf(result.current.props.tabIndex).toEqualTypeOf<number | undefined>()
+  expectTypeOf(result.current.props.onKeyDown).toEqualTypeOf<
+    React.KeyboardEventHandler<HTMLElement> | undefined
+  >()
+  expectTypeOf(result.current.props).not.toHaveProperty('disabled')
+
+  expect(result.current.props).not.toHaveProperty('disabled')
+  expect(result.current.props['aria-disabled']).toBeUndefined()
+  expect(result.current.props.role).toBe('menuitem')
+  expect(result.current.props.tabIndex).toBe(0)
+  expect(result.current.props.onKeyDown).toEqual(expect.any(Function))
 })
 
 test('skips activation while disabled but still calls the key handlers', async () => {
