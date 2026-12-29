@@ -1,32 +1,24 @@
-import { preventDefault } from '../../util/document/event'
-import { VirtualDisabled } from './attribute.css'
-
 interface Props extends React.AriaAttributes {
   disabled?: boolean | undefined
-  tabIndex?: number | undefined
   type?: 'button' | 'submit' | 'reset' | undefined
-  onClick?: React.MouseEventHandler<HTMLElement> | undefined
-  onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
 }
+
+type UseButtonProps<P extends Props> = Omit<Props, keyof P> & P
 
 export function useButton<P extends Props>(
   props: P
 ): {
-  props: Omit<P, 'disabled'>
+  props: UseButtonProps<P>
   disabled: boolean
 } {
-  const { disabled, ...rest } = props
-  const { tabIndex, type, onClick, onClickCapture } = rest
+  const { disabled, type } = props
 
   return {
     props: {
-      ...rest,
+      ...props,
       type: type || 'button',
-      tabIndex: disabled ? -1 : tabIndex,
-      [VirtualDisabled]: disabled,
-      onClick: disabled ? preventDefault : onClick,
-      onClickCapture: disabled ? undefined : onClickCapture,
-    },
+      disabled,
+    } satisfies Props as UseButtonProps<P>,
     disabled: Boolean(disabled),
   }
 }

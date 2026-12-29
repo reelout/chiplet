@@ -11,8 +11,7 @@ export type ButtonSize = 'small' | 'medium' | 'large'
 
 export type ButtonShape = 'rounded' | 'circular'
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>, React.RefAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ComponentProps<'button'> {
   color?: ButtonColor | undefined
   variant?: ButtonVariant | undefined
   size?: ButtonSize | undefined

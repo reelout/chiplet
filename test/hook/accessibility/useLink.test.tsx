@@ -65,6 +65,20 @@ test('preserves an explicit rel', () => {
   expect(result.current.props.rel).toBe('nofollow')
 })
 
+test('exposes the normalized props for a narrow input', () => {
+  const { result } = renderHook(() => useLink({ href: '/foo' }))
+
+  const ariaDisabled: React.AriaAttributes['aria-disabled'] = result.current.props['aria-disabled']
+  const href: string | undefined = result.current.props.href
+  const rel: string | undefined = result.current.props.rel
+  const tabIndex: number | undefined = result.current.props.tabIndex
+
+  expect(ariaDisabled).toBeUndefined()
+  expect(href).toBe('/foo')
+  expect(rel).toBe('noopener noreferrer')
+  expect(tabIndex).toBeUndefined()
+})
+
 test('passes click handlers through while enabled', () => {
   const onClick = vi.fn()
   const onClickCapture = vi.fn()

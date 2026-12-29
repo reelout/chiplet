@@ -9,14 +9,16 @@ interface Props extends React.AriaAttributes {
   onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
 }
 
+type UseLinkProps<P extends Props> = Omit<Props, keyof P> & Omit<P, 'disabled'>
+
 export function useLink<P extends Props>(
   props: P
 ): {
-  props: Omit<P, 'disabled'>
+  props: UseLinkProps<P>
   disabled: boolean
 } {
   const { disabled, ...rest } = props
-  const { href, rel, tabIndex, onClick, onClickCapture } = rest
+  const { href, rel, tabIndex, onClick, onClickCapture } = props
 
   return {
     props: {
@@ -29,7 +31,7 @@ export function useLink<P extends Props>(
       [VirtualDisabled]: disabled,
       onClick: disabled ? undefined : onClick,
       onClickCapture: disabled ? undefined : onClickCapture,
-    },
+    } satisfies Omit<Props, 'disabled'> as UseLinkProps<P>,
     disabled: Boolean(disabled),
   }
 }
