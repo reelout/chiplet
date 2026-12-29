@@ -12,9 +12,7 @@ interface Props extends React.AriaAttributes {
   onKeyUp?: React.KeyboardEventHandler<HTMLElement> | undefined
 }
 
-export type UseInteractiveProps<P extends Props> = Omit<Omit<Props, keyof P> & P, 'disabled'> & {
-  'aria-disabled': boolean | undefined
-}
+export type UseInteractiveProps<P extends Props> = Omit<Omit<Props, keyof P> & P, 'disabled'>
 
 export function useInteractive<P extends Props>(
   props: P
