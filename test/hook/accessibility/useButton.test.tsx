@@ -1,6 +1,6 @@
 import { useButton } from '#hook/accessibility/useButton'
 import { renderHook } from '@testing-library/react'
-import { expect, test, vi } from 'vitest'
+import { expect, expectTypeOf, test, vi } from 'vitest'
 
 test('defaults the native type to button', () => {
   const { result } = renderHook(() => useButton({ type: undefined }))
@@ -30,6 +30,8 @@ test('maps disabled to the native attribute', () => {
   expect(result.current.props.disabled).toBe(true)
   expect(result.current.props.onClick).toBe(onClick)
   expect(result.current.props.onClickCapture).toBe(onClickCapture)
+  expect(result.current.props).not.toHaveProperty('aria-disabled')
+  expect(result.current.props).not.toHaveProperty('tabIndex')
 })
 
 test('keeps click handlers while enabled', () => {
@@ -76,18 +78,21 @@ test('passes tabIndex through in both states', () => {
 })
 
 test('exposes the normalized props for a narrow input', () => {
-  const props: { type: undefined; onClick: () => void } = { type: undefined, onClick: () => {} }
+  const onClick = vi.fn()
+  const props: { onClick: () => void; disabled: boolean } = { onClick, disabled: true }
   const { result } = renderHook(() => useButton(props))
 
-  const type: 'button' | 'submit' | 'reset' | undefined = result.current.props.type
-  const disabled: boolean | undefined = result.current.props.disabled
+  expectTypeOf(result.current.props.type).toEqualTypeOf<'button' | 'submit' | 'reset' | undefined>()
+  expectTypeOf(result.current.props.onClick).toEqualTypeOf<() => void>()
 
-  expect(type).toBe('button')
-  expect(disabled).toBeUndefined()
+  expect(result.current.props.type).toBe('button')
+  expect(result.current.props.onClick).toBe(onClick)
+  expect(result.current.disabled).toBe(true)
 })
 
 test('passes a consumer-supplied aria-disabled through', () => {
   const { result } = renderHook(() => useButton({ 'aria-disabled': true }))
 
   expect(result.current.props['aria-disabled']).toBe(true)
+  expect(result.current.disabled).toBe(false)
 })

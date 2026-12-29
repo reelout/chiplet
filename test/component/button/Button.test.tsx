@@ -71,6 +71,10 @@ test('toggles the native disabled attribute and restores the click handler', () 
   rerender(<Button disabled={true} onClick={onClick} />)
 
   expect(button).toHaveAttribute('disabled')
+
+  fireEvent.click(button)
+
+  expect(onClick).toHaveBeenCalledTimes(1)
 })
 
 test('cannot be focused while disabled', () => {
@@ -87,16 +91,6 @@ test('cannot be focused while disabled', () => {
   button.focus()
 
   expect(button).toHaveFocus()
-})
-
-test('does not fire click handlers while disabled', () => {
-  const onClick = vi.fn()
-
-  const { getByRole } = render(<Button disabled={true} onClick={onClick} />)
-
-  fireEvent.click(getByRole('button'))
-
-  expect(onClick).not.toHaveBeenCalled()
 })
 
 test('does not submit a form while disabled', () => {

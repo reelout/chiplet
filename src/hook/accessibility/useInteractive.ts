@@ -2,13 +2,19 @@ import { useCallback } from 'react'
 import { VirtualActive, VirtualDisabled } from './attribute.css'
 import { useActivate } from './useActivate'
 
-type Props = Pick<
-  React.ButtonHTMLAttributes<HTMLElement> & React.AriaAttributes,
-  'disabled' | 'role' | 'tabIndex' | 'onClick' | 'onClickCapture' | 'onKeyDown' | 'onKeyUp'
->
+interface Props {
+  disabled?: boolean | undefined
+  role?: React.AriaRole | undefined
+  tabIndex?: number | undefined
+  onClick?: React.MouseEventHandler<HTMLElement> | undefined
+  onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
+  onKeyDown?: React.KeyboardEventHandler<HTMLElement> | undefined
+  onKeyUp?: React.KeyboardEventHandler<HTMLElement> | undefined
+}
 
-type UseInteractiveProps<P extends Props> = Omit<Props, 'disabled' | keyof P> &
-  Omit<P, 'disabled'> & { 'aria-disabled': boolean | undefined }
+export type UseInteractiveProps<P extends Props> = Omit<Omit<Props, keyof P> & P, 'disabled'> & {
+  'aria-disabled': boolean | undefined
+}
 
 export function useInteractive<P extends Props>(
   props: P

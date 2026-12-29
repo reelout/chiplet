@@ -3,7 +3,7 @@ interface Props extends React.AriaAttributes {
   type?: 'button' | 'submit' | 'reset' | undefined
 }
 
-type UseButtonProps<P extends Props> = Omit<Props, keyof P> & P
+export type UseButtonProps<P extends Props> = Omit<Props, keyof P> & P
 
 export function useButton<P extends Props>(
   props: P

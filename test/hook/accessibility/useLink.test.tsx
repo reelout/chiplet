@@ -68,17 +68,19 @@ test('preserves an explicit rel', () => {
 test('exposes the normalized props for a narrow input', () => {
   const { result } = renderHook(() => useLink({ href: '/foo' }))
 
-  const ariaDisabled: React.AriaAttributes['aria-disabled'] = result.current.props['aria-disabled']
-  const href: string | undefined = result.current.props.href
-  const rel: string | undefined = result.current.props.rel
-  const tabIndex: number | undefined = result.current.props.tabIndex
+  expectTypeOf(result.current.props.href).toEqualTypeOf<string>()
+  expectTypeOf(result.current.props.rel).toEqualTypeOf<string | undefined>()
+  expectTypeOf(result.current.props.tabIndex).toEqualTypeOf<number | undefined>()
+  expectTypeOf(result.current.props['aria-disabled']).toEqualTypeOf<
+    React.AriaAttributes['aria-disabled']
+  >()
+  expectTypeOf(result.current.props).not.toHaveProperty('disabled')
 
   expect(result.current.props).not.toHaveProperty('disabled')
-  expectTypeOf(result.current.props).not.toHaveProperty('disabled')
-  expect(ariaDisabled).toBeUndefined()
-  expect(href).toBe('/foo')
-  expect(rel).toBe('noopener noreferrer')
-  expect(tabIndex).toBeUndefined()
+  expect(result.current.props.href).toBe('/foo')
+  expect(result.current.props.rel).toBe('noopener noreferrer')
+  expect(result.current.props.tabIndex).toBeUndefined()
+  expect(result.current.props['aria-disabled']).toBeUndefined()
 })
 
 test('passes click handlers through while enabled', () => {
