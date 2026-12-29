@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.10.0](https://github.com/reelout/chiplet/compare/v0.9.0...v0.10.0) (2026-12-29)
+
+### ⚠ BREAKING CHANGES
+
+- **component/button:** `Button` renders the native `disabled` attribute and no
+  longer derives `aria-disabled` or `tabIndex="-1"` from `disabled`
+  (a caller-supplied `aria-disabled` is still forwarded). `useButton`
+  forwards the caller's click handlers unchanged instead of swapping in a
+  `preventDefault` guard or dropping `onClickCapture`, and its input props
+  no longer declare `tabIndex`, `onClick` or `onClickCapture` (they are
+  forwarded only). `useButton.props` now includes `disabled`; `useLink` /
+  `useInteractive` omit `disabled` from their return props. All three hook
+  return props are named by the exported `UseButtonProps` /
+  `UseLinkProps` / `UseInteractiveProps` aliases.
+
+### Bug Fixes
+
+- **component/button:** use the native disabled attribute ([a022db7](https://github.com/reelout/chiplet/commit/a022db73de0eaa8daf6a795c83901553260eded8))
+
 ## [0.9.0](https://github.com/reelout/chiplet/compare/v0.8.0...v0.9.0) (2026-12-28)
 
 ### ⚠ BREAKING CHANGES
