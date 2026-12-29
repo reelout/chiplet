@@ -1,4 +1,5 @@
 export * from './accessibility'
+export * from './button'
 export * from './document'
 export * from './form'
 export * from './observable'

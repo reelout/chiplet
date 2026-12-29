@@ -1,4 +1,4 @@
-import { useButton } from '#hook/accessibility/useButton'
+import { useButton } from '#hook/button/useButton'
 import { renderHook } from '@testing-library/react'
 import { expect, expectTypeOf, test, vi } from 'vitest'
 

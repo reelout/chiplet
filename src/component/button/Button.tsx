@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useButton } from '../../hook/accessibility/useButton'
+import { useButton } from '../../hook/button/useButton'
 import { buttonRecipe } from './Button.css'
 
 export type ButtonColor = 'default' | 'primary' | 'success' | 'warning' | 'danger'
