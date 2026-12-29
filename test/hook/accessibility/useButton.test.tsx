@@ -46,17 +46,20 @@ test('keeps click handlers while enabled', () => {
   expect(result.current.props.onClickCapture).toBe(onClickCapture)
 })
 
-test('toggles the disabled prop', () => {
+test('toggles the disabled prop and keeps the click handler', () => {
+  const onClick = vi.fn()
   let disabled = true
 
-  const { result, rerender } = renderHook(() => useButton({ disabled }))
+  const { result, rerender } = renderHook(() => useButton({ disabled, onClick }))
 
   expect(result.current.props.disabled).toBe(true)
+  expect(result.current.props.onClick).toBe(onClick)
 
   disabled = false
   rerender()
 
   expect(result.current.props.disabled).toBe(false)
+  expect(result.current.props.onClick).toBe(onClick)
 })
 
 test('passes tabIndex through in both states', () => {

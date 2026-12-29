@@ -1,6 +1,6 @@
 import { useLink } from '#hook/accessibility/useLink'
 import { fireEvent, render, renderHook } from '@testing-library/react'
-import { expect, test, vi } from 'vitest'
+import { expect, expectTypeOf, test, vi } from 'vitest'
 
 interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   disabled?: boolean | undefined
@@ -73,6 +73,8 @@ test('exposes the normalized props for a narrow input', () => {
   const rel: string | undefined = result.current.props.rel
   const tabIndex: number | undefined = result.current.props.tabIndex
 
+  expect(result.current.props).not.toHaveProperty('disabled')
+  expectTypeOf(result.current.props).not.toHaveProperty('disabled')
   expect(ariaDisabled).toBeUndefined()
   expect(href).toBe('/foo')
   expect(rel).toBe('noopener noreferrer')

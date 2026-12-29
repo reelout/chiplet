@@ -4,17 +4,11 @@ import { useActivate } from './useActivate'
 
 type Props = Pick<
   React.ButtonHTMLAttributes<HTMLElement> & React.AriaAttributes,
-  | 'aria-disabled'
-  | 'disabled'
-  | 'role'
-  | 'tabIndex'
-  | 'onClick'
-  | 'onClickCapture'
-  | 'onKeyDown'
-  | 'onKeyUp'
+  'disabled' | 'role' | 'tabIndex' | 'onClick' | 'onClickCapture' | 'onKeyDown' | 'onKeyUp'
 >
 
-type UseInteractiveProps<P extends Props> = Omit<Props, keyof P> & Omit<P, 'disabled'>
+type UseInteractiveProps<P extends Props> = Omit<Props, 'disabled' | keyof P> &
+  Omit<P, 'disabled'> & { 'aria-disabled': boolean | undefined }
 
 export function useInteractive<P extends Props>(
   props: P

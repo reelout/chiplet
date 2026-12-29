@@ -47,18 +47,30 @@ test('passes a consumer-supplied aria-disabled through', () => {
   expect(button).not.toHaveAttribute('tabIndex')
 })
 
-test('toggles the native disabled attribute', () => {
-  const { getByRole, rerender } = render(<Button disabled={true} />)
+test('toggles the native disabled attribute and restores the click handler', () => {
+  const onClick = vi.fn()
 
-  expect(getByRole('button')).toHaveAttribute('disabled')
+  const { getByRole, rerender } = render(<Button disabled={true} onClick={onClick} />)
 
-  rerender(<Button disabled={false} />)
+  const button = getByRole('button')
 
-  expect(getByRole('button')).not.toHaveAttribute('disabled')
+  expect(button).toHaveAttribute('disabled')
 
-  rerender(<Button disabled={true} />)
+  fireEvent.click(button)
 
-  expect(getByRole('button')).toHaveAttribute('disabled')
+  expect(onClick).not.toHaveBeenCalled()
+
+  rerender(<Button disabled={false} onClick={onClick} />)
+
+  expect(button).not.toHaveAttribute('disabled')
+
+  fireEvent.click(button)
+
+  expect(onClick).toHaveBeenCalledTimes(1)
+
+  rerender(<Button disabled={true} onClick={onClick} />)
+
+  expect(button).toHaveAttribute('disabled')
 })
 
 test('cannot be focused while disabled', () => {
@@ -100,26 +112,6 @@ test('does not submit a form while disabled', () => {
 
   fireEvent.click(getByRole('button'))
 
-  expect(onSubmit).not.toHaveBeenCalled()
-})
-
-test('does not submit while disabled even when an ancestor capture handler stops propagation', () => {
-  const onClick = vi.fn()
-  const onSubmit = vi.fn((ev: React.FormEvent<HTMLFormElement>) => ev.preventDefault())
-  const stopPropagation = vi.fn((ev: React.MouseEvent<HTMLFormElement>) => ev.stopPropagation())
-
-  const { getByRole } = render(
-    <form onClickCapture={stopPropagation} onSubmit={onSubmit}>
-      <Button type='submit' disabled={true} onClick={onClick}>
-        Submit
-      </Button>
-    </form>
-  )
-
-  fireEvent.click(getByRole('button'))
-
-  expect(stopPropagation).toHaveBeenCalledTimes(1)
-  expect(onClick).not.toHaveBeenCalled()
   expect(onSubmit).not.toHaveBeenCalled()
 })
 

@@ -3,7 +3,7 @@ import { VirtualActive } from '#hook/accessibility/attribute.css'
 import { preventDefault } from '#util/document/event'
 import { fireEvent, render, renderHook } from '@testing-library/react'
 import { act, createRef } from 'react'
-import { assert, expect, test, vi } from 'vitest'
+import { assert, expect, expectTypeOf, test, vi } from 'vitest'
 import { createKeyboardEvent as createEvent } from '../../support/createKeyboardEvent'
 
 test('returns button props and removes click handlers when disabled', () => {
@@ -60,6 +60,8 @@ test('exposes the normalized props for a narrow input', () => {
   const onKeyDown: React.KeyboardEventHandler<HTMLElement> | undefined =
     result.current.props.onKeyDown
 
+  expect(result.current.props).not.toHaveProperty('disabled')
+  expectTypeOf(result.current.props).not.toHaveProperty('disabled')
   expect(ariaDisabled).toBeUndefined()
   expect(role).toBe('menuitem')
   expect(tabIndex).toBe(0)
