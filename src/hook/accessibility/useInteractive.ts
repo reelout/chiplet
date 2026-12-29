@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { VirtualActive, VirtualDisabled } from './attribute.css'
 import { useActivate } from './useActivate'
 
-interface Props {
+interface Props extends React.AriaAttributes {
   disabled?: boolean | undefined
   role?: React.AriaRole | undefined
   tabIndex?: number | undefined
