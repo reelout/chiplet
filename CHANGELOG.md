@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.0](https://github.com/reelout/chiplet/compare/v0.10.0...v0.11.0) (2026-12-29)
+
+### ⚠ BREAKING CHANGES
+
+- **hook/button:** `useButton` and `UseButtonProps` are no longer exported
+  from `chiplet/hook/accessibility`; import them from `chiplet/hook` or
+  the package root. Runtime behavior is unchanged.
+
+### Code Refactoring
+
+- **hook/button:** move useButton into its own directory ([ed12b27](https://github.com/reelout/chiplet/commit/ed12b27a801cc821ff221ded2146cde4d07643b8))
+
 ## [0.10.0](https://github.com/reelout/chiplet/compare/v0.9.0...v0.10.0) (2026-12-29)
 
 ### ⚠ BREAKING CHANGES
