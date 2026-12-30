@@ -1,3 +1,4 @@
+'use client'
 import type { KeyboardOptions, NavigationDirection } from '../accessibility/keyboard/Keyboard'
 import type { Overlay, OverlayAnchorProps, ToggleCallback } from '../popover/useOverlay'
 import type { PopoverOptions } from '../popover/usePopover'

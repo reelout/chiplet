@@ -1,3 +1,4 @@
+'use client'
 import clsx from 'clsx'
 import { positionAxisMap } from '../../hook/popover/useAnchorPositioning'
 import { useTooltip, type TooltipOptions } from '../../hook/popover/useTooltip'

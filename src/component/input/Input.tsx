@@ -1,3 +1,4 @@
+'use client'
 import clsx from 'clsx'
 import type { JSX } from 'react'
 import { useValue } from '../../hook/form/useValue'

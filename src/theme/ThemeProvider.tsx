@@ -1,3 +1,4 @@
+'use client'
 import clsx from 'clsx'
 import { use, useMemo } from 'react'
 import type { ColorScheme } from './ColorScheme'

@@ -1,3 +1,4 @@
+'use client'
 import clsx from 'clsx'
 import { useDialog, type DialogOptions } from '../../hook/popover/useDialog'
 import type { Overlay } from '../../hook/popover/useOverlay'

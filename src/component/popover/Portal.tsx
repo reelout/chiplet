@@ -1,3 +1,4 @@
+'use client'
 import { use } from 'react'
 import { createPortal } from 'react-dom'
 import { ThemeContext } from '../../theme/ThemeContext'

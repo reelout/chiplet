@@ -1,3 +1,4 @@
+'use client'
 import { useClose } from '../../hook/popover/useClose'
 import { useInteractive } from '../../hook/accessibility/useInteractive'
 import { useKeyboard } from '../../hook/accessibility/keyboard/useKeyboard'

@@ -1,3 +1,4 @@
+'use client'
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import type { Overlay, OverlayAnchorProps } from './useOverlay'
 

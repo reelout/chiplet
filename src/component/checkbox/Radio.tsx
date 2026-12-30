@@ -1,3 +1,4 @@
+'use client'
 import clsx from 'clsx'
 import type { ChangeCallback } from '../../hook/form/useDefault'
 import { useRadio } from '../../hook/form/useRadio'

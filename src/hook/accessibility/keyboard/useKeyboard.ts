@@ -1,3 +1,4 @@
+'use client'
 import { use, useCallback } from 'react'
 import { activeAttr, focusVisibleAttr } from '../attribute.css'
 import type { GlobalAttributes } from '../../react/element'

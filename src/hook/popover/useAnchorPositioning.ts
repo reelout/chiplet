@@ -1,3 +1,4 @@
+'use client'
 import type { Alignment, Placement } from '@floating-ui/utils'
 import {
   getAlignment,

@@ -1,3 +1,4 @@
+'use client'
 import invariant from 'tiny-invariant'
 import { useConst } from '../react/useConst'
 import type { ChangeCallback } from './useDefault'
