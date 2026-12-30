@@ -73,6 +73,7 @@ interface ModuleInfo {
   reactNamespaces: Map<string, string>
   exports: Map<string, ExportEntry>
   exportPositions: Map<string, Position>
+  localBindings: Map<string, ResolvedBinding>
   exportStars: string[]
   exportStarPositions: Map<string, Position>
   reactExportStars: string[]
@@ -265,6 +266,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
   const reactNamespaces = new Map<string, string>()
   const exports = new Map<string, ExportEntry>()
   const exportPositions = new Map<string, Position>()
+  const localBindings = new Map<string, ResolvedBinding>()
   const exportStars: string[] = []
   const exportStarPositions = new Map<string, Position>()
   const reactExportStars: string[] = []
@@ -401,15 +403,29 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
         }
       }
     } else if (ts.isExportAssignment(statement) && !statement.isExportEquals) {
-      if (ts.isIdentifier(statement.expression)) {
-        exports.set('default', { kind: 'local', local: statement.expression.text })
-        exportPositions.set('default', positionOf(statement.expression))
+      const expression = unwrapExpression(statement.expression)
+      if (ts.isIdentifier(expression)) {
+        exports.set('default', { kind: 'local', local: expression.text })
+        exportPositions.set('default', positionOf(expression))
       } else {
         exports.set('default', { kind: 'self' })
-        const initializer = unwrapExpression(statement.expression)
-        if (ts.isCallExpression(initializer)) {
-          const target = callTargetOf(initializer.expression)
+        exportPositions.set('default', positionOf(expression))
+        if (ts.isCallExpression(expression)) {
+          const target = callTargetOf(expression.expression)
           if (target !== undefined) contextCandidates.push({ localName: 'default', target })
+        } else {
+          const target = callTargetOf(expression)
+          if (target?.kind === 'member' && target.object !== undefined) {
+            const specifier = reactNamespaces.get(target.object)
+            if (specifier !== undefined) {
+              exports.set(
+                'default',
+                target.name === 'default'
+                  ? { kind: 'react', specifier, imported: '*' }
+                  : { kind: 'react', specifier, imported: target.name }
+              )
+            }
+          }
         }
       }
     } else if (ts.isVariableStatement(statement)) {
@@ -650,6 +666,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
     reactNamespaces,
     exports,
     exportPositions,
+    localBindings,
     exportStars,
     exportStarPositions,
     reactExportStars,
@@ -723,6 +740,8 @@ function resolveExport(
         if (reactSpecifier !== undefined) {
           return { kind: 'reactNamespace', specifier: reactSpecifier }
         }
+        const localBinding = info.localBindings.get(entry.local)
+        if (localBinding !== undefined) return localBinding
         return { kind: 'module', filePath, exportName: entry.local }
       }
       case 'self':
@@ -914,8 +933,22 @@ function findTransitiveTrigger(
   return undefined
 }
 
-async function analyzeFilePaths(filePaths: string[]): Promise<string[]> {
-  const modules = await loadModules(filePaths)
+function bindingKey(binding: ResolvedBinding): string {
+  switch (binding.kind) {
+    case 'module':
+      return `module:${binding.filePath}#${binding.exportName}`
+    case 'react':
+      return `react:${binding.specifier}#${binding.api}`
+    case 'reactNamespace':
+      return `reactNamespace:${binding.specifier}`
+    case 'namespace':
+      return `namespace:${binding.filePath}`
+  }
+}
+
+function buildResolvedImports(
+  modules: Map<string, ModuleInfo>
+): Map<string, Map<string, ResolvedBinding>> {
   const resolvedImports = new Map<string, Map<string, ResolvedBinding>>()
   for (const info of modules.values()) {
     const bindings = new Map<string, ResolvedBinding>()
@@ -927,44 +960,60 @@ async function analyzeFilePaths(filePaths: string[]): Promise<string[]> {
       const resolved = resolveExport(modules, imported.target, imported.imported)
       if (resolved !== undefined) bindings.set(localName, resolved)
     }
+    for (const [localName, binding] of info.localBindings) bindings.set(localName, binding)
     resolvedImports.set(info.filePath, bindings)
   }
-  for (const info of modules.values()) {
-    const bindings = resolvedImports.get(info.filePath)
-    if (bindings === undefined) continue
-    for (const candidate of info.destructuringCandidates) {
-      const directSpecifier = info.reactNamespaces.get(candidate.sourceName)
-      let resolved: ResolvedBinding | undefined
-      if (directSpecifier !== undefined) {
-        resolved = candidate.isRest
-          ? { kind: 'reactNamespace', specifier: directSpecifier }
-          : candidate.propertyName === 'default'
+  return resolvedImports
+}
+
+async function analyzeFilePaths(filePaths: string[]): Promise<string[]> {
+  const modules = await loadModules(filePaths)
+  let resolvedImports = buildResolvedImports(modules)
+  let destructuringChanged = true
+  while (destructuringChanged) {
+    destructuringChanged = false
+    for (const info of modules.values()) {
+      const bindings = resolvedImports.get(info.filePath)
+      if (bindings === undefined) continue
+      for (const candidate of info.destructuringCandidates) {
+        const directSpecifier = info.reactNamespaces.get(candidate.sourceName)
+        let resolved: ResolvedBinding | undefined
+        if (directSpecifier !== undefined) {
+          resolved = candidate.isRest
             ? { kind: 'reactNamespace', specifier: directSpecifier }
-            : { kind: 'react', specifier: directSpecifier, api: candidate.propertyName }
-      } else {
-        const source = bindings.get(candidate.sourceName)
-        if (source?.kind === 'reactNamespace') {
-          resolved = candidate.isRest
-            ? source
             : candidate.propertyName === 'default'
+              ? { kind: 'reactNamespace', specifier: directSpecifier }
+              : { kind: 'react', specifier: directSpecifier, api: candidate.propertyName }
+        } else {
+          const source = bindings.get(candidate.sourceName)
+          if (source?.kind === 'reactNamespace') {
+            resolved = candidate.isRest
               ? source
-              : { kind: 'react', specifier: source.specifier, api: candidate.propertyName }
-        } else if (source?.kind === 'namespace') {
-          resolved = candidate.isRest
-            ? source
-            : resolveExport(modules, source.filePath, candidate.propertyName)
+              : candidate.propertyName === 'default'
+                ? source
+                : { kind: 'react', specifier: source.specifier, api: candidate.propertyName }
+          } else if (source?.kind === 'namespace') {
+            resolved = candidate.isRest
+              ? source
+              : resolveExport(modules, source.filePath, candidate.propertyName)
+          }
         }
-      }
-      if (resolved === undefined) continue
-      bindings.set(candidate.localName, resolved)
-      if (resolved.kind === 'react' && isClientReactApi(resolved.specifier, resolved.api)) {
-        info.directTrigger ??= {
-          line: candidate.line,
-          column: candidate.column,
-          description: `missing 'use client' directive: uses client-only React API "${resolved.api}"`,
+        if (resolved === undefined) continue
+        const existing = info.localBindings.get(candidate.localName)
+        if (existing !== undefined && bindingKey(existing) === bindingKey(resolved)) continue
+        info.localBindings.set(candidate.localName, resolved)
+        bindings.set(candidate.localName, resolved)
+        destructuringChanged = true
+        if (resolved.kind === 'react' && isClientReactApi(resolved.specifier, resolved.api)) {
+          info.directTrigger ??= {
+            line: candidate.line,
+            column: candidate.column,
+            description: `missing 'use client' directive: uses client-only React API "${resolved.api}"`,
+          }
         }
       }
     }
+    if (destructuringChanged) resolvedImports = buildResolvedImports(modules)
   }
   for (const info of modules.values()) {
     const bindings = resolvedImports.get(info.filePath)
