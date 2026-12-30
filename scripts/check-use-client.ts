@@ -65,6 +65,7 @@ interface ModuleInfo {
   reactBindings: Map<string, ReactBinding>
   reactNamespaces: Map<string, string>
   exports: Map<string, ExportEntry>
+  exportPositions: Map<string, Position>
   exportStars: string[]
   reactExportStars: string[]
   contexts: Set<string>
@@ -72,9 +73,14 @@ interface ModuleInfo {
   calls: CallSite[]
 }
 
-function loadServerExports(): Map<string, Set<string>> {
+interface ReactExportSurface {
+  server: Set<string>
+  client: Set<string>
+}
+
+function loadReactExports(conditions: string[]): Map<string, Set<string>> {
   const script = `const result={};for(const specifier of ${JSON.stringify(REACT_SPECIFIERS)}){try{result[specifier]=Object.keys(require(specifier))}catch{result[specifier]=[]}}process.stdout.write(JSON.stringify(result))`
-  const raw = execFileSync(process.execPath, ['--conditions=react-server', '-e', script], {
+  const raw = execFileSync(process.execPath, [...conditions, '-e', script], {
     cwd: PROJECT_ROOT,
     encoding: 'utf8',
   })
@@ -82,15 +88,35 @@ function loadServerExports(): Map<string, Set<string>> {
   return new Map(Object.entries(parsed).map(([specifier, names]) => [specifier, new Set(names)]))
 }
 
-const SERVER_EXPORTS = loadServerExports()
+function loadReactExportSurfaces(): Map<string, ReactExportSurface> {
+  const server = loadReactExports(['--conditions=react-server'])
+  const client = loadReactExports([])
+  return new Map(
+    REACT_SPECIFIERS.map((specifier) => [
+      specifier,
+      {
+        server: server.get(specifier) ?? new Set<string>(),
+        client: client.get(specifier) ?? new Set<string>(),
+      },
+    ])
+  )
+}
+
+const REACT_EXPORT_SURFACES = loadReactExportSurfaces()
 
 function isReactSpecifier(specifier: string): boolean {
-  return SERVER_EXPORTS.has(specifier)
+  return REACT_EXPORT_SURFACES.has(specifier)
 }
 
 function isClientReactApi(specifier: string, api: string): boolean {
-  const serverExports = SERVER_EXPORTS.get(specifier)
-  return serverExports !== undefined && !serverExports.has(api)
+  const surface = REACT_EXPORT_SURFACES.get(specifier)
+  if (surface === undefined) return false
+  return !surface.server.has(api) && surface.client.has(api)
+}
+
+function isUnsupportedOnServer(specifier: string): boolean {
+  const surface = REACT_EXPORT_SURFACES.get(specifier)
+  return surface !== undefined && surface.server.size === 0 && surface.client.size > 0
 }
 
 async function isFile(filePath: string): Promise<boolean> {
@@ -150,6 +176,20 @@ function collectBindingNames(name: ts.BindingName): string[] {
   })
 }
 
+function propertyNameText(name: ts.PropertyName): string | undefined {
+  if (
+    ts.isIdentifier(name) ||
+    ts.isStringLiteral(name) ||
+    ts.isNoSubstitutionTemplateLiteral(name)
+  ) {
+    return name.text
+  }
+  if (ts.isComputedPropertyName(name) && ts.isStringLiteralLike(name.expression)) {
+    return name.expression.text
+  }
+  return undefined
+}
+
 async function parseModule(filePath: string): Promise<ModuleInfo> {
   const sourceText = await readFile(filePath, 'utf-8')
   const sourceFile = ts.createSourceFile(
@@ -186,12 +226,25 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
         ...positionOf(expression.name),
       }
     }
+    if (
+      ts.isElementAccessExpression(expression) &&
+      ts.isIdentifier(expression.expression) &&
+      ts.isStringLiteralLike(expression.argumentExpression)
+    ) {
+      return {
+        kind: 'member',
+        object: expression.expression.text,
+        name: expression.argumentExpression.text,
+        ...positionOf(expression.argumentExpression),
+      }
+    }
     return undefined
   }
   const imports = new Map<string, LocalImportBinding>()
   const reactBindings = new Map<string, ReactBinding>()
   const reactNamespaces = new Map<string, string>()
   const exports = new Map<string, ExportEntry>()
+  const exportPositions = new Map<string, Position>()
   const exportStars: string[] = []
   const reactExportStars: string[] = []
   const contexts = new Set<string>()
@@ -271,6 +324,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
           if (element.isTypeOnly) continue
           const exported = element.name.text
           const local = (element.propertyName ?? element.name).text
+          exportPositions.set(exported, positionOf(element))
           if (specifier !== undefined && isReactSpecifier(specifier)) {
             if (local === 'default') {
               exports.set(exported, { kind: 'react', specifier, imported: '*' })
@@ -310,10 +364,12 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
       } else if (specifier !== undefined) {
         if (isReactSpecifier(specifier)) {
           reactExportStars.push(specifier)
-          recordDirect(
-            statement.moduleSpecifier ?? statement,
-            `missing 'use client' directive: re-exports client-only React APIs from "${specifier}"`
-          )
+          if (isUnsupportedOnServer(specifier)) {
+            recordDirect(
+              statement.moduleSpecifier ?? statement,
+              `missing 'use client' directive: re-exports client-only React APIs from "${specifier}"`
+            )
+          }
         } else if (specifier.startsWith('.')) {
           const target = await resolveLocal(filePath, specifier)
           if (target !== undefined) exportStars.push(target)
@@ -322,6 +378,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
     } else if (ts.isExportAssignment(statement) && !statement.isExportEquals) {
       if (ts.isIdentifier(statement.expression)) {
         exports.set('default', { kind: 'local', local: statement.expression.text })
+        exportPositions.set('default', positionOf(statement.expression))
       } else {
         exports.set('default', { kind: 'self' })
         if (ts.isCallExpression(statement.expression)) {
@@ -370,7 +427,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
     (ts.isIdentifier(expression) && expression.text === 'undefined') ||
     expression.kind === ts.SyntaxKind.NullKeyword
 
-  const isEventHandlerName = (name: ts.Node): boolean => /^on[A-Z]/.test(name.getText(sourceFile))
+  const isEventHandlerKey = (name: string): boolean => /^on[A-Z]/.test(name)
 
   const visit = (node: ts.Node): void => {
     if (ts.isCallExpression(node)) {
@@ -392,7 +449,21 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
         )
       }
     }
-    if (ts.isJsxAttribute(node) && isEventHandlerName(node.name)) {
+    if (
+      ts.isElementAccessExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      ts.isStringLiteralLike(node.argumentExpression)
+    ) {
+      const specifier = reactNamespaces.get(node.expression.text)
+      const api = node.argumentExpression.text
+      if (specifier !== undefined && isClientReactApi(specifier, api)) {
+        recordDirect(
+          node.argumentExpression,
+          `missing 'use client' directive: uses client-only React API "${api}"`
+        )
+      }
+    }
+    if (ts.isJsxAttribute(node) && isEventHandlerKey(node.name.getText(sourceFile))) {
       const initializer = node.initializer
       const isNullish =
         initializer !== undefined &&
@@ -408,14 +479,14 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
     if (ts.isJsxSpreadAttribute(node) && ts.isObjectLiteralExpression(node.expression)) {
       for (const property of node.expression.properties) {
         if (ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property)) {
-          const name = property.name
-          if (name === undefined || !isEventHandlerName(name)) continue
+          const name = propertyNameText(property.name)
+          if (name === undefined || !isEventHandlerKey(name)) continue
           if (ts.isPropertyAssignment(property) && isNullishExpression(property.initializer)) {
             continue
           }
           recordDirect(
-            name,
-            `missing 'use client' directive: renders event handler "${name.getText(sourceFile)}"`
+            property.name,
+            `missing 'use client' directive: renders event handler "${name}"`
           )
         }
       }
@@ -436,6 +507,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
     reactBindings,
     reactNamespaces,
     exports,
+    exportPositions,
     exportStars,
     reactExportStars,
     contexts,
@@ -497,6 +569,14 @@ function resolveExport(
           }
           return resolveExport(modules, imported.target, imported.imported, seen)
         }
+        const reactBinding = info.reactBindings.get(entry.local)
+        if (reactBinding !== undefined) {
+          return { kind: 'react', specifier: reactBinding.specifier, api: reactBinding.imported }
+        }
+        const reactSpecifier = info.reactNamespaces.get(entry.local)
+        if (reactSpecifier !== undefined) {
+          return { kind: 'reactNamespace', specifier: reactSpecifier }
+        }
         return { kind: 'module', filePath, exportName: entry.local }
       }
       case 'self':
@@ -518,7 +598,10 @@ function resolveExport(
     if (found !== undefined) return found
   }
   for (const specifier of info.reactExportStars) {
-    return { kind: 'react', specifier, api: name }
+    const surface = REACT_EXPORT_SURFACES.get(specifier)
+    if (surface !== undefined && (surface.server.has(name) || surface.client.has(name))) {
+      return { kind: 'react', specifier, api: name }
+    }
   }
   return undefined
 }
@@ -559,6 +642,22 @@ function isContextBinding(modules: Map<string, ModuleInfo>, binding: ResolvedBin
 
 function displayTarget(target: CallTarget): string {
   return target.object !== undefined ? `${target.object}.${target.name}` : target.name
+}
+
+function findExportTrigger(
+  modules: Map<string, ModuleInfo>,
+  info: ModuleInfo
+): Trigger | undefined {
+  for (const [exportedName, position] of info.exportPositions) {
+    const resolved = resolveExport(modules, info.filePath, exportedName)
+    if (resolved?.kind === 'react' && isClientReactApi(resolved.specifier, resolved.api)) {
+      return {
+        ...position,
+        description: `missing 'use client' directive: re-exports client-only React API "${resolved.api}"`,
+      }
+    }
+  }
+  return undefined
 }
 
 function findTransitiveTrigger(
@@ -635,7 +734,12 @@ async function analyzeFilePaths(filePaths: string[]): Promise<string[]> {
   }
   const client = new Map<string, Trigger>()
   for (const info of modules.values()) {
-    if (info.directTrigger !== undefined) client.set(info.filePath, info.directTrigger)
+    if (info.directTrigger !== undefined) {
+      client.set(info.filePath, info.directTrigger)
+      continue
+    }
+    const exportTrigger = findExportTrigger(modules, info)
+    if (exportTrigger !== undefined) client.set(info.filePath, exportTrigger)
   }
 
   let changed = true
