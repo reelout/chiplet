@@ -11,7 +11,7 @@ import type { Overlay } from '#hook/popover/useOverlay'
 import type { PopoverOptions } from '#hook/popover/usePopover'
 import { usePopover } from '#hook/popover/usePopover'
 import { useInteractive } from '#hook/accessibility/useInteractive'
-import { VirtualFocus } from '#hook/accessibility/attribute.css'
+import { focusVisibleAttr } from '#hook/accessibility/attribute.css'
 import { preventDefault } from '#util/document/event'
 import { render, renderHook } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -1679,7 +1679,7 @@ test('completes the input from navigation without a multiple prop', async () => 
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: '234' })).not.toHaveAttribute(VirtualFocus)
+  expect(getByRole('option', { name: '234' })).not.toHaveAttribute(focusVisibleAttr)
 
   await userEvent.keyboard('{ArrowDown}{ArrowDown}')
 
@@ -1690,7 +1690,7 @@ test('completes the input from navigation without a multiple prop', async () => 
   expect(input).toHaveSelection('234')
   expect(input).toHaveValue('234')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: '234' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: '234' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{Enter}')
 
@@ -1710,7 +1710,7 @@ test('completes the input from navigation without a multiple prop', async () => 
   expect(input).toHaveSelection('AB123')
   expect(input).toHaveValue('AB123')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('Ab')
 
@@ -1721,7 +1721,7 @@ test('completes the input from navigation without a multiple prop', async () => 
   expect(input).toHaveSelection('123')
   expect(input).toHaveValue('Ab123')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{ArrowDown}')
 
@@ -1732,7 +1732,7 @@ test('completes the input from navigation without a multiple prop', async () => 
   expect(input).toHaveSelection('12ab')
   expect(input).toHaveValue('12ab')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: '1A' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: '1A' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{Enter}')
 
@@ -1753,7 +1753,7 @@ test('completes the input from navigation without a multiple prop', async () => 
   expect(input).toHaveSelection('456')
   expect(input).toHaveValue('abc456')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(1)
-  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.click(document.body)
 
@@ -1789,7 +1789,7 @@ test('completes the input from navigation when multiple is false', async () => {
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: '234' })).not.toHaveAttribute(VirtualFocus)
+  expect(getByRole('option', { name: '234' })).not.toHaveAttribute(focusVisibleAttr)
 
   await userEvent.keyboard('{ArrowDown}{ArrowDown}')
 
@@ -1800,7 +1800,7 @@ test('completes the input from navigation when multiple is false', async () => {
   expect(input).toHaveSelection('234')
   expect(input).toHaveValue('234')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: '234' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: '234' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{Enter}')
 
@@ -1820,7 +1820,7 @@ test('completes the input from navigation when multiple is false', async () => {
   expect(input).toHaveSelection('AB123')
   expect(input).toHaveValue('AB123')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('Ab')
 
@@ -1831,7 +1831,7 @@ test('completes the input from navigation when multiple is false', async () => {
   expect(input).toHaveSelection('123')
   expect(input).toHaveValue('Ab123')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{ArrowDown}')
 
@@ -1842,7 +1842,7 @@ test('completes the input from navigation when multiple is false', async () => {
   expect(input).toHaveSelection('12ab')
   expect(input).toHaveValue('12ab')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: '1A' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: '1A' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{Enter}')
 
@@ -1863,7 +1863,7 @@ test('completes the input from navigation when multiple is false', async () => {
   expect(input).toHaveSelection('456')
   expect(input).toHaveValue('abc456')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(1)
-  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.click(document.body)
 
@@ -1909,7 +1909,7 @@ test('fills the input from navigation and selects the completion suffix while ty
   expect(input).toHaveSelection('AB123')
   expect(input).toHaveValue('AB123')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('A')
 
@@ -1920,7 +1920,7 @@ test('fills the input from navigation and selects the completion suffix while ty
   expect(input).toHaveSelection('B123')
   expect(input).toHaveValue('AB123')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('b')
 
@@ -1931,7 +1931,7 @@ test('fills the input from navigation and selects the completion suffix while ty
   expect(input).toHaveSelection('123')
   expect(input).toHaveValue('Ab123')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{Backspace}')
 
@@ -1942,7 +1942,7 @@ test('fills the input from navigation and selects the completion suffix while ty
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('Ab')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('c')
 
@@ -1953,7 +1953,7 @@ test('fills the input from navigation and selects the completion suffix while ty
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('Abc')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(1)
-  expect(getByRole('option', { name: 'Abc456' })).not.toHaveAttribute(VirtualFocus)
+  expect(getByRole('option', { name: 'Abc456' })).not.toHaveAttribute(focusVisibleAttr)
 
   await userEvent.keyboard('{ArrowDown}')
 
@@ -1964,7 +1964,7 @@ test('fills the input from navigation and selects the completion suffix while ty
   expect(input).toHaveSelection('456')
   expect(input).toHaveValue('Abc456')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(1)
-  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(focusVisibleAttr, 'true')
 })
 
 test('stops the first navigation when onNavigate prevents the default', async () => {
@@ -1992,7 +1992,7 @@ test('stops the first navigation when onNavigate prevents the default', async ()
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: 'AB123' })).not.toHaveAttribute(VirtualFocus)
+  expect(getByRole('option', { name: 'AB123' })).not.toHaveAttribute(focusVisibleAttr)
 
   await userEvent.keyboard('{ArrowUp}')
 
@@ -2003,7 +2003,7 @@ test('stops the first navigation when onNavigate prevents the default', async ()
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: 'AB123' })).not.toHaveAttribute(VirtualFocus)
+  expect(getByRole('option', { name: 'AB123' })).not.toHaveAttribute(focusVisibleAttr)
 
   await userEvent.keyboard('{ArrowUp}')
 
@@ -2014,7 +2014,7 @@ test('stops the first navigation when onNavigate prevents the default', async ()
   expect(input).toHaveSelection('AB123')
   expect(input).toHaveValue('AB123')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{ArrowUp}')
 
@@ -2025,7 +2025,7 @@ test('stops the first navigation when onNavigate prevents the default', async ()
   expect(input).toHaveSelection('Abc456')
   expect(input).toHaveValue('Abc456')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('a')
 
@@ -2036,7 +2036,7 @@ test('stops the first navigation when onNavigate prevents the default', async ()
   expect(input).toHaveSelection('bc456')
   expect(input).toHaveValue('abc456')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('B')
 
@@ -2047,7 +2047,7 @@ test('stops the first navigation when onNavigate prevents the default', async ()
   expect(input).toHaveSelection('c456')
   expect(input).toHaveValue('aBc456')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{ArrowDown}')
 
@@ -2058,7 +2058,7 @@ test('stops the first navigation when onNavigate prevents the default', async ()
   expect(input).toHaveSelection('123')
   expect(input).toHaveValue('aB123')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{ArrowDown}')
 
@@ -2069,7 +2069,7 @@ test('stops the first navigation when onNavigate prevents the default', async ()
   expect(input).toHaveSelection('12ab')
   expect(input).toHaveValue('12ab')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: '1A' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: '1A' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{ArrowDown}')
 
@@ -2080,7 +2080,7 @@ test('stops the first navigation when onNavigate prevents the default', async ()
   expect(input).toHaveSelection('c456')
   expect(input).toHaveValue('aBc456')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   expect(onNavigate).toHaveBeenCalledTimes(6)
   expect(onNavigate).toHaveBeenNthCalledWith(
@@ -2184,7 +2184,7 @@ test('keeps the input unchanged in list mode while honoring a vetoed navigation'
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: 'AB123' })).not.toHaveAttribute(VirtualFocus)
+  expect(getByRole('option', { name: 'AB123' })).not.toHaveAttribute(focusVisibleAttr)
 
   await userEvent.keyboard('{ArrowUp}')
 
@@ -2195,7 +2195,7 @@ test('keeps the input unchanged in list mode while honoring a vetoed navigation'
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: 'AB123' })).not.toHaveAttribute(VirtualFocus)
+  expect(getByRole('option', { name: 'AB123' })).not.toHaveAttribute(focusVisibleAttr)
 
   await userEvent.keyboard('{ArrowUp}')
 
@@ -2206,7 +2206,7 @@ test('keeps the input unchanged in list mode while honoring a vetoed navigation'
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{ArrowUp}')
 
@@ -2217,7 +2217,7 @@ test('keeps the input unchanged in list mode while honoring a vetoed navigation'
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(4)
-  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('a')
 
@@ -2228,7 +2228,7 @@ test('keeps the input unchanged in list mode while honoring a vetoed navigation'
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('a')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('B')
 
@@ -2239,7 +2239,7 @@ test('keeps the input unchanged in list mode while honoring a vetoed navigation'
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('aB')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{ArrowDown}')
 
@@ -2250,7 +2250,7 @@ test('keeps the input unchanged in list mode while honoring a vetoed navigation'
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('aB')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'AB123' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{ArrowDown}')
 
@@ -2261,7 +2261,7 @@ test('keeps the input unchanged in list mode while honoring a vetoed navigation'
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('aB')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: '1A' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: '1A' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   await userEvent.keyboard('{ArrowDown}')
 
@@ -2272,7 +2272,7 @@ test('keeps the input unchanged in list mode while honoring a vetoed navigation'
   expect(input).not.toHaveSelection()
   expect(input).toHaveValue('aB')
   expect(getByRole('listbox').querySelectorAll('li')).toHaveLength(3)
-  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByRole('option', { name: 'Abc456' })).toHaveAttribute(focusVisibleAttr, 'true')
 
   expect(onNavigate).toHaveBeenCalledTimes(6)
   expect(onNavigate).toHaveBeenNthCalledWith(

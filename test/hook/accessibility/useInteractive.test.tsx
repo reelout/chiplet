@@ -1,5 +1,5 @@
 import { useInteractive } from '#hook/accessibility/useInteractive'
-import { VirtualActive } from '#hook/accessibility/attribute.css'
+import { activeAttr } from '#hook/accessibility/attribute.css'
 import { preventDefault } from '#util/document/event'
 import { fireEvent, render, renderHook } from '@testing-library/react'
 import { act, createRef } from 'react'
@@ -24,7 +24,7 @@ test('returns button props and removes click handlers when disabled', () => {
       role: 'button',
       tabIndex: 0,
       'aria-disabled': undefined,
-      [VirtualActive]: undefined,
+      [activeAttr]: undefined,
       onClick,
       onClickCapture,
       onKeyDown: expect.any(Function),
@@ -41,7 +41,7 @@ test('returns button props and removes click handlers when disabled', () => {
       role: 'button',
       tabIndex: -1,
       'aria-disabled': true,
-      [VirtualActive]: undefined,
+      [activeAttr]: undefined,
       onClick: undefined,
       onClickCapture: undefined,
       onKeyDown: expect.any(Function),
@@ -332,7 +332,7 @@ test('forwards click events to onClick and onClickCapture', async () => {
   }
 })
 
-test('toggles VirtualActive on Space and restores an explicit prop value', async () => {
+test('toggles activeAttr on Space and restores an explicit prop value', async () => {
   function Page(props: React.ComponentProps<'div'>) {
     return <div {...useInteractive(props).props} />
   }
@@ -345,49 +345,49 @@ test('toggles VirtualActive on Space and restores an explicit prop value', async
     const button = getByRole('button')
 
     expect(button).toBeInstanceOf(HTMLDivElement)
-    expect(button).not.toHaveAttribute(VirtualActive)
+    expect(button).not.toHaveAttribute(activeAttr)
 
     await fireEvent.keyDown(button, { key: ' ' })
 
-    expect(button).toHaveAttribute(VirtualActive, 'true')
+    expect(button).toHaveAttribute(activeAttr, 'true')
 
     await fireEvent.keyUp(button, { key: ' ' })
 
-    expect(button).not.toHaveAttribute(VirtualActive)
+    expect(button).not.toHaveAttribute(activeAttr)
   }
 
   {
-    rerender(<Page key={2} {...{ [VirtualActive]: false }} />)
+    rerender(<Page key={2} {...{ [activeAttr]: false }} />)
 
     const button = getByRole('button')
 
     expect(button).toBeInstanceOf(HTMLDivElement)
-    expect(button).toHaveAttribute(VirtualActive, 'false')
+    expect(button).toHaveAttribute(activeAttr, 'false')
 
     await fireEvent.keyDown(button, { key: ' ' })
 
-    expect(button).toHaveAttribute(VirtualActive, 'true')
+    expect(button).toHaveAttribute(activeAttr, 'true')
 
     await fireEvent.keyUp(button, { key: ' ' })
 
-    expect(button).toHaveAttribute(VirtualActive, 'false')
+    expect(button).toHaveAttribute(activeAttr, 'false')
   }
 
   {
-    rerender(<Page key={3} {...{ [VirtualActive]: true }} />)
+    rerender(<Page key={3} {...{ [activeAttr]: true }} />)
 
     const button = getByRole('button')
 
     expect(button).toBeInstanceOf(HTMLDivElement)
-    expect(button).toHaveAttribute(VirtualActive, 'true')
+    expect(button).toHaveAttribute(activeAttr, 'true')
 
     await fireEvent.keyDown(button, { key: ' ' })
 
-    expect(button).toHaveAttribute(VirtualActive, 'true')
+    expect(button).toHaveAttribute(activeAttr, 'true')
 
     await fireEvent.keyUp(button, { key: ' ' })
 
-    expect(button).toHaveAttribute(VirtualActive, 'true')
+    expect(button).toHaveAttribute(activeAttr, 'true')
   }
 })
 
@@ -438,7 +438,7 @@ test('clicks on Enter keydown but not keyup, and not while disabled', async () =
       )
     })
 
-    expect(ref.current).not.toHaveAttribute(VirtualActive)
+    expect(ref.current).not.toHaveAttribute(activeAttr)
     expect(spy).toHaveBeenCalledTimes(1)
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(onClickCapture).toHaveBeenCalledTimes(1)
@@ -465,7 +465,7 @@ test('clicks on Enter keydown but not keyup, and not while disabled', async () =
       )
     })
 
-    expect(ref.current).not.toHaveAttribute(VirtualActive)
+    expect(ref.current).not.toHaveAttribute(activeAttr)
     expect(spy).toHaveBeenCalledTimes(1)
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(onClickCapture).toHaveBeenCalledTimes(1)
@@ -496,7 +496,7 @@ test('clicks on Enter keydown but not keyup, and not while disabled', async () =
       )
     })
 
-    expect(ref.current).not.toHaveAttribute(VirtualActive)
+    expect(ref.current).not.toHaveAttribute(activeAttr)
     expect(spy).toHaveBeenCalledTimes(0)
     expect(onClick).toHaveBeenCalledTimes(0)
     expect(onClickCapture).toHaveBeenCalledTimes(0)
@@ -523,7 +523,7 @@ test('clicks on Enter keydown but not keyup, and not while disabled', async () =
       )
     })
 
-    expect(ref.current).not.toHaveAttribute(VirtualActive)
+    expect(ref.current).not.toHaveAttribute(activeAttr)
     expect(spy).toHaveBeenCalledTimes(0)
     expect(onClick).toHaveBeenCalledTimes(0)
     expect(onClickCapture).toHaveBeenCalledTimes(0)
@@ -587,7 +587,7 @@ test('sets active on Space keydown, clicks on keyup, and clears active when disa
       )
     })
 
-    expect(ref.current).toHaveAttribute(VirtualActive, 'true')
+    expect(ref.current).toHaveAttribute(activeAttr, 'true')
     expect(spy).toHaveBeenCalledTimes(0)
     expect(onClick).toHaveBeenCalledTimes(0)
     expect(onClickCapture).toHaveBeenCalledTimes(0)
@@ -614,7 +614,7 @@ test('sets active on Space keydown, clicks on keyup, and clears active when disa
       )
     })
 
-    expect(ref.current).not.toHaveAttribute(VirtualActive)
+    expect(ref.current).not.toHaveAttribute(activeAttr)
     expect(spy).toHaveBeenCalledTimes(1)
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(onClickCapture).toHaveBeenCalledTimes(1)
@@ -643,7 +643,7 @@ test('sets active on Space keydown, clicks on keyup, and clears active when disa
       )
     })
 
-    expect(ref.current).toHaveAttribute(VirtualActive, 'true')
+    expect(ref.current).toHaveAttribute(activeAttr, 'true')
     expect(spy).toHaveBeenCalledTimes(0)
     expect(onClick).toHaveBeenCalledTimes(0)
     expect(onClickCapture).toHaveBeenCalledTimes(0)
@@ -663,7 +663,7 @@ test('sets active on Space keydown, clicks on keyup, and clears active when disa
   rerender(<Page />)
 
   {
-    expect(ref.current).not.toHaveAttribute(VirtualActive)
+    expect(ref.current).not.toHaveAttribute(activeAttr)
 
     await act(() => {
       ref.current?.dispatchEvent(
@@ -675,14 +675,14 @@ test('sets active on Space keydown, clicks on keyup, and clears active when disa
       )
     })
 
-    expect(ref.current).not.toHaveAttribute(VirtualActive)
+    expect(ref.current).not.toHaveAttribute(activeAttr)
   }
 
   disabled = false
   rerender(<Page />)
 
   {
-    expect(ref.current).not.toHaveAttribute(VirtualActive)
+    expect(ref.current).not.toHaveAttribute(activeAttr)
     expect(spy).toHaveBeenCalledTimes(0)
     expect(onClick).toHaveBeenCalledTimes(0)
     expect(onClickCapture).toHaveBeenCalledTimes(0)
@@ -888,7 +888,7 @@ test('keeps the active state through an Enter press while Space is held', async 
     })
 
     expect(ref.current).toHaveFocus()
-    expect(ref.current).toHaveAttribute(VirtualActive, 'true')
+    expect(ref.current).toHaveAttribute(activeAttr, 'true')
     expect(onClick).toHaveBeenCalledTimes(0)
     expect(onKeyDown).toHaveBeenCalledTimes(1)
     expect(onKeyUp).toHaveBeenCalledTimes(0)
@@ -906,7 +906,7 @@ test('keeps the active state through an Enter press while Space is held', async 
     })
 
     expect(ref.current).toHaveFocus()
-    expect(ref.current).toHaveAttribute(VirtualActive, 'true')
+    expect(ref.current).toHaveAttribute(activeAttr, 'true')
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(onKeyDown).toHaveBeenCalledTimes(2)
     expect(onKeyUp).toHaveBeenCalledTimes(0)
@@ -924,7 +924,7 @@ test('keeps the active state through an Enter press while Space is held', async 
     })
 
     expect(ref.current).toHaveFocus()
-    expect(ref.current).toHaveAttribute(VirtualActive, 'true')
+    expect(ref.current).toHaveAttribute(activeAttr, 'true')
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(onKeyDown).toHaveBeenCalledTimes(2)
     expect(onKeyUp).toHaveBeenCalledTimes(1)
@@ -942,7 +942,7 @@ test('keeps the active state through an Enter press while Space is held', async 
     })
 
     expect(ref.current).toHaveFocus()
-    expect(ref.current).not.toHaveAttribute(VirtualActive)
+    expect(ref.current).not.toHaveAttribute(activeAttr)
     expect(onClick).toHaveBeenCalledTimes(2)
     expect(onKeyDown).toHaveBeenCalledTimes(2)
     expect(onKeyUp).toHaveBeenCalledTimes(2)
@@ -994,7 +994,7 @@ test('clears the active state and calls onBlur when focus moves away', async () 
     })
 
     expect(ref1.current).toHaveFocus()
-    expect(ref1.current).toHaveAttribute(VirtualActive, 'true')
+    expect(ref1.current).toHaveAttribute(activeAttr, 'true')
     expect(onFocus).toHaveBeenCalledTimes(1)
     expect(onBlur).toHaveBeenCalledTimes(0)
   }
@@ -1011,7 +1011,7 @@ test('clears the active state and calls onBlur when focus moves away', async () 
     })
 
     expect(ref1.current).toHaveFocus()
-    expect(ref1.current).toHaveAttribute(VirtualActive, 'true')
+    expect(ref1.current).toHaveAttribute(activeAttr, 'true')
     expect(onFocus).toHaveBeenCalledTimes(1)
     expect(onBlur).toHaveBeenCalledTimes(0)
   }
@@ -1030,7 +1030,7 @@ test('clears the active state and calls onBlur when focus moves away', async () 
     })
 
     expect(ref2.current).toHaveFocus()
-    expect(ref1.current).not.toHaveAttribute(VirtualActive)
+    expect(ref1.current).not.toHaveAttribute(activeAttr)
     expect(onFocus).toHaveBeenCalledTimes(1)
     expect(onBlur).toHaveBeenCalledTimes(1)
   }
@@ -1047,7 +1047,7 @@ test('clears the active state and calls onBlur when focus moves away', async () 
     })
 
     expect(ref2.current).toHaveFocus()
-    expect(ref1.current).not.toHaveAttribute(VirtualActive)
+    expect(ref1.current).not.toHaveAttribute(activeAttr)
     expect(onFocus).toHaveBeenCalledTimes(1)
     expect(onBlur).toHaveBeenCalledTimes(1)
   }
@@ -1119,7 +1119,7 @@ test('does not click on Space keyup after focus returns from a blur', async () =
     })
 
     expect(ref1.current).toHaveFocus()
-    expect(ref1.current).toHaveAttribute(VirtualActive, 'true')
+    expect(ref1.current).toHaveAttribute(activeAttr, 'true')
     expect(onFocus).toHaveBeenCalledTimes(1)
     expect(onBlur).toHaveBeenCalledTimes(0)
   }
@@ -1146,7 +1146,7 @@ test('does not click on Space keyup after focus returns from a blur', async () =
     })
 
     expect(ref2.current).toHaveFocus()
-    expect(ref1.current).not.toHaveAttribute(VirtualActive)
+    expect(ref1.current).not.toHaveAttribute(activeAttr)
     expect(onFocus).toHaveBeenCalledTimes(1)
     expect(onBlur).toHaveBeenCalledTimes(1)
   }
@@ -1175,7 +1175,7 @@ test('does not click on Space keyup after focus returns from a blur', async () =
     })
 
     expect(ref1.current).toHaveFocus()
-    expect(ref1.current).not.toHaveAttribute(VirtualActive)
+    expect(ref1.current).not.toHaveAttribute(activeAttr)
     expect(onFocus).toHaveBeenCalledTimes(2)
     expect(onBlur).toHaveBeenCalledTimes(1)
   }
@@ -1192,7 +1192,7 @@ test('does not click on Space keyup after focus returns from a blur', async () =
     })
 
     expect(ref1.current).toHaveFocus()
-    expect(ref1.current).not.toHaveAttribute(VirtualActive)
+    expect(ref1.current).not.toHaveAttribute(activeAttr)
     expect(onFocus).toHaveBeenCalledTimes(2)
     expect(onBlur).toHaveBeenCalledTimes(1)
   }

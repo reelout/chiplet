@@ -3,7 +3,7 @@ import { Keyboard } from '#hook/accessibility/keyboard/Keyboard'
 import type { Parse } from '#hook/accessibility/keyboard/resolve'
 import { useKeyboard } from '#hook/accessibility/keyboard/useKeyboard'
 import type { ActivateCallback } from '#hook/accessibility/useActivate'
-import { VirtualActive } from '#hook/accessibility/attribute.css'
+import { activeAttr } from '#hook/accessibility/attribute.css'
 import { preventDefault } from '#util/document/event'
 import { render } from '@testing-library/react'
 import { act, createRef } from 'react'
@@ -248,18 +248,18 @@ test('cancels an in-progress activation when the active item changes', async () 
 
   await act(() => createEvent({ target: combobox, type: 'keydown', key: ' ' }))
 
-  expect(getByTestId('item1')).toHaveAttribute(VirtualActive, 'true')
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualActive)
+  expect(getByTestId('item1')).toHaveAttribute(activeAttr, 'true')
+  expect(getByTestId('item2')).not.toHaveAttribute(activeAttr)
 
   await act(() => ref.current?.navigate(createEvent({ target: combobox, key: 'ArrowDown' })))
 
-  expect(getByTestId('item1')).toHaveAttribute(VirtualActive, 'true')
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualActive)
+  expect(getByTestId('item1')).toHaveAttribute(activeAttr, 'true')
+  expect(getByTestId('item2')).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: combobox, type: 'keyup', key: ' ' }))
 
-  expect(getByTestId('item1')).not.toHaveAttribute(VirtualActive)
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualActive)
+  expect(getByTestId('item1')).not.toHaveAttribute(activeAttr)
+  expect(getByTestId('item2')).not.toHaveAttribute(activeAttr)
   expect(ref.current).toEqual({
     type: 'linear',
     direction: 'both',
@@ -271,18 +271,18 @@ test('cancels an in-progress activation when the active item changes', async () 
 
   await act(() => createEvent({ target: combobox, type: 'keydown', key: ' ' }))
 
-  expect(getByTestId('item1')).toHaveAttribute(VirtualActive, 'true')
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualActive)
+  expect(getByTestId('item1')).toHaveAttribute(activeAttr, 'true')
+  expect(getByTestId('item2')).not.toHaveAttribute(activeAttr)
 
   await act(() => ref.current?.navigate(createEvent({ target: combobox, key: 'ArrowDown' })))
 
-  expect(getByTestId('item1')).not.toHaveAttribute(VirtualActive)
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualActive)
+  expect(getByTestId('item1')).not.toHaveAttribute(activeAttr)
+  expect(getByTestId('item2')).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: combobox, type: 'keyup', key: ' ' }))
 
-  expect(getByTestId('item1')).not.toHaveAttribute(VirtualActive)
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualActive)
+  expect(getByTestId('item1')).not.toHaveAttribute(activeAttr)
+  expect(getByTestId('item2')).not.toHaveAttribute(activeAttr)
   expect(ref.current).toEqual({
     type: 'linear',
     direction: 'both',

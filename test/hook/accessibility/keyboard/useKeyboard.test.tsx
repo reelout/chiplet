@@ -1,6 +1,6 @@
 import { Keyboard } from '#hook/accessibility/keyboard/Keyboard'
 import { useKeyboard } from '#hook/accessibility/keyboard/useKeyboard'
-import { VirtualActive, VirtualFocus } from '#hook/accessibility/attribute.css'
+import { activeAttr, focusVisibleAttr } from '#hook/accessibility/attribute.css'
 import { preventDefault } from '#util/document/event'
 import { render } from '@testing-library/react'
 import { act, createRef, useEffect } from 'react'
@@ -61,16 +61,16 @@ test('enriches props inside a keyboard context and leaves them untouched outside
     expect(item1.current).toEqual({
       id: expect.stringMatching(/^\0[a-z0-9]{8}$/),
       tabIndex: 0,
-      [VirtualFocus]: undefined,
-      [VirtualActive]: undefined,
+      [focusVisibleAttr]: undefined,
+      [activeAttr]: undefined,
       onKeyDown: expect.any(Function),
       ref: expect.any(Function),
     })
     expect(item2.current).toEqual({
       id: expect.stringMatching(/^\0[a-z0-9]{8}$/),
       tabIndex: -1,
-      [VirtualFocus]: undefined,
-      [VirtualActive]: undefined,
+      [focusVisibleAttr]: undefined,
+      [activeAttr]: undefined,
       onKeyDown: expect.any(Function),
       ref: expect.any(Function),
     })
@@ -132,110 +132,110 @@ test('moves virtual focus onto disabled items but skips their activation', async
   expect(combobox).toHaveFocus()
   expect(item1.current).toHaveAttribute('tabIndex', '0')
   expect(item2.current).toHaveAttribute('tabIndex', '-1')
-  expect(item1.current).not.toHaveAttribute(VirtualFocus)
-  expect(item2.current).not.toHaveAttribute(VirtualFocus)
-  expect(item1.current).not.toHaveAttribute(VirtualActive)
-  expect(item2.current).not.toHaveAttribute(VirtualActive)
+  expect(item1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item1.current).not.toHaveAttribute(activeAttr)
+  expect(item2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => ref.current?.navigate(createEvent({ target: combobox, key: 'ArrowDown' })))
 
   expect(combobox).toHaveFocus()
   expect(item1.current).toHaveAttribute('tabIndex', '0')
   expect(item2.current).toHaveAttribute('tabIndex', '-1')
-  expect(item1.current).toHaveAttribute(VirtualFocus, 'true')
-  expect(item2.current).not.toHaveAttribute(VirtualFocus)
-  expect(item1.current).not.toHaveAttribute(VirtualActive)
-  expect(item2.current).not.toHaveAttribute(VirtualActive)
+  expect(item1.current).toHaveAttribute(focusVisibleAttr, 'true')
+  expect(item2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item1.current).not.toHaveAttribute(activeAttr)
+  expect(item2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: combobox, type: 'keydown', key: 'Enter' }))
 
   expect(combobox).toHaveFocus()
   expect(item1.current).toHaveAttribute('tabIndex', '0')
   expect(item2.current).toHaveAttribute('tabIndex', '-1')
-  expect(item1.current).toHaveAttribute(VirtualFocus, 'true')
-  expect(item2.current).not.toHaveAttribute(VirtualFocus)
-  expect(item1.current).not.toHaveAttribute(VirtualActive)
-  expect(item2.current).not.toHaveAttribute(VirtualActive)
+  expect(item1.current).toHaveAttribute(focusVisibleAttr, 'true')
+  expect(item2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item1.current).not.toHaveAttribute(activeAttr)
+  expect(item2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: combobox, type: 'keyup', key: 'Enter' }))
 
   expect(combobox).toHaveFocus()
   expect(item1.current).toHaveAttribute('tabIndex', '0')
   expect(item2.current).toHaveAttribute('tabIndex', '-1')
-  expect(item1.current).toHaveAttribute(VirtualFocus, 'true')
-  expect(item2.current).not.toHaveAttribute(VirtualFocus)
-  expect(item1.current).not.toHaveAttribute(VirtualActive)
-  expect(item2.current).not.toHaveAttribute(VirtualActive)
+  expect(item1.current).toHaveAttribute(focusVisibleAttr, 'true')
+  expect(item2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item1.current).not.toHaveAttribute(activeAttr)
+  expect(item2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: combobox, type: 'keydown', key: ' ' }))
 
   expect(combobox).toHaveFocus()
   expect(item1.current).toHaveAttribute('tabIndex', '0')
   expect(item2.current).toHaveAttribute('tabIndex', '-1')
-  expect(item1.current).toHaveAttribute(VirtualFocus, 'true')
-  expect(item2.current).not.toHaveAttribute(VirtualFocus)
-  expect(item1.current).toHaveAttribute(VirtualActive, 'true')
-  expect(item2.current).not.toHaveAttribute(VirtualActive)
+  expect(item1.current).toHaveAttribute(focusVisibleAttr, 'true')
+  expect(item2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item1.current).toHaveAttribute(activeAttr, 'true')
+  expect(item2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: combobox, type: 'keyup', key: ' ' }))
 
   expect(combobox).toHaveFocus()
   expect(item1.current).toHaveAttribute('tabIndex', '0')
   expect(item2.current).toHaveAttribute('tabIndex', '-1')
-  expect(item1.current).toHaveAttribute(VirtualFocus, 'true')
-  expect(item2.current).not.toHaveAttribute(VirtualFocus)
-  expect(item1.current).not.toHaveAttribute(VirtualActive)
-  expect(item2.current).not.toHaveAttribute(VirtualActive)
+  expect(item1.current).toHaveAttribute(focusVisibleAttr, 'true')
+  expect(item2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item1.current).not.toHaveAttribute(activeAttr)
+  expect(item2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => ref.current?.navigate(createEvent({ target: combobox, key: 'ArrowDown' })))
 
   expect(combobox).toHaveFocus()
   expect(item1.current).toHaveAttribute('tabIndex', '-1')
   expect(item2.current).toHaveAttribute('tabIndex', '-1')
-  expect(item1.current).not.toHaveAttribute(VirtualFocus)
-  expect(item2.current).toHaveAttribute(VirtualFocus, 'true')
-  expect(item1.current).not.toHaveAttribute(VirtualActive)
-  expect(item2.current).not.toHaveAttribute(VirtualActive)
+  expect(item1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item2.current).toHaveAttribute(focusVisibleAttr, 'true')
+  expect(item1.current).not.toHaveAttribute(activeAttr)
+  expect(item2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: combobox, type: 'keydown', key: 'Enter' }))
 
   expect(combobox).toHaveFocus()
   expect(item1.current).toHaveAttribute('tabIndex', '-1')
   expect(item2.current).toHaveAttribute('tabIndex', '-1')
-  expect(item1.current).not.toHaveAttribute(VirtualFocus)
-  expect(item2.current).toHaveAttribute(VirtualFocus, 'true')
-  expect(item1.current).not.toHaveAttribute(VirtualActive)
-  expect(item2.current).not.toHaveAttribute(VirtualActive)
+  expect(item1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item2.current).toHaveAttribute(focusVisibleAttr, 'true')
+  expect(item1.current).not.toHaveAttribute(activeAttr)
+  expect(item2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: combobox, type: 'keyup', key: 'Enter' }))
 
   expect(combobox).toHaveFocus()
   expect(item1.current).toHaveAttribute('tabIndex', '-1')
   expect(item2.current).toHaveAttribute('tabIndex', '-1')
-  expect(item1.current).not.toHaveAttribute(VirtualFocus)
-  expect(item2.current).toHaveAttribute(VirtualFocus, 'true')
-  expect(item1.current).not.toHaveAttribute(VirtualActive)
-  expect(item2.current).not.toHaveAttribute(VirtualActive)
+  expect(item1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item2.current).toHaveAttribute(focusVisibleAttr, 'true')
+  expect(item1.current).not.toHaveAttribute(activeAttr)
+  expect(item2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: combobox, type: 'keydown', key: ' ' }))
 
   expect(combobox).toHaveFocus()
   expect(item1.current).toHaveAttribute('tabIndex', '-1')
   expect(item2.current).toHaveAttribute('tabIndex', '-1')
-  expect(item1.current).not.toHaveAttribute(VirtualFocus)
-  expect(item2.current).toHaveAttribute(VirtualFocus, 'true')
-  expect(item1.current).not.toHaveAttribute(VirtualActive)
-  expect(item2.current).not.toHaveAttribute(VirtualActive)
+  expect(item1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item2.current).toHaveAttribute(focusVisibleAttr, 'true')
+  expect(item1.current).not.toHaveAttribute(activeAttr)
+  expect(item2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: combobox, type: 'keyup', key: ' ' }))
 
   expect(combobox).toHaveFocus()
   expect(item1.current).toHaveAttribute('tabIndex', '-1')
   expect(item2.current).toHaveAttribute('tabIndex', '-1')
-  expect(item1.current).not.toHaveAttribute(VirtualFocus)
-  expect(item2.current).toHaveAttribute(VirtualFocus, 'true')
-  expect(item1.current).not.toHaveAttribute(VirtualActive)
-  expect(item2.current).not.toHaveAttribute(VirtualActive)
+  expect(item1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(item2.current).toHaveAttribute(focusVisibleAttr, 'true')
+  expect(item1.current).not.toHaveAttribute(activeAttr)
+  expect(item2.current).not.toHaveAttribute(activeAttr)
 })
 
 test('moves focus and tabIndex with arrow keys', async () => {
@@ -260,40 +260,40 @@ test('moves focus and tabIndex with arrow keys', async () => {
   expect(document.body).toHaveFocus()
   expect(ref1.current).toHaveAttribute('tabIndex', '0')
   expect(ref2.current).toHaveAttribute('tabIndex', '-1')
-  expect(ref1.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref2.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref1.current).not.toHaveAttribute(VirtualActive)
-  expect(ref2.current).not.toHaveAttribute(VirtualActive)
+  expect(ref1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref1.current).not.toHaveAttribute(activeAttr)
+  expect(ref2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => ref1.current?.focus())
 
   expect(ref1.current).toHaveFocus()
   expect(ref1.current).toHaveAttribute('tabIndex', '0')
   expect(ref2.current).toHaveAttribute('tabIndex', '-1')
-  expect(ref1.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref2.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref1.current).not.toHaveAttribute(VirtualActive)
-  expect(ref2.current).not.toHaveAttribute(VirtualActive)
+  expect(ref1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref1.current).not.toHaveAttribute(activeAttr)
+  expect(ref2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(ref2.current).toHaveFocus()
   expect(ref1.current).toHaveAttribute('tabIndex', '-1')
   expect(ref2.current).toHaveAttribute('tabIndex', '0')
-  expect(ref1.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref2.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref1.current).not.toHaveAttribute(VirtualActive)
-  expect(ref2.current).not.toHaveAttribute(VirtualActive)
+  expect(ref1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref1.current).not.toHaveAttribute(activeAttr)
+  expect(ref2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(ref1.current).toHaveFocus()
   expect(ref1.current).toHaveAttribute('tabIndex', '0')
   expect(ref2.current).toHaveAttribute('tabIndex', '-1')
-  expect(ref1.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref2.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref1.current).not.toHaveAttribute(VirtualActive)
-  expect(ref2.current).not.toHaveAttribute(VirtualActive)
+  expect(ref1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref1.current).not.toHaveAttribute(activeAttr)
+  expect(ref2.current).not.toHaveAttribute(activeAttr)
 })
 
 test('does not navigate when keydown is prevented', async () => {
@@ -321,10 +321,10 @@ test('does not navigate when keydown is prevented', async () => {
   expect(ref1.current).toHaveFocus()
   expect(ref1.current).toHaveAttribute('tabIndex', '0')
   expect(ref2.current).toHaveAttribute('tabIndex', '-1')
-  expect(ref1.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref2.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref1.current).not.toHaveAttribute(VirtualActive)
-  expect(ref2.current).not.toHaveAttribute(VirtualActive)
+  expect(ref1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref1.current).not.toHaveAttribute(activeAttr)
+  expect(ref2.current).not.toHaveAttribute(activeAttr)
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
@@ -332,10 +332,10 @@ test('does not navigate when keydown is prevented', async () => {
   expect(ref2.current).toHaveFocus()
   expect(ref1.current).toHaveAttribute('tabIndex', '-1')
   expect(ref2.current).toHaveAttribute('tabIndex', '0')
-  expect(ref1.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref2.current).not.toHaveAttribute(VirtualFocus)
-  expect(ref1.current).not.toHaveAttribute(VirtualActive)
-  expect(ref2.current).not.toHaveAttribute(VirtualActive)
+  expect(ref1.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref2.current).not.toHaveAttribute(focusVisibleAttr)
+  expect(ref1.current).not.toHaveAttribute(activeAttr)
+  expect(ref2.current).not.toHaveAttribute(activeAttr)
   expect(spy).toHaveBeenCalledTimes(2)
   expect(spy).toHaveBeenNthCalledWith(
     1,

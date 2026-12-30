@@ -1,5 +1,5 @@
 import { use, useCallback } from 'react'
-import { VirtualActive, VirtualFocus } from '../attribute.css'
+import { activeAttr, focusVisibleAttr } from '../attribute.css'
 import type { GlobalAttributes } from '../../react/element'
 import { useRefCallback } from '../../react/useRefCallback'
 import { useUniqueId } from '../../react/useUniqueId'
@@ -61,8 +61,8 @@ export function useKeyboard<P extends Props>(props: P) {
       ...props,
       id: props.id || _id,
       tabIndex: !disabled && isRoving ? 0 : -1,
-      [VirtualFocus]: (isFocused && isFocusVisible) || undefined,
-      [VirtualActive]: (!disabled && isActivated) || undefined,
+      [focusVisibleAttr]: (isFocused && isFocusVisible) || undefined,
+      [activeAttr]: (!disabled && isActivated) || undefined,
       onKeyDown: handleKeyDown,
       ref: saveRef,
     }

@@ -25,7 +25,7 @@ export {
   darkColorSchemeClass,
   darkLightColorSchemeClass,
   disabledSelector,
-  focusSelector,
+  focusVisibleSelector,
   lightColorSchemeClass,
   lightDarkColorSchemeClass,
   rootClass,

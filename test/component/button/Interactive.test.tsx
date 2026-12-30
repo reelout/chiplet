@@ -1,5 +1,5 @@
 import { Interactive } from '#component/button/Interactive'
-import { VirtualActive } from '#hook/accessibility/attribute.css'
+import { activeAttr } from '#hook/accessibility/attribute.css'
 import { fireEvent, render } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { act, createRef } from 'react'
@@ -14,7 +14,7 @@ test('reflects the disabled state in tabIndex and aria-disabled', async () => {
   expect(ref.current).toHaveRole('button')
   expect(ref.current).toHaveAttribute('tabIndex', '0')
   expect(ref.current).not.toHaveAttribute('aria-disabled')
-  expect(ref.current).not.toHaveAttribute(VirtualActive)
+  expect(ref.current).not.toHaveAttribute(activeAttr)
   expect(ref.current).not.toHaveAttribute('disabled')
 
   rerender(<Interactive disabled={false} ref={ref} />)
@@ -79,7 +79,7 @@ test('fires onClick on Enter keydown', async () => {
   await act(() => user.keyboard('{Enter>}'))
 
   expect(el).toHaveFocus()
-  expect(el).not.toHaveAttribute(VirtualActive)
+  expect(el).not.toHaveAttribute(activeAttr)
   expect(onClick).toHaveBeenCalledTimes(1)
   expect(onKeyDown).toHaveBeenCalledTimes(1)
   expect(onKeyUp).toHaveBeenCalledTimes(0)
@@ -87,7 +87,7 @@ test('fires onClick on Enter keydown', async () => {
   await act(() => user.keyboard('{/Enter}'))
 
   expect(el).toHaveFocus()
-  expect(el).not.toHaveAttribute(VirtualActive)
+  expect(el).not.toHaveAttribute(activeAttr)
   expect(onClick).toHaveBeenCalledTimes(1)
   expect(onKeyDown).toHaveBeenCalledTimes(1)
   expect(onKeyUp).toHaveBeenCalledTimes(1)
@@ -109,7 +109,7 @@ test('holds the active state and fires onClick on Space keyup', async () => {
   await act(() => user.keyboard('{ >}'))
 
   expect(el).toHaveFocus()
-  expect(el).toHaveAttribute(VirtualActive, 'true')
+  expect(el).toHaveAttribute(activeAttr, 'true')
   expect(onClick).toHaveBeenCalledTimes(0)
   expect(onKeyDown).toHaveBeenCalledTimes(1)
   expect(onKeyUp).toHaveBeenCalledTimes(0)
@@ -117,7 +117,7 @@ test('holds the active state and fires onClick on Space keyup', async () => {
   await act(() => user.keyboard('{/ }'))
 
   expect(el).toHaveFocus()
-  expect(el).not.toHaveAttribute(VirtualActive)
+  expect(el).not.toHaveAttribute(activeAttr)
   expect(onClick).toHaveBeenCalledTimes(1)
   expect(onKeyDown).toHaveBeenCalledTimes(1)
   expect(onKeyUp).toHaveBeenCalledTimes(1)

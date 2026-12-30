@@ -1,4 +1,4 @@
-import { VirtualDisabled } from './attribute.css'
+import { disabledAttr } from './attribute.css'
 
 interface Props extends React.AriaAttributes {
   disabled?: boolean | undefined
@@ -28,7 +28,7 @@ export function useLink<P extends Props>(
       href: disabled ? undefined : href,
       rel: rel || 'noopener noreferrer',
       tabIndex: disabled ? -1 : tabIndex,
-      [VirtualDisabled]: disabled,
+      [disabledAttr]: disabled,
       onClick: disabled ? undefined : onClick,
       onClickCapture: disabled ? undefined : onClickCapture,
     } satisfies Omit<Props, 'disabled'> as UseLinkProps<P>,
