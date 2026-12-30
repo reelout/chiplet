@@ -74,6 +74,7 @@ interface ModuleInfo {
   exports: Map<string, ExportEntry>
   exportPositions: Map<string, Position>
   localBindings: Map<string, ResolvedBinding>
+  defaultExpressionTarget: CallTarget | undefined
   exportStars: string[]
   exportStarPositions: Map<string, Position>
   reactExportStars: string[]
@@ -267,6 +268,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
   const exports = new Map<string, ExportEntry>()
   const exportPositions = new Map<string, Position>()
   const localBindings = new Map<string, ResolvedBinding>()
+  let defaultExpressionTarget: CallTarget | undefined
   const exportStars: string[] = []
   const exportStarPositions = new Map<string, Position>()
   const reactExportStars: string[] = []
@@ -424,6 +426,8 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
                   ? { kind: 'react', specifier, imported: '*' }
                   : { kind: 'react', specifier, imported: target.name }
               )
+            } else {
+              defaultExpressionTarget = target
             }
           }
         }
@@ -667,6 +671,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
     exports,
     exportPositions,
     localBindings,
+    defaultExpressionTarget,
     exportStars,
     exportStarPositions,
     reactExportStars,
@@ -744,8 +749,11 @@ function resolveExport(
         if (localBinding !== undefined) return localBinding
         return { kind: 'module', filePath, exportName: entry.local }
       }
-      case 'self':
+      case 'self': {
+        const localBinding = info.localBindings.get('default')
+        if (localBinding !== undefined) return localBinding
         return { kind: 'module', filePath, exportName: name }
+      }
       case 'reexport': {
         if (entry.imported === '*') return { kind: 'namespace', filePath: entry.target }
         return resolveExport(modules, entry.target, entry.imported, seen)
@@ -809,33 +817,38 @@ function displayTarget(target: CallTarget): string {
   return target.object !== undefined ? `${target.object}.${target.name}` : target.name
 }
 
-function findClientReactApiExport(
+function getClientReactApiExports(
   modules: Map<string, ModuleInfo>,
   filePath: string,
   seen = new Set<string>()
-): string | undefined {
-  if (seen.has(filePath)) return undefined
+): Map<string, string> {
+  const result = new Map<string, string>()
+  if (seen.has(filePath)) return result
   seen.add(filePath)
   const info = modules.get(filePath)
-  if (info === undefined) return undefined
+  if (info === undefined) return result
   for (const exportedName of info.exports.keys()) {
     if (exportedName === 'default') continue
     const resolved = resolveExport(modules, filePath, exportedName)
     if (resolved?.kind === 'react' && isClientReactApi(resolved.specifier, resolved.api)) {
-      return resolved.api
+      result.set(exportedName, resolved.api)
     }
   }
   for (const target of info.exportStars) {
-    const api = findClientReactApiExport(modules, target, seen)
-    if (api !== undefined) return api
+    const inherited = getClientReactApiExports(modules, target, seen)
+    for (const [name, api] of inherited) {
+      if (!info.exports.has(name) && !result.has(name)) result.set(name, api)
+    }
   }
   for (const specifier of info.reactExportStars) {
     const surface = REACT_EXPORT_SURFACES.get(specifier)
     if (surface === undefined) continue
-    const api = [...surface.client].find((name) => !surface.server.has(name))
-    if (api !== undefined) return api
+    for (const api of surface.client) {
+      if (surface.server.has(api)) continue
+      if (!info.exports.has(api) && !result.has(api)) result.set(api, api)
+    }
   }
-  return undefined
+  return result
 }
 
 function findExportTrigger(
@@ -852,18 +865,22 @@ function findExportTrigger(
     }
   }
   for (const [target, position] of info.exportStarPositions) {
-    const api = findClientReactApiExport(modules, target)
-    if (api !== undefined) {
+    const exposed = getClientReactApiExports(modules, target)
+    const clientExport = [...exposed].find(([name]) => !info.exports.has(name))
+    if (clientExport !== undefined) {
       return {
         ...position,
-        description: `missing 'use client' directive: re-exports client-only React API "${api}"`,
+        description: `missing 'use client' directive: re-exports client-only React API "${clientExport[1]}"`,
       }
     }
   }
   for (const [specifier, position] of info.reactExportStarPositions) {
     const surface = REACT_EXPORT_SURFACES.get(specifier)
     if (surface === undefined) continue
-    if ([...surface.client].some((api) => !surface.server.has(api))) {
+    const clientApi = [...surface.client].find(
+      (api) => !surface.server.has(api) && !info.exports.has(api)
+    )
+    if (clientApi !== undefined) {
       return {
         ...position,
         description: `missing 'use client' directive: re-exports client-only React APIs from "${specifier}"`,
@@ -946,6 +963,18 @@ function bindingKey(binding: ResolvedBinding): string {
   }
 }
 
+function bindingsEqual(
+  left: Map<string, ResolvedBinding>,
+  right: Map<string, ResolvedBinding>
+): boolean {
+  if (left.size !== right.size) return false
+  for (const [name, binding] of left) {
+    const other = right.get(name)
+    if (other === undefined || bindingKey(other) !== bindingKey(binding)) return false
+  }
+  return true
+}
+
 function buildResolvedImports(
   modules: Map<string, ModuleInfo>
 ): Map<string, Map<string, ResolvedBinding>> {
@@ -969,9 +998,13 @@ function buildResolvedImports(
 async function analyzeFilePaths(filePaths: string[]): Promise<string[]> {
   const modules = await loadModules(filePaths)
   let resolvedImports = buildResolvedImports(modules)
-  let destructuringChanged = true
-  while (destructuringChanged) {
-    destructuringChanged = false
+  const destructuringBindings = new Map<string, ResolvedBinding>()
+  const defaultExportBindings = new Map<string, ResolvedBinding>()
+  let derivedChanged = true
+  let iterations = 0
+  while (derivedChanged && iterations < 100) {
+    derivedChanged = false
+    iterations++
     for (const info of modules.values()) {
       const bindings = resolvedImports.get(info.filePath)
       if (bindings === undefined) continue
@@ -999,11 +1032,6 @@ async function analyzeFilePaths(filePaths: string[]): Promise<string[]> {
           }
         }
         if (resolved === undefined) continue
-        const existing = info.localBindings.get(candidate.localName)
-        if (existing !== undefined && bindingKey(existing) === bindingKey(resolved)) continue
-        info.localBindings.set(candidate.localName, resolved)
-        bindings.set(candidate.localName, resolved)
-        destructuringChanged = true
         if (resolved.kind === 'react' && isClientReactApi(resolved.specifier, resolved.api)) {
           info.directTrigger ??= {
             line: candidate.line,
@@ -1011,9 +1039,48 @@ async function analyzeFilePaths(filePaths: string[]): Promise<string[]> {
             description: `missing 'use client' directive: uses client-only React API "${resolved.api}"`,
           }
         }
+        const key = `${info.filePath}:${candidate.line}:${candidate.column}:${candidate.localName}`
+        const previous = destructuringBindings.get(key)
+        if (previous === undefined || bindingKey(previous) !== bindingKey(resolved)) {
+          destructuringBindings.set(key, resolved)
+          derivedChanged = true
+        }
+      }
+      if (info.defaultExpressionTarget !== undefined) {
+        const resolved = resolveCallTarget(modules, info, bindings, info.defaultExpressionTarget)
+        if (resolved !== undefined) {
+          const previous = defaultExportBindings.get(info.filePath)
+          if (previous === undefined || bindingKey(previous) !== bindingKey(resolved)) {
+            defaultExportBindings.set(info.filePath, resolved)
+            derivedChanged = true
+          }
+        }
       }
     }
-    if (destructuringChanged) resolvedImports = buildResolvedImports(modules)
+    let localBindingsChanged = false
+    for (const info of modules.values()) {
+      const next = new Map<string, ResolvedBinding>()
+      for (const candidate of info.destructuringCandidates) {
+        const key = `${info.filePath}:${candidate.line}:${candidate.column}:${candidate.localName}`
+        const resolved = destructuringBindings.get(key)
+        if (resolved !== undefined && !next.has(candidate.localName)) {
+          next.set(candidate.localName, resolved)
+        }
+      }
+      const defaultResolved = defaultExportBindings.get(info.filePath)
+      if (defaultResolved !== undefined) next.set('default', defaultResolved)
+      if (!bindingsEqual(next, info.localBindings)) {
+        info.localBindings.clear()
+        for (const [name, binding] of next) info.localBindings.set(name, binding)
+        localBindingsChanged = true
+      }
+    }
+    if (derivedChanged || localBindingsChanged) {
+      resolvedImports = buildResolvedImports(modules)
+      derivedChanged = true
+    } else {
+      derivedChanged = false
+    }
   }
   for (const info of modules.values()) {
     const bindings = resolvedImports.get(info.filePath)
