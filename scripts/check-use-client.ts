@@ -43,6 +43,13 @@ interface ContextCandidate {
   target: CallTarget
 }
 
+interface DestructuringCandidate extends Position {
+  localName: string
+  sourceName: string
+  propertyName: string
+  isRest: boolean
+}
+
 type ExportEntry =
   | { kind: 'local'; local: string }
   | { kind: 'self' }
@@ -72,6 +79,7 @@ interface ModuleInfo {
   reactExportStarPositions: Map<string, Position>
   contexts: Set<string>
   contextCandidates: ContextCandidate[]
+  destructuringCandidates: DestructuringCandidate[]
   calls: CallSite[]
   references: CallTarget[]
 }
@@ -263,6 +271,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
   const reactExportStarPositions = new Map<string, Position>()
   const contexts = new Set<string>()
   const contextCandidates: ContextCandidate[] = []
+  const destructuringCandidates: DestructuringCandidate[] = []
   const calls: CallSite[] = []
   const references: CallTarget[] = []
   let directTrigger: Trigger | undefined
@@ -443,47 +452,6 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
     (ts.isIdentifier(expression) && expression.text === 'undefined') ||
     expression.kind === ts.SyntaxKind.NullKeyword
 
-  const scanReactDestructuring = (node: ts.Node): void => {
-    if (
-      ts.isVariableDeclaration(node) &&
-      ts.isObjectBindingPattern(node.name) &&
-      node.initializer !== undefined &&
-      ts.isIdentifier(node.initializer)
-    ) {
-      const specifier = reactNamespaces.get(node.initializer.text)
-      if (specifier !== undefined) {
-        for (const element of node.name.elements) {
-          if (!ts.isIdentifier(element.name)) continue
-          if (element.dotDotDotToken !== undefined) {
-            reactNamespaces.set(element.name.text, specifier)
-            continue
-          }
-          const propertyName = element.propertyName
-          const importedName =
-            propertyName === undefined
-              ? element.name.text
-              : ts.isIdentifier(propertyName) || ts.isStringLiteralLike(propertyName)
-                ? propertyName.text
-                : undefined
-          if (importedName === undefined) continue
-          if (importedName === 'default') {
-            reactNamespaces.set(element.name.text, specifier)
-            continue
-          }
-          reactBindings.set(element.name.text, { specifier, imported: importedName })
-          if (isClientReactApi(specifier, importedName)) {
-            recordDirect(
-              element,
-              `missing 'use client' directive: uses client-only React API "${importedName}"`
-            )
-          }
-        }
-      }
-    }
-    ts.forEachChild(node, scanReactDestructuring)
-  }
-  scanReactDestructuring(sourceFile)
-
   const isReferenceIdentifier = (node: ts.Identifier): boolean => {
     if (ts.isPartOfTypeNode(node)) return false
     const parent = node.parent
@@ -501,31 +469,24 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
       return false
     }
     if (ts.isVariableDeclaration(parent) && parent.name === node) return false
-    if (ts.isBindingElement(parent)) return false
-    if (ts.isParameter(parent) && parent.name === node) return false
-    if (
-      ts.isFunctionDeclaration(parent) ||
-      ts.isFunctionExpression(parent) ||
-      ts.isArrowFunction(parent) ||
-      ts.isClassDeclaration(parent) ||
-      ts.isClassExpression(parent)
-    ) {
+    if (ts.isBindingElement(parent) && (parent.name === node || parent.propertyName === node)) {
       return false
     }
+    if (ts.isParameter(parent) && parent.name === node) return false
+    if (ts.isFunctionDeclaration(parent) && parent.name === node) return false
+    if (ts.isFunctionExpression(parent) && parent.name === node) return false
+    if (ts.isClassDeclaration(parent) && parent.name === node) return false
+    if (ts.isClassExpression(parent) && parent.name === node) return false
     if (ts.isPropertyAccessExpression(parent) && parent.name === node) return false
     if (ts.isQualifiedName(parent)) return false
     if (ts.isPropertyAssignment(parent) && parent.name === node) return false
-    if (
-      ts.isPropertySignature(parent) ||
-      ts.isPropertyDeclaration(parent) ||
-      ts.isMethodSignature(parent) ||
-      ts.isMethodDeclaration(parent) ||
-      ts.isGetAccessorDeclaration(parent) ||
-      ts.isSetAccessorDeclaration(parent) ||
-      ts.isEnumMember(parent)
-    ) {
-      return false
-    }
+    if (ts.isPropertySignature(parent) && parent.name === node) return false
+    if (ts.isPropertyDeclaration(parent) && parent.name === node) return false
+    if (ts.isMethodSignature(parent) && parent.name === node) return false
+    if (ts.isMethodDeclaration(parent) && parent.name === node) return false
+    if (ts.isGetAccessorDeclaration(parent) && parent.name === node) return false
+    if (ts.isSetAccessorDeclaration(parent) && parent.name === node) return false
+    if (ts.isEnumMember(parent) && parent.name === node) return false
     if (ts.isJsxAttribute(parent) && parent.name === node) return false
     if (
       ts.isJsxOpeningElement(parent) ||
@@ -548,6 +509,43 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
   const isEventHandlerKey = (name: string): boolean => /^on[A-Z]/.test(name)
 
   const visit = (node: ts.Node): void => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isObjectBindingPattern(node.name) &&
+      node.initializer !== undefined
+    ) {
+      const initializer = unwrapExpression(node.initializer)
+      if (ts.isIdentifier(initializer)) {
+        for (const element of node.name.elements) {
+          if (!ts.isIdentifier(element.name)) continue
+          if (element.dotDotDotToken !== undefined) {
+            destructuringCandidates.push({
+              localName: element.name.text,
+              sourceName: initializer.text,
+              propertyName: '*',
+              isRest: true,
+              ...positionOf(element.name),
+            })
+            continue
+          }
+          const propertyName = element.propertyName
+          const importedName =
+            propertyName === undefined
+              ? element.name.text
+              : ts.isIdentifier(propertyName) || ts.isStringLiteralLike(propertyName)
+                ? propertyName.text
+                : undefined
+          if (importedName === undefined) continue
+          destructuringCandidates.push({
+            localName: element.name.text,
+            sourceName: initializer.text,
+            propertyName: importedName,
+            isRest: false,
+            ...positionOf(element),
+          })
+        }
+      }
+    }
     if (ts.isCallExpression(node)) {
       const target = callTargetOf(node.expression)
       if (target !== undefined) {
@@ -658,6 +656,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
     reactExportStarPositions,
     contexts,
     contextCandidates,
+    destructuringCandidates,
     calls,
     references,
   }
@@ -801,6 +800,7 @@ function findClientReactApiExport(
   const info = modules.get(filePath)
   if (info === undefined) return undefined
   for (const exportedName of info.exports.keys()) {
+    if (exportedName === 'default') continue
     const resolved = resolveExport(modules, filePath, exportedName)
     if (resolved?.kind === 'react' && isClientReactApi(resolved.specifier, resolved.api)) {
       return resolved.api
@@ -928,6 +928,43 @@ async function analyzeFilePaths(filePaths: string[]): Promise<string[]> {
       if (resolved !== undefined) bindings.set(localName, resolved)
     }
     resolvedImports.set(info.filePath, bindings)
+  }
+  for (const info of modules.values()) {
+    const bindings = resolvedImports.get(info.filePath)
+    if (bindings === undefined) continue
+    for (const candidate of info.destructuringCandidates) {
+      const directSpecifier = info.reactNamespaces.get(candidate.sourceName)
+      let resolved: ResolvedBinding | undefined
+      if (directSpecifier !== undefined) {
+        resolved = candidate.isRest
+          ? { kind: 'reactNamespace', specifier: directSpecifier }
+          : candidate.propertyName === 'default'
+            ? { kind: 'reactNamespace', specifier: directSpecifier }
+            : { kind: 'react', specifier: directSpecifier, api: candidate.propertyName }
+      } else {
+        const source = bindings.get(candidate.sourceName)
+        if (source?.kind === 'reactNamespace') {
+          resolved = candidate.isRest
+            ? source
+            : candidate.propertyName === 'default'
+              ? source
+              : { kind: 'react', specifier: source.specifier, api: candidate.propertyName }
+        } else if (source?.kind === 'namespace') {
+          resolved = candidate.isRest
+            ? source
+            : resolveExport(modules, source.filePath, candidate.propertyName)
+        }
+      }
+      if (resolved === undefined) continue
+      bindings.set(candidate.localName, resolved)
+      if (resolved.kind === 'react' && isClientReactApi(resolved.specifier, resolved.api)) {
+        info.directTrigger ??= {
+          line: candidate.line,
+          column: candidate.column,
+          description: `missing 'use client' directive: uses client-only React API "${resolved.api}"`,
+        }
+      }
+    }
   }
   for (const info of modules.values()) {
     const bindings = resolvedImports.get(info.filePath)
