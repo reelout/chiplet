@@ -8,6 +8,7 @@ export default defineConfig({
   unbundle: true,
   dts: { sourcemap: true },
   outputOptions: {
+    assetFileNames: '[name][extname]',
     // In unbundle mode, a compiled vanilla-extract module such as
     // 'Button.css.ts' has chunkInfo.name 'Button.css' and would emit
     // 'Button.css.mjs'. That filename matches the cssFileFilter of a consumer's vanilla-extract
@@ -23,7 +24,7 @@ export default defineConfig({
   checks: { moduleLevelDirective: false },
   plugins: [
     svgr({ dimensions: false, exportType: 'named' }),
-    vanillaExtractPlugin({ identifiers: 'short' }),
+    vanillaExtractPlugin({ identifiers: 'short', extract: { name: 'style.css' } }),
     react({ compiler: true, exclude: [/node_modules/, /\.d\.ts$/] }),
   ],
 })

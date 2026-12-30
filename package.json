@@ -21,6 +21,10 @@
   "exports": {
     "./package.json": "./package.json",
     ".": "./dist/index.mjs",
+    "./style.css": {
+      "types": "./src/style.css.d.ts",
+      "default": "./dist/style.css"
+    },
     "./*": "./dist/*/index.mjs"
   },
   "files": [
