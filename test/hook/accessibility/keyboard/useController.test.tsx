@@ -7,7 +7,7 @@ import { useClose } from '#hook/popover/useClose'
 import { useOverlay, type Overlay } from '#hook/popover/useOverlay'
 import { usePopover, type PopoverOptions } from '#hook/popover/usePopover'
 import type { PositioningOptions } from '#hook/popover/usePositioning'
-import { VirtualFocus } from '#hook/accessibility/attribute.css'
+import { focusVisibleAttr } from '#hook/accessibility/attribute.css'
 import { preventDefault } from '#util/document/event'
 import { render } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
@@ -485,13 +485,13 @@ test('generates ids and tracks aria-activedescendant for menu items', async () =
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('item1')).toHaveFocus()
-  expect(getByTestId('item1')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item1')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item1')
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('item2')).toHaveFocus()
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item2')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).toHaveAttribute(
     'aria-activedescendant',
     expect.stringMatching(/^\0[a-z0-9]{8}$/)
@@ -500,7 +500,7 @@ test('generates ids and tracks aria-activedescendant for menu items', async () =
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('item1')).toHaveFocus()
-  expect(getByTestId('item1')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item1')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item1')
 })
 
@@ -526,25 +526,25 @@ test('restarts navigation from the first item after returning focus to the ancho
   await act(() => getByTestId('item2').focus())
 
   expect(getByTestId('item2')).toHaveFocus()
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item2')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item2')
 
   await act(() => getByTestId('button').focus())
 
   expect(getByTestId('button')).toHaveFocus()
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item2')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).not.toHaveAttribute('aria-activedescendant')
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('item1')).toHaveFocus()
-  expect(getByTestId('item1')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item1')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item1')
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('item2')).toHaveFocus()
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item2')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item2')
 })
 
@@ -572,7 +572,7 @@ test('clears focus and skips items removed from the DOM', async () => {
   await act(() => getByTestId('item2').focus())
 
   expect(getByTestId('item2')).toHaveFocus()
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item2')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item2')
 
   hidden = true
@@ -586,13 +586,13 @@ test('clears focus and skips items removed from the DOM', async () => {
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('item1')).toHaveFocus()
-  expect(getByTestId('item1')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item1')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item1')
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('item3')).toHaveFocus()
-  expect(getByTestId('item3')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item3')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item3')
 })
 
@@ -628,26 +628,26 @@ test('clears virtual focus when the combobox loses focus', async () => {
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('combobox')).toHaveFocus()
-  expect(getByTestId('item2')).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByTestId('item2')).toHaveAttribute(focusVisibleAttr, 'true')
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item2')
 
   await act(() => getByTestId('combobox').blur())
 
   expect(document.body).toHaveFocus()
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item2')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).not.toHaveAttribute('aria-activedescendant')
 
   await act(() => getByTestId('combobox').focus())
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('combobox')).toHaveFocus()
-  expect(getByTestId('item1')).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByTestId('item1')).toHaveAttribute(focusVisibleAttr, 'true')
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item1')
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('combobox')).toHaveFocus()
-  expect(getByTestId('item2')).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByTestId('item2')).toHaveAttribute(focusVisibleAttr, 'true')
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item2')
 })
 
@@ -684,7 +684,7 @@ test('skips virtual focus items removed from the DOM', async () => {
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('combobox')).toHaveFocus()
-  expect(getByTestId('item2')).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByTestId('item2')).toHaveAttribute(focusVisibleAttr, 'true')
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item2')
 
   hidden = true
@@ -697,13 +697,13 @@ test('skips virtual focus items removed from the DOM', async () => {
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('combobox')).toHaveFocus()
-  expect(getByTestId('item1')).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByTestId('item1')).toHaveAttribute(focusVisibleAttr, 'true')
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item1')
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
 
   expect(getByTestId('combobox')).toHaveFocus()
-  expect(getByTestId('item3')).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByTestId('item3')).toHaveAttribute(focusVisibleAttr, 'true')
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item3')
 })
 
@@ -743,9 +743,9 @@ test('clicks the active option with Enter and closes the popover', async () => {
 
   expect(getByTestId('combobox')).toHaveFocus()
   expect(getByTestId('combobox')).toHaveAttribute('aria-expanded', 'true')
-  expect(getByTestId('item1')).not.toHaveAttribute(VirtualFocus)
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualFocus)
-  expect(getByTestId('item3')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item1')).not.toHaveAttribute(focusVisibleAttr)
+  expect(getByTestId('item2')).not.toHaveAttribute(focusVisibleAttr)
+  expect(getByTestId('item3')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).not.toHaveAttribute('aria-activedescendant')
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
@@ -753,7 +753,7 @@ test('clicks the active option with Enter and closes the popover', async () => {
 
   expect(getByTestId('combobox')).toHaveFocus()
   expect(getByTestId('combobox')).toHaveAttribute('aria-expanded', 'true')
-  expect(getByTestId('item2')).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByTestId('item2')).toHaveAttribute(focusVisibleAttr, 'true')
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item2')
 
   await userEvent.keyboard('{Enter}')
@@ -843,9 +843,9 @@ test('closes and clicks with Space only when keyup is not prevented', async () =
 
   expect(getByTestId('combobox')).toHaveFocus()
   expect(getByTestId('combobox')).toHaveAttribute('aria-expanded', 'true')
-  expect(getByTestId('item1')).not.toHaveAttribute(VirtualFocus)
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualFocus)
-  expect(getByTestId('item3')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item1')).not.toHaveAttribute(focusVisibleAttr)
+  expect(getByTestId('item2')).not.toHaveAttribute(focusVisibleAttr)
+  expect(getByTestId('item3')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).not.toHaveAttribute('aria-activedescendant')
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
@@ -853,7 +853,7 @@ test('closes and clicks with Space only when keyup is not prevented', async () =
 
   expect(getByTestId('combobox')).toHaveFocus()
   expect(getByTestId('combobox')).toHaveAttribute('aria-expanded', 'true')
-  expect(getByTestId('item2')).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByTestId('item2')).toHaveAttribute(focusVisibleAttr, 'true')
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item2')
 
   await userEvent.keyboard(' ')
@@ -971,9 +971,9 @@ test('closes without clicking when the active option was removed', async () => {
 
   expect(getByTestId('combobox')).toHaveFocus()
   expect(getByTestId('combobox')).toHaveAttribute('aria-expanded', 'true')
-  expect(getByTestId('item1')).not.toHaveAttribute(VirtualFocus)
-  expect(getByTestId('item2')).not.toHaveAttribute(VirtualFocus)
-  expect(getByTestId('item3')).not.toHaveAttribute(VirtualFocus)
+  expect(getByTestId('item1')).not.toHaveAttribute(focusVisibleAttr)
+  expect(getByTestId('item2')).not.toHaveAttribute(focusVisibleAttr)
+  expect(getByTestId('item3')).not.toHaveAttribute(focusVisibleAttr)
   expect(anchorRef.current).not.toHaveAttribute('aria-activedescendant')
 
   await act(() => createEvent({ target: document.activeElement, key: 'ArrowDown' }))
@@ -981,7 +981,7 @@ test('closes without clicking when the active option was removed', async () => {
 
   expect(getByTestId('combobox')).toHaveFocus()
   expect(getByTestId('combobox')).toHaveAttribute('aria-expanded', 'true')
-  expect(getByTestId('item2')).toHaveAttribute(VirtualFocus, 'true')
+  expect(getByTestId('item2')).toHaveAttribute(focusVisibleAttr, 'true')
   expect(anchorRef.current).toHaveAttribute('aria-activedescendant', 'item2')
 
   hidden = true

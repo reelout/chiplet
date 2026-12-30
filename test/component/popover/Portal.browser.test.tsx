@@ -1,5 +1,5 @@
 import { Portal } from '#component/popover/Portal'
-import { VirtualFocus } from '#hook/accessibility/attribute.css'
+import { focusVisibleAttr } from '#hook/accessibility/attribute.css'
 import {
   darkColorSchemeClass,
   darkLightColorSchemeClass,
@@ -142,7 +142,7 @@ test('keeps the interaction scope without the page base class', () => {
   const action = getByTestId('action')
   const wrapper = getThemedWrapper(action)
 
-  action.setAttribute(VirtualFocus, 'true')
+  action.setAttribute(focusVisibleAttr, 'true')
 
   expect(wrapper).not.toHaveClass(rootClass)
   expect(getComputedStyle(wrapper).backgroundColor).toBe('rgba(0, 0, 0, 0)')

@@ -1,21 +1,15 @@
 import { globalStyle, style } from '@vanilla-extract/css'
-import { VirtualActive, VirtualDisabled, VirtualFocus } from '../hook/accessibility/attribute.css'
+import { activeAttr, disabledAttr, focusVisibleAttr } from '../hook/accessibility/attribute.css'
 import { font } from './font'
 import { focusRing } from './rule'
 import { semanticClass } from './semantic.css'
 import { theme } from './theme.css'
 
-export const VirtualFocusSelector = `[${VirtualFocus}="true"]` as const
+export const focusVisibleSelector = `:where(:focus-visible, [${focusVisibleAttr}="true"])`
 
-export const VirtualActiveSelector = `[${VirtualActive}="true"]` as const
+export const activeSelector = `:is(:active, [${activeAttr}="true"])`
 
-export const VirtualDisabledSelector = `[${VirtualDisabled}="true"]` as const
-
-export const focusSelector = `:where(:focus-visible, ${VirtualFocusSelector})`
-
-export const activeSelector = `:is(:active, ${VirtualActiveSelector})`
-
-export const disabledSelector = `:is(:disabled, ${VirtualDisabledSelector})`
+export const disabledSelector = `:is(:disabled, [${disabledAttr}="true"])`
 
 export const stretch: string[] = ['-webkit-fill-available', 'stretch']
 
@@ -44,7 +38,7 @@ globalStyle(`${semanticClass}::selection, ${semanticClass} ::selection`, {
   background: theme.color.selection.background,
 })
 
-globalStyle(`${semanticClass} ${focusSelector}`, focusRing())
+globalStyle(`${semanticClass} ${focusVisibleSelector}`, focusRing())
 
 export const lightColorSchemeClass = style({
   colorScheme: 'light',

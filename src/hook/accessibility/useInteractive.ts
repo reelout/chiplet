@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { VirtualActive, VirtualDisabled } from './attribute.css'
+import { activeAttr, disabledAttr } from './attribute.css'
 import { useActivate } from './useActivate'
 
 interface Props extends React.AriaAttributes {
@@ -53,8 +53,8 @@ export function useInteractive<P extends Props>(
       role: role || 'button',
       // Can still receive focus even when disabled
       tabIndex: tabIndex ?? (disabled ? -1 : 0),
-      [VirtualDisabled]: disabled,
-      ...(!disabled && isActivated ? { [VirtualActive]: true } : undefined),
+      [disabledAttr]: disabled,
+      ...(!disabled && isActivated ? { [activeAttr]: true } : undefined),
       onClick: disabled ? undefined : onClick,
       onClickCapture: disabled ? undefined : onClickCapture,
       onKeyDown: handleKeyDown,
