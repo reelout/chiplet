@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.12.0](https://github.com/reelout/chiplet/compare/v0.11.0...v0.12.0) (2026-12-30)
+
+### ⚠ BREAKING CHANGES
+
+- **tsdown:** compiled modules no longer import CSS automatically;
+  import `chiplet/style.css` once in your app entry.
+
+### Build System
+
+- **tsdown:** extract vanilla-extract styles into a single style.css ([5e9aab6](https://github.com/reelout/chiplet/commit/5e9aab683d1653c3a3c688a8dea4614b793e2172))
+
 ## [0.11.0](https://github.com/reelout/chiplet/compare/v0.10.0...v0.11.0) (2026-12-29)
 
 ### ⚠ BREAKING CHANGES
