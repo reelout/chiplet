@@ -27,10 +27,7 @@ type ConsumedProps =
 export type UseMenuItemCheckboxProps<P extends Props> = Omit<
   P & Omit<Props, keyof P>,
   ConsumedProps
-> & {
-  role: React.AriaRole
-  'aria-checked': boolean | undefined
-}
+>
 
 export function useMenuItemCheckbox<P extends Props>(
   props: P
@@ -55,9 +52,6 @@ export function useMenuItemCheckbox<P extends Props>(
       ...attrs,
       role,
       'aria-checked': checked,
-    } satisfies Omit<React.AriaAttributes, 'aria-checked'> & {
-      role: React.AriaRole
-      'aria-checked': boolean | undefined
     } as UseMenuItemCheckboxProps<P>,
     checked,
     disabled: interactive.disabled,

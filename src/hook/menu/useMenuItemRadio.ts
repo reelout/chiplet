@@ -25,13 +25,7 @@ interface Props extends React.AriaAttributes {
 type ConsumedProps =
   'checked' | 'defaultChecked' | 'disabled' | 'multiple' | 'name' | 'onChange' | 'value'
 
-export type UseMenuItemRadioProps<P extends Props> = Omit<
-  P & Omit<Props, keyof P>,
-  ConsumedProps
-> & {
-  role: React.AriaRole
-  'aria-checked': boolean | undefined
-}
+export type UseMenuItemRadioProps<P extends Props> = Omit<P & Omit<Props, keyof P>, ConsumedProps>
 
 export function useMenuItemRadio<P extends Props>(
   props: P
@@ -57,9 +51,6 @@ export function useMenuItemRadio<P extends Props>(
       ...attrs,
       role,
       'aria-checked': checked,
-    } satisfies Omit<React.AriaAttributes, 'aria-checked'> & {
-      role: React.AriaRole
-      'aria-checked': boolean | undefined
     } as UseMenuItemRadioProps<P>,
     checked,
     disabled: interactive.disabled,

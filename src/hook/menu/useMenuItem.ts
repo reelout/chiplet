@@ -13,9 +13,7 @@ interface Props extends React.AriaAttributes {
   onKeyUp?: React.KeyboardEventHandler<HTMLElement> | undefined
 }
 
-export type UseMenuItemProps<P extends Props> = Omit<P & Omit<Props, keyof P>, 'disabled'> & {
-  role: React.AriaRole
-}
+export type UseMenuItemProps<P extends Props> = Omit<P & Omit<Props, keyof P>, 'disabled'>
 
 export function useMenuItem<P extends Props>(
   props: P

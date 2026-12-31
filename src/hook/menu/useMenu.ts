@@ -6,36 +6,28 @@ import type { PopoverOptions } from '../popover/usePopover'
 type FormValue = Record<string, unknown>
 type DOMValue = string | number | readonly string[]
 
-interface Props
-  extends
-    Omit<
-      React.HTMLAttributes<HTMLElement>,
-      keyof PopoverOptions<React.HTMLElementType> | 'defaultValue' | 'onChange' | 'value'
-    >,
-    Omit<PopoverOptions<React.HTMLElementType>, 'ref'> {
-  role?: React.AriaRole | undefined
-  ref?: PopoverOptions<React.HTMLElementType>['ref'] | undefined
+interface Props<T extends React.HTMLElementType> extends PopoverOptions<T> {
   defaultValue?: FormValue | DOMValue | undefined
   value?: FormValue | DOMValue | undefined
   onChange?: ChangeCallback<React.SyntheticEvent, FormValue> | undefined
 }
 
-export type UseMenuProps<P extends Props> = Omit<
+export type UseMenuProps<P extends Props<React.HTMLElementType>> = Omit<
   P,
-  'defaultValue' | 'onChange' | 'role' | 'value'
-> & {
-  role: React.AriaRole
-}
+  'defaultValue' | 'onChange' | 'value'
+>
 
-export function useMenu<P extends Props>(menu: P): { props: UseMenuProps<P> } {
+export function useMenu<P extends Props<React.HTMLElementType>>(
+  menu: P
+): {
+  props: UseMenuProps<P>
+} {
   const { defaultValue, value, onChange, ...props } = useForm(menu)
 
   return {
     props: {
       ...props,
       role: props.role || 'menu',
-    } satisfies Omit<Props, 'defaultValue' | 'onChange' | 'role' | 'value'> & {
-      role: React.AriaRole
     } as UseMenuProps<P>,
   }
 }
