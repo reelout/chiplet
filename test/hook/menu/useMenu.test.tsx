@@ -31,7 +31,7 @@ function Page(props: { children?: React.ReactNode; role?: React.AriaRole | undef
 test('defaults role to menu and forwards attributes', () => {
   const { result } = renderHook(() => useMenu({ id: 'menu', className: 'root' }))
 
-  expectTypeOf(result.current.props.role).toEqualTypeOf<'menu'>()
+  expectTypeOf(result.current.props.role).toEqualTypeOf<React.AriaRole>()
   expect(result.current.props).toMatchObject({
     id: 'menu',
     className: 'root',
@@ -42,7 +42,7 @@ test('defaults role to menu and forwards attributes', () => {
 test('preserves an explicit role', () => {
   const { result } = renderHook(() => useMenu({ role: 'menubar' }))
 
-  expectTypeOf(result.current.props.role).toEqualTypeOf<'menubar'>()
+  expectTypeOf(result.current.props.role).toEqualTypeOf<React.AriaRole>()
   expect(result.current.props.role).toBe('menubar')
 })
 

@@ -8,10 +8,7 @@ import {
   type UseMenuItemCheckableProps,
 } from './item'
 
-export type UseMenuItemRadioProps<P extends MenuItemCheckableProps> = UseMenuItemCheckableProps<
-  P,
-  'menuitemradio'
->
+export type UseMenuItemRadioProps<P extends MenuItemCheckableProps> = UseMenuItemCheckableProps<P>
 
 export function useMenuItemRadio<P extends MenuItemCheckableProps>(
   props: P

@@ -2,7 +2,6 @@
 import type { ChangeCallback } from '../form/useDefault'
 import { useForm } from '../form/useForm'
 import type { PopoverOptions } from '../popover/usePopover'
-import type { ResolvedRole } from './item'
 
 type FormValue = Record<string, unknown>
 type DOMValue = string | number | readonly string[]
@@ -25,7 +24,7 @@ export type UseMenuProps<P extends Props> = Omit<
   P,
   'defaultValue' | 'onChange' | 'role' | 'value'
 > & {
-  role: ResolvedRole<P, 'menu'>
+  role: React.AriaRole
 }
 
 export function useMenu<P extends Props>(menu: P): { props: UseMenuProps<P> } {

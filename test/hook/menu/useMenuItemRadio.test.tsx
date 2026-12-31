@@ -33,7 +33,6 @@ test('returns menuitemradio props and closes the overlay on change', async () =>
   )
 
   expectTypeOf(result.current.props).not.toHaveProperty('disabled')
-  expectTypeOf(result.current.props.role).toEqualTypeOf<'menuitemradio'>()
   expect(result.current.checked).toBe(false)
   expect(result.current.disabled).toBe(false)
   expect(result.current.props).toMatchObject({

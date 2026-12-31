@@ -24,7 +24,6 @@ test('returns menuitemcheckbox props and omits consumed form props', async () =>
   )
 
   expectTypeOf(result.current.props).not.toHaveProperty('disabled')
-  expectTypeOf(result.current.props.role).toEqualTypeOf<'menuitemcheckbox'>()
   expect(result.current.checked).toBe(false)
   expect(result.current.disabled).toBe(false)
   expect(result.current.props).toMatchObject({

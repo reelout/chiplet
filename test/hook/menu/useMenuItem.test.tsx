@@ -16,7 +16,6 @@ test('defaults role to menuitem and returns disabled state out of tree', () => {
   )
 
   expectTypeOf(result.current.props).not.toHaveProperty('disabled')
-  expectTypeOf(result.current.props.role).toEqualTypeOf<'menuitem'>()
   expect(result.current.disabled).toBe(true)
   expect(result.current.props).not.toHaveProperty('disabled')
   expect(result.current.props).toMatchObject({
@@ -31,7 +30,6 @@ test('defaults role to menuitem and returns disabled state out of tree', () => {
 test('preserves an explicit role', () => {
   const { result } = renderHook(() => useMenuItem({ role: 'menuitemcheckbox' }))
 
-  expectTypeOf(result.current.props.role).toEqualTypeOf<'menuitemcheckbox'>()
   expect(result.current.props.role).toBe('menuitemcheckbox')
 })
 

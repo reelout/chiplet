@@ -22,31 +22,22 @@ export interface MenuItemCheckableProps extends MenuItemBaseProps {
   onChange?: ChangeCallback<React.SyntheticEvent, boolean> | undefined
 }
 
-export type ResolvedRole<
-  P extends { role?: React.AriaRole | undefined },
-  R extends React.AriaRole,
-> = 'role' extends keyof P
-  ? [NonNullable<P['role']>] extends [never]
-    ? R
-    : NonNullable<P['role']>
-  : R
-
 type ConsumedCheckableProps =
   'checked' | 'defaultChecked' | 'disabled' | 'multiple' | 'name' | 'onChange' | 'value'
 
-export type UseMenuItemCheckableProps<
-  P extends MenuItemCheckableProps,
-  R extends React.AriaRole,
-> = Omit<Omit<MenuItemCheckableProps, keyof P> & P, ConsumedCheckableProps> & {
-  role: ResolvedRole<P, R>
+export type UseMenuItemCheckableProps<P extends MenuItemCheckableProps> = Omit<
+  P & Omit<MenuItemCheckableProps, keyof P>,
+  ConsumedCheckableProps
+> & {
+  role: React.AriaRole
   'aria-checked': boolean | undefined
 }
 
-export function useMenuItemCheckable<P extends MenuItemCheckableProps, R extends React.AriaRole>(
+export function useMenuItemCheckable<P extends MenuItemCheckableProps>(
   props: P,
-  role: R
+  role: React.AriaRole
 ): {
-  props: UseMenuItemCheckableProps<P, R>
+  props: UseMenuItemCheckableProps<P>
   checked: boolean | undefined
   disabled: boolean
 } {
@@ -67,7 +58,7 @@ export function useMenuItemCheckable<P extends MenuItemCheckableProps, R extends
     } satisfies Omit<React.AriaAttributes, 'aria-checked'> & {
       role: React.AriaRole
       'aria-checked': boolean | undefined
-    } as UseMenuItemCheckableProps<P, R>,
+    } as UseMenuItemCheckableProps<P>,
     checked,
     disabled: interactive.disabled,
   }

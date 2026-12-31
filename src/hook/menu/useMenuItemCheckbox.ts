@@ -7,10 +7,8 @@ import {
   type UseMenuItemCheckableProps,
 } from './item'
 
-export type UseMenuItemCheckboxProps<P extends MenuItemCheckableProps> = UseMenuItemCheckableProps<
-  P,
-  'menuitemcheckbox'
->
+export type UseMenuItemCheckboxProps<P extends MenuItemCheckableProps> =
+  UseMenuItemCheckableProps<P>
 
 export function useMenuItemCheckbox<P extends MenuItemCheckableProps>(
   props: P
