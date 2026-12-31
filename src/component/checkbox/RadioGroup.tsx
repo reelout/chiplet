@@ -1,3 +1,4 @@
+'use client'
 import clsx from 'clsx'
 import { useGroup } from '../../hook/form/useGroup'
 import type { ChangeCallback } from '../../hook/form/useDefault'

@@ -1,3 +1,4 @@
+'use client'
 import { useRef } from 'react'
 import { type Root, createRoot } from 'react-dom/client'
 import { useIsomorphicLayoutEffect } from '../../hook/react/useIsomorphicLayoutEffect'

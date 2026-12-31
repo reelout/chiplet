@@ -1,3 +1,4 @@
+'use client'
 import { useCallback } from 'react'
 import { activeAttr, disabledAttr } from './attribute.css'
 import { useActivate } from './useActivate'

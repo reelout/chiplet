@@ -1,3 +1,4 @@
+'use client'
 import { generateUniqueId } from '../../util/random/generateUniqueId'
 import { useConst } from './useConst'
 

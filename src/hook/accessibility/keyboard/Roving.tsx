@@ -1,3 +1,4 @@
+'use client'
 import type { HTMLElementType, JSX } from 'react'
 import { useKeyboard } from './useKeyboard'
 

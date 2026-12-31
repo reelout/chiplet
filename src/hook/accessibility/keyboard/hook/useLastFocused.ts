@@ -1,3 +1,4 @@
+'use client'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { isARIAChecked, isARIASelected } from '../../../../util/document/accessibility'
 import type { NavigationType } from '../Keyboard'

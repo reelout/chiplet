@@ -1,3 +1,4 @@
+'use client'
 import { useCallback, useEffectEvent, useLayoutEffect, useMemo, useState } from 'react'
 import { preferVirtualFocus } from '../resolve'
 import type { Tree } from '../tree'

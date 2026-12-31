@@ -1,3 +1,4 @@
+'use client'
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import type { NavigationDirection, NavigationType } from '../Keyboard'
 import { resolve, type Parse } from '../resolve'

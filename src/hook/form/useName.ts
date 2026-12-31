@@ -1,3 +1,4 @@
+'use client'
 import { use, useCallback } from 'react'
 import type { ChangeCallback } from './useDefault'
 import { FormContext } from './context'

@@ -1,3 +1,4 @@
+'use client'
 import { useRef, useSyncExternalStore } from 'react'
 import { useConst } from '../hook/react/useConst'
 

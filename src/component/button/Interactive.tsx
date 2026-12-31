@@ -1,3 +1,4 @@
+'use client'
 import clsx from 'clsx'
 import type { HTMLElementType } from 'react'
 import { useInteractive } from '../../hook/accessibility/useInteractive'

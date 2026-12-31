@@ -1,3 +1,4 @@
+'use client'
 import { useChange } from '../../hook/form/useChange'
 import { useCheckbox } from '../../hook/form/useCheckbox'
 import { useInteractive } from '../../hook/accessibility/useInteractive'
