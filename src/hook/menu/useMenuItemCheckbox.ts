@@ -4,14 +4,10 @@ import { useKeyboard } from '../accessibility/keyboard/useKeyboard'
 import { useChange } from '../form/useChange'
 import { useCheckbox } from '../form/useCheckbox'
 
-type InteractiveProps = ReturnType<typeof useInteractive>['props']
-
-interface Props
-  extends
-    ReturnType<typeof useCheckbox>,
-    Omit<ReturnType<typeof useChange>, 'onClick'>,
-    Omit<ReturnType<typeof useKeyboard>, 'onClick' | 'onKeyDown' | 'value'>,
-    InteractiveProps {}
+type Props = ReturnType<typeof useCheckbox> &
+  Omit<ReturnType<typeof useChange>, 'onClick'> &
+  Omit<ReturnType<typeof useKeyboard>, 'onClick' | 'onKeyDown' | 'value'> &
+  ReturnType<typeof useInteractive>['props']
 
 type ConsumedProps =
   'checked' | 'defaultChecked' | 'disabled' | 'multiple' | 'name' | 'onChange' | 'value'
