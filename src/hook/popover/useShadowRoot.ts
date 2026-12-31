@@ -4,7 +4,7 @@ import { type Root, createRoot } from 'react-dom/client'
 import { useIsomorphicLayoutEffect } from '../react/useIsomorphicLayoutEffect'
 import { useRefObject } from '../react/useRefObject'
 
-interface Props extends React.RefAttributes<HTMLDivElement>, React.PropsWithChildren {
+interface Props extends React.RefAttributes<HTMLElement>, React.PropsWithChildren {
   delegatesFocus?: boolean | undefined
 }
 
@@ -19,7 +19,7 @@ export function useShadowRoot<P extends Props>(
   props: UseShadowRootProps<P>
 } {
   const { children, delegatesFocus = false, ref, ...rest } = props
-  const hostRef = useRefObject<HTMLDivElement>(ref)
+  const hostRef = useRefObject<HTMLElement>(ref)
   const nestedRootRef = useRef<Root | null>(null)
 
   useIsomorphicLayoutEffect(() => {
