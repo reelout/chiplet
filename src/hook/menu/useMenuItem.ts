@@ -2,16 +2,22 @@
 import { useInteractive } from '../accessibility/useInteractive'
 import { useKeyboard } from '../accessibility/keyboard/useKeyboard'
 import { useClose } from '../popover/useClose'
-import type { MenuItemBaseProps } from './item'
 
-export type UseMenuItemProps<P extends MenuItemBaseProps> = Omit<
-  P & Omit<MenuItemBaseProps, keyof P>,
-  'disabled'
-> & {
+interface Props extends React.AriaAttributes {
+  role?: React.AriaRole | undefined
+  disabled?: boolean | undefined
+  tabIndex?: number | undefined
+  onClick?: React.MouseEventHandler<HTMLElement> | undefined
+  onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
+  onKeyDown?: React.KeyboardEventHandler<HTMLElement> | undefined
+  onKeyUp?: React.KeyboardEventHandler<HTMLElement> | undefined
+}
+
+export type UseMenuItemProps<P extends Props> = Omit<P & Omit<Props, keyof P>, 'disabled'> & {
   role: React.AriaRole
 }
 
-export function useMenuItem<P extends MenuItemBaseProps>(
+export function useMenuItem<P extends Props>(
   props: P
 ): {
   props: UseMenuItemProps<P>

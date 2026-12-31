@@ -3,12 +3,36 @@ import { useInteractive } from '../accessibility/useInteractive'
 import { useKeyboard } from '../accessibility/keyboard/useKeyboard'
 import { useChange } from '../form/useChange'
 import { useCheckbox } from '../form/useCheckbox'
-import type { MenuItemCheckableProps, UseMenuItemCheckableProps } from './item'
+import type { ChangeCallback } from '../form/useDefault'
 
-export type UseMenuItemCheckboxProps<P extends MenuItemCheckableProps> =
-  UseMenuItemCheckableProps<P>
+interface Props extends React.AriaAttributes {
+  role?: React.AriaRole | undefined
+  name?: string | undefined
+  value: string | number
+  defaultChecked?: boolean | undefined
+  checked?: boolean | undefined
+  multiple?: boolean | undefined
+  disabled?: boolean | undefined
+  tabIndex?: number | undefined
+  onClick?: React.MouseEventHandler<HTMLElement> | undefined
+  onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
+  onKeyDown?: React.KeyboardEventHandler<HTMLElement> | undefined
+  onKeyUp?: React.KeyboardEventHandler<HTMLElement> | undefined
+  onChange?: ChangeCallback<React.SyntheticEvent, boolean> | undefined
+}
 
-export function useMenuItemCheckbox<P extends MenuItemCheckableProps>(
+type ConsumedProps =
+  'checked' | 'defaultChecked' | 'disabled' | 'multiple' | 'name' | 'onChange' | 'value'
+
+export type UseMenuItemCheckboxProps<P extends Props> = Omit<
+  P & Omit<Props, keyof P>,
+  ConsumedProps
+> & {
+  role: React.AriaRole
+  'aria-checked': boolean | undefined
+}
+
+export function useMenuItemCheckbox<P extends Props>(
   props: P
 ): {
   props: UseMenuItemCheckboxProps<P>
