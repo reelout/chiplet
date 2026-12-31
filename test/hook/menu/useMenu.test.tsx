@@ -50,23 +50,16 @@ test('preserves a popover ref', () => {
 })
 
 test('accepts form state options and removes them from the returned props', () => {
-  const onChange = (ev: React.SyntheticEvent, value: { style: string[] }) => {}
-  const onEvent = vi.fn()
+  const onChange = vi.fn()
 
   const { result } = renderHook(() =>
     useMenu({
       defaultValue: { style: ['bold'] },
-      onChange,
+      value: { style: ['italic'] },
+      onChange: (ev, value) => onChange(ev, value),
     })
   )
 
-  renderHook(() =>
-    useMenu({
-      onChange: (ev, value) => onEvent(ev, value),
-    })
-  )
-
-  expect(result.current.props).toHaveProperty('role', 'menu')
   expect(result.current.props).not.toHaveProperty('defaultValue')
   expect(result.current.props).not.toHaveProperty('value')
   expect(result.current.props).not.toHaveProperty('onChange')

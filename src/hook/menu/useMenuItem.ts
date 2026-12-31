@@ -3,8 +3,8 @@ import { useInteractive } from '../accessibility/useInteractive'
 import { useKeyboard } from '../accessibility/keyboard/useKeyboard'
 import { useClose } from '../popover/useClose'
 
-type Props = Parameters<typeof useClose>[0] &
-  Parameters<typeof useKeyboard>[0] &
+type Props = Omit<Parameters<typeof useClose>[0], 'onClick'> &
+  Omit<Parameters<typeof useKeyboard>[0], 'onClick' | 'onKeyDown'> &
   Parameters<typeof useInteractive>[0]
 
 export type UseMenuItemProps<P extends Props> = Omit<P & Omit<Props, keyof P>, 'disabled'>

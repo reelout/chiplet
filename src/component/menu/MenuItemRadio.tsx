@@ -18,6 +18,6 @@ export function MenuItemRadio(props: MenuItemRadioProps) {
 
   return renderMenuItem({
     ...item.props,
-    before: item.props.before ?? <Checkmark24Regular className={menuItemIconClass} />,
+    before: <Checkmark24Regular className={menuItemIconClass} />,
   })
 }

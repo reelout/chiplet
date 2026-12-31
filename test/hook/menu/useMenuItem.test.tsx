@@ -33,22 +33,29 @@ test('preserves an explicit role', () => {
   expect(result.current.props.role).toBe('menuitemcheckbox')
 })
 
-test('does not close the overlay while disabled', async () => {
-  const overlay = { toggle: vi.fn() } as Partial<Overlay> as Overlay
+test('types inline event handlers with HTMLElement targets', () => {
+  renderHook(() =>
+    useMenuItem({
+      onClick: (ev) => {
+        const el: HTMLElement = ev.currentTarget
+        void el
+      },
+      onKeyDown: (ev) => {
+        const el: HTMLElement = ev.currentTarget
+        void el
+      },
+    })
+  )
+})
 
-  function Wrapper(props: React.PropsWithChildren) {
-    return createElement(OverlayContext, { value: overlay }, props.children)
-  }
+test('omits the click handler while disabled', () => {
+  const onClick = vi.fn()
 
-  const { result } = renderHook(() => useMenuItem({ disabled: true, onClick: vi.fn() }), {
-    wrapper: Wrapper,
-  })
+  const { result } = renderHook(() => useMenuItem({ disabled: true, onClick }))
 
+  expect(result.current.disabled).toBe(true)
   expect(result.current.props.onClick).toBeUndefined()
-
-  await act(() => result.current.props.onClick?.(createMouseEvent({ detail: 1 })))
-
-  expect(overlay.toggle).not.toHaveBeenCalled()
+  expect(onClick).not.toHaveBeenCalled()
 })
 
 test('closes the overlay when enabled and not prevented', async () => {

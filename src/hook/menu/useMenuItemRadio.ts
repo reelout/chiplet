@@ -6,9 +6,9 @@ import { useRadio } from '../form/useRadio'
 import { useClose } from '../popover/useClose'
 
 type Props = Parameters<typeof useRadio>[0] &
-  Parameters<typeof useChange>[1] &
-  Parameters<typeof useClose>[0] &
-  Parameters<typeof useKeyboard>[0] &
+  Omit<Parameters<typeof useChange>[1], 'onClick'> &
+  Omit<Parameters<typeof useClose>[0], 'onClick'> &
+  Omit<Parameters<typeof useKeyboard>[0], 'onClick' | 'onKeyDown'> &
   Parameters<typeof useInteractive>[0]
 
 type ConsumedProps =

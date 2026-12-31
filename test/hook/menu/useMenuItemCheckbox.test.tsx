@@ -18,6 +18,8 @@ test('returns menuitemcheckbox props and omits consumed form props', async () =>
       value: 'bold',
       defaultChecked: false,
       checked: false,
+      multiple: true,
+      disabled: false,
       onChange,
       onClick,
     })
@@ -51,6 +53,37 @@ test('returns menuitemcheckbox props and omits consumed form props', async () =>
   expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ detail: 1 }), true)
 })
 
+test('preserves an explicit role', () => {
+  const { result } = renderHook(() =>
+    useMenuItemCheckbox({
+      role: 'menuitem',
+      name: 'style',
+      value: 'bold',
+      checked: false,
+    })
+  )
+
+  expect(result.current.props.role).toBe('menuitem')
+})
+
+test('types inline event handlers with HTMLElement targets', () => {
+  renderHook(() =>
+    useMenuItemCheckbox({
+      name: 'style',
+      value: 'bold',
+      checked: false,
+      onClick: (ev) => {
+        const el: HTMLElement = ev.currentTarget
+        void el
+      },
+      onKeyDown: (ev) => {
+        const el: HTMLElement = ev.currentTarget
+        void el
+      },
+    })
+  )
+})
+
 test('returns disabled state and drops interaction props while disabled', () => {
   const onClick = vi.fn()
   const onChange = vi.fn()
@@ -76,6 +109,8 @@ test('returns disabled state and drops interaction props while disabled', () => 
     onClick: undefined,
   })
   expect(result.current.props).not.toHaveProperty('disabled')
+  expect(onClick).not.toHaveBeenCalled()
+  expect(onChange).not.toHaveBeenCalled()
 })
 
 test('derives checked state from the menu form context', () => {

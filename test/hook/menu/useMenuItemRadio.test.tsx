@@ -26,6 +26,8 @@ test('returns menuitemradio props and closes the overlay on change', async () =>
         value: 'medium',
         defaultChecked: false,
         checked: false,
+        multiple: true,
+        disabled: false,
         onChange,
         onClick,
       }),
@@ -65,7 +67,38 @@ test('returns menuitemradio props and closes the overlay on change', async () =>
   )
 })
 
-test('returns disabled state without firing click handlers', () => {
+test('preserves an explicit role', () => {
+  const { result } = renderHook(() =>
+    useMenuItemRadio({
+      role: 'menuitem',
+      name: 'size',
+      value: 'medium',
+      checked: false,
+    })
+  )
+
+  expect(result.current.props.role).toBe('menuitem')
+})
+
+test('types inline event handlers with HTMLElement targets', () => {
+  renderHook(() =>
+    useMenuItemRadio({
+      name: 'size',
+      value: 'medium',
+      checked: false,
+      onClick: (ev) => {
+        const el: HTMLElement = ev.currentTarget
+        void el
+      },
+      onKeyDown: (ev) => {
+        const el: HTMLElement = ev.currentTarget
+        void el
+      },
+    })
+  )
+})
+
+test('returns disabled state and drops interaction props', () => {
   const onChange = vi.fn()
   const onClick = vi.fn()
 
@@ -90,6 +123,8 @@ test('returns disabled state without firing click handlers', () => {
     onClick: undefined,
   })
   expect(result.current.props).not.toHaveProperty('disabled')
+  expect(onClick).not.toHaveBeenCalled()
+  expect(onChange).not.toHaveBeenCalled()
 })
 
 test('derives checked state from the menu form context', () => {
