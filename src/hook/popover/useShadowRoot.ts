@@ -4,7 +4,7 @@ import { type Root, createRoot } from 'react-dom/client'
 import { useIsomorphicLayoutEffect } from '../react/useIsomorphicLayoutEffect'
 import { useRefObject } from '../react/useRefObject'
 
-interface Props extends React.ComponentProps<'div'> {
+interface Props extends React.RefAttributes<HTMLDivElement>, React.PropsWithChildren {
   delegatesFocus?: boolean | undefined
 }
 
