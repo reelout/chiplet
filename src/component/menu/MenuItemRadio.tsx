@@ -1,9 +1,5 @@
 'use client'
-import { useChange } from '../../hook/form/useChange'
-import { useClose } from '../../hook/popover/useClose'
-import { useInteractive } from '../../hook/accessibility/useInteractive'
-import { useKeyboard } from '../../hook/accessibility/keyboard/useKeyboard'
-import { useRadio } from '../../hook/form/useRadio'
+import { useMenuItemRadio } from '../../hook/menu/useMenuItemRadio'
 import { Checkmark24Regular } from '../icon'
 import { menuItemIconClass } from './Menu.css'
 import { renderMenuItem, type MenuItemProps } from './renderMenuItem'
@@ -18,19 +14,10 @@ export interface MenuItemRadioProps extends Omit<MenuItemProps, 'onChange'> {
 }
 
 export function MenuItemRadio(props: MenuItemRadioProps) {
-  props = useRadio(props)
-  props = useChange(props.checked, props)
-  props = useClose(props)
-  props = useKeyboard(props)
-  const interactive = useInteractive(props)
-
-  const { name, value, defaultChecked, checked, onChange, children, ...attrs } = interactive.props
+  const item = useMenuItemRadio(props)
 
   return renderMenuItem({
-    ...attrs,
-    role: 'menuitemradio',
-    'aria-checked': checked,
-    before: <Checkmark24Regular className={menuItemIconClass} />,
-    children,
+    ...item.props,
+    before: item.props.before ?? <Checkmark24Regular className={menuItemIconClass} />,
   })
 }

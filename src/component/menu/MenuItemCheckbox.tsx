@@ -1,8 +1,5 @@
 'use client'
-import { useChange } from '../../hook/form/useChange'
-import { useCheckbox } from '../../hook/form/useCheckbox'
-import { useInteractive } from '../../hook/accessibility/useInteractive'
-import { useKeyboard } from '../../hook/accessibility/keyboard/useKeyboard'
+import { useMenuItemCheckbox } from '../../hook/menu/useMenuItemCheckbox'
 import { Checkmark24Regular } from '../icon'
 import { menuItemIconClass } from './Menu.css'
 import { renderMenuItem, type MenuItemProps } from './renderMenuItem'
@@ -17,18 +14,10 @@ export interface MenuItemCheckboxProps extends Omit<MenuItemProps, 'onChange'> {
 }
 
 export function MenuItemCheckbox(props: MenuItemCheckboxProps) {
-  props = useCheckbox(props)
-  props = useChange(props.checked, props)
-  props = useKeyboard(props)
-  const interactive = useInteractive(props)
-
-  const { name, value, defaultChecked, checked, onChange, children, ...attrs } = interactive.props
+  const item = useMenuItemCheckbox(props)
 
   return renderMenuItem({
-    ...attrs,
-    role: 'menuitemcheckbox',
-    'aria-checked': checked,
-    before: <Checkmark24Regular className={menuItemIconClass} />,
-    children,
+    ...item.props,
+    before: item.props.before ?? <Checkmark24Regular className={menuItemIconClass} />,
   })
 }
