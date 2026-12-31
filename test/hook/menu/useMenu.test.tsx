@@ -1,8 +1,9 @@
 import { FormContext } from '#hook/form/context'
 import { useMenu } from '#hook/menu/useMenu'
 import { usePopover } from '#hook/popover/usePopover'
+import type { Overlay } from '#hook/popover/useOverlay'
 import { render, renderHook } from '@testing-library/react'
-import { use, useLayoutEffect } from 'react'
+import { createRef, use, useLayoutEffect } from 'react'
 import { beforeEach, expect, expectTypeOf, test } from 'vitest'
 
 let context: FormContext<{}> | null
@@ -30,7 +31,7 @@ function Page(props: { children?: React.ReactNode; role?: React.AriaRole | undef
 test('defaults role to menu and forwards attributes', () => {
   const { result } = renderHook(() => useMenu({ id: 'menu', className: 'root' }))
 
-  expectTypeOf(result.current.props.role).toEqualTypeOf<React.AriaRole>()
+  expectTypeOf(result.current.props.role).toEqualTypeOf<'menu'>()
   expect(result.current.props).toMatchObject({
     id: 'menu',
     className: 'root',
@@ -41,7 +42,33 @@ test('defaults role to menu and forwards attributes', () => {
 test('preserves an explicit role', () => {
   const { result } = renderHook(() => useMenu({ role: 'menubar' }))
 
+  expectTypeOf(result.current.props.role).toEqualTypeOf<'menubar'>()
   expect(result.current.props.role).toBe('menubar')
+})
+
+test('preserves a popover ref', () => {
+  const ref = createRef<Overlay<HTMLUListElement>>()
+
+  const { result } = renderHook(() => useMenu({ ref }))
+
+  expectTypeOf(result.current.props).toHaveProperty('ref')
+  expect(result.current.props.ref).toBe(ref)
+})
+
+test('accepts form state options and removes them from the returned props', () => {
+  const onChange = (ev: React.SyntheticEvent, value: { style: string[] }) => {}
+
+  const { result } = renderHook(() =>
+    useMenu({
+      defaultValue: { style: ['bold'] },
+      onChange,
+    })
+  )
+
+  expect(result.current.props.role).toBe('menu')
+  expect(result.current.props).not.toHaveProperty('defaultValue')
+  expect(result.current.props).not.toHaveProperty('value')
+  expect(result.current.props).not.toHaveProperty('onChange')
 })
 
 test('composes with usePopover', () => {

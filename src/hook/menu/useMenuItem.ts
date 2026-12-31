@@ -2,20 +2,16 @@
 import { useInteractive } from '../accessibility/useInteractive'
 import { useKeyboard } from '../accessibility/keyboard/useKeyboard'
 import { useClose } from '../popover/useClose'
+import type { MenuItemBaseProps, ResolvedRole } from './item'
 
-interface Props extends React.AriaAttributes {
-  role?: React.AriaRole | undefined
-  disabled?: boolean | undefined
-  tabIndex?: number | undefined
-  onClick?: React.MouseEventHandler<HTMLElement> | undefined
-  onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
-  onKeyDown?: React.KeyboardEventHandler<HTMLElement> | undefined
-  onKeyUp?: React.KeyboardEventHandler<HTMLElement> | undefined
+export type UseMenuItemProps<P extends MenuItemBaseProps> = Omit<
+  Omit<MenuItemBaseProps, keyof P> & P,
+  'disabled'
+> & {
+  role: ResolvedRole<P, 'menuitem'>
 }
 
-export type UseMenuItemProps<P extends Props> = Omit<Omit<Props, keyof P> & P, 'disabled'>
-
-export function useMenuItem<P extends Props>(
+export function useMenuItem<P extends MenuItemBaseProps>(
   props: P
 ): {
   props: UseMenuItemProps<P>
@@ -23,10 +19,10 @@ export function useMenuItem<P extends Props>(
 } {
   props = useClose(props)
   props = useKeyboard(props)
-  props = {
-    ...props,
-    role: props.role || 'menuitem',
-  }
+
+  const role = props.role || 'menuitem'
+
+  props = { ...props, role }
 
   const interactive = useInteractive(props)
 

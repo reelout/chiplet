@@ -1,6 +1,8 @@
+import { FormContext } from '#hook/form/context'
+import type { ChangeCallback } from '#hook/form/useDefault'
 import { useMenuItemCheckbox } from '#hook/menu/useMenuItemCheckbox'
 import { renderHook } from '@testing-library/react'
-import { act } from 'react'
+import { act, createElement } from 'react'
 import { expect, expectTypeOf, test, vi } from 'vitest'
 import { createMouseEvent } from '../../support/createMouseEvent'
 
@@ -22,6 +24,7 @@ test('returns menuitemcheckbox props and omits consumed form props', async () =>
   )
 
   expectTypeOf(result.current.props).not.toHaveProperty('disabled')
+  expectTypeOf(result.current.props.role).toEqualTypeOf<'menuitemcheckbox'>()
   expect(result.current.checked).toBe(false)
   expect(result.current.disabled).toBe(false)
   expect(result.current.props).toMatchObject({
@@ -74,4 +77,32 @@ test('returns disabled state and drops interaction props while disabled', () => 
     onClick: undefined,
   })
   expect(result.current.props).not.toHaveProperty('disabled')
+})
+
+test('derives checked state from the menu form context', () => {
+  const onChange = vi.fn() as ChangeCallback<
+    React.SyntheticEvent,
+    React.SetStateAction<Record<string, unknown>>
+  >
+  const context = {
+    value: { style: ['bold'] },
+    onChange,
+  }
+
+  function Wrapper(props: React.PropsWithChildren) {
+    return createElement(FormContext, { value: context }, props.children)
+  }
+
+  const { result } = renderHook(
+    () =>
+      useMenuItemCheckbox({
+        name: 'style',
+        value: 'bold',
+      }),
+    { wrapper: Wrapper }
+  )
+
+  expect(result.current.checked).toBe(true)
+  expect(result.current.props['aria-checked']).toBe(true)
+  expect(result.current.props.role).toBe('menuitemcheckbox')
 })

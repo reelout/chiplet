@@ -1,25 +1,44 @@
 'use client'
+import type { ChangeCallback } from '../form/useDefault'
 import { useForm } from '../form/useForm'
 import type { PopoverOptions } from '../popover/usePopover'
+import type { ResolvedRole } from './item'
+
+type FormValue = Record<string, unknown>
+
+export interface MenuOptions extends Omit<PopoverOptions<React.HTMLElementType>, 'ref'> {
+  role?: React.AriaRole | undefined
+  defaultValue?: FormValue | undefined
+  value?: FormValue | undefined
+  onChange?: ChangeCallback<React.SyntheticEvent, FormValue> | undefined
+}
 
 interface Props
   extends
-    Omit<React.HTMLAttributes<HTMLElement>, keyof PopoverOptions<React.HTMLElementType>>,
-    Omit<PopoverOptions<React.HTMLElementType>, 'ref'> {
-  role?: React.AriaRole | undefined
+    Omit<
+      React.HTMLAttributes<HTMLElement>,
+      keyof PopoverOptions<React.HTMLElementType> | 'defaultValue' | 'onChange' | 'value'
+    >,
+    MenuOptions {
+  ref?: PopoverOptions<React.HTMLElementType>['ref'] | undefined
 }
 
-export type UseMenuProps<P extends Props> = Omit<P, 'role'> & {
-  role: React.AriaRole
+export type UseMenuProps<P extends Props> = Omit<
+  P,
+  'defaultValue' | 'onChange' | 'role' | 'value'
+> & {
+  role: ResolvedRole<P, 'menu'>
 }
 
-export function useMenu<P extends Props>(props: P): { props: UseMenuProps<P> } {
-  props = useForm(props)
+export function useMenu<P extends Props>(menu: P): { props: UseMenuProps<P> } {
+  const { defaultValue, value, onChange, ...props } = useForm(menu)
 
   return {
     props: {
       ...props,
       role: props.role || 'menu',
-    } satisfies Omit<Props, 'role'> & { role: React.AriaRole } as UseMenuProps<P>,
+    } satisfies Omit<Props, 'defaultValue' | 'onChange' | 'role' | 'value'> & {
+      role: React.AriaRole
+    } as UseMenuProps<P>,
   }
 }

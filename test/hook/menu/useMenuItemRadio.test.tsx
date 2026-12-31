@@ -1,3 +1,5 @@
+import { FormContext } from '#hook/form/context'
+import type { ChangeCallback } from '#hook/form/useDefault'
 import { useMenuItemRadio } from '#hook/menu/useMenuItemRadio'
 import { OverlayContext } from '#hook/popover/context'
 import type { Overlay } from '#hook/popover/useOverlay'
@@ -31,6 +33,7 @@ test('returns menuitemradio props and closes the overlay on change', async () =>
   )
 
   expectTypeOf(result.current.props).not.toHaveProperty('disabled')
+  expectTypeOf(result.current.props.role).toEqualTypeOf<'menuitemradio'>()
   expect(result.current.checked).toBe(false)
   expect(result.current.disabled).toBe(false)
   expect(result.current.props).toMatchObject({
@@ -88,4 +91,32 @@ test('returns disabled state without firing click handlers', () => {
     onClick: undefined,
   })
   expect(result.current.props).not.toHaveProperty('disabled')
+})
+
+test('derives checked state from the menu form context', () => {
+  const onChange = vi.fn() as ChangeCallback<
+    React.SyntheticEvent,
+    React.SetStateAction<Record<string, unknown>>
+  >
+  const context = {
+    value: { size: 'medium' },
+    onChange,
+  }
+
+  function Wrapper(props: React.PropsWithChildren) {
+    return createElement(FormContext, { value: context }, props.children)
+  }
+
+  const { result } = renderHook(
+    () =>
+      useMenuItemRadio({
+        name: 'size',
+        value: 'medium',
+      }),
+    { wrapper: Wrapper }
+  )
+
+  expect(result.current.checked).toBe(true)
+  expect(result.current.props['aria-checked']).toBe(true)
+  expect(result.current.props.role).toBe('menuitemradio')
 })
