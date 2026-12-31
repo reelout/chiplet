@@ -1,6 +1,6 @@
 import { Button } from '#component/button/Button'
 import { DismissButton } from '#component/popover/DismissButton'
-import { Popover } from '#component/popover/Popover'
+import { Popover, type PopoverProps } from '#component/popover/Popover'
 import { Separator } from '#component/select/Separator'
 import { Position } from '#hook/popover/useAnchorPositioning'
 import type { PositioningOptions } from '#hook/popover/usePositioning'
@@ -12,10 +12,6 @@ const meta = preview.meta({
   title: 'component/popover/Popover',
   component: Popover<'div'>,
   parameters: { layout: 'centered' },
-  args: { onToggle: fn() },
-})
-
-export const Playground = meta.story({
   argTypes: {
     positioning: {
       control: 'radio',
@@ -26,9 +22,18 @@ export const Playground = meta.story({
     },
   },
   args: {
-    positioning: undefined,
+    elementType: 'div',
+    positioning: 'below' as unknown as PositioningOptions,
     defaultOpen: false,
-  },
+    onToggle: fn(),
+  } satisfies PopoverProps<'div'>,
+})
+
+export const Playground = meta.story({
+  parameters: { controls: { exclude: ['anchor', 'keyboard'] } },
+  args: {
+    defaultOpen: false,
+  } satisfies PopoverProps<'div'>,
   render: (props) => (
     <Popover
       {...props}
@@ -224,6 +229,9 @@ export const Playground = meta.story({
 })
 
 export const Positioning = meta.story({
+  parameters: {
+    controls: { exclude: ['anchor', 'positioning', 'keyboard', 'open', 'defaultOpen'] },
+  },
   render: function Component(props) {
     const anchorRef = useRef<HTMLButtonElement>(null)
 

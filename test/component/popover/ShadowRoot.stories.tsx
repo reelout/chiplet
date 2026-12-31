@@ -1,4 +1,4 @@
-import { ShadowRoot } from '#component/popover/ShadowRoot'
+import { ShadowRoot, type ShadowRootProps } from '#component/popover/ShadowRoot'
 import { expect } from 'storybook/test'
 import { preview } from '../../support/preview'
 
@@ -54,7 +54,8 @@ export const Playground = meta.story({
 })
 
 export const DelegatesFocus = meta.story({
-  args: { delegatesFocus: true },
+  parameters: { controls: { exclude: ['delegatesFocus'] } },
+  args: { delegatesFocus: true } satisfies ShadowRootProps,
   render: (props) => (
     <ShadowRoot
       {...props}

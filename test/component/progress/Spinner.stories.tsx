@@ -1,4 +1,4 @@
-import { Spinner } from '#component/progress/Spinner'
+import { Spinner, type SpinnerProps } from '#component/progress/Spinner'
 import { expect } from 'storybook/test'
 import { preview } from '../../support/preview'
 import { ItemStyle, LayoutStyle } from './style.css'
@@ -7,13 +7,13 @@ const meta = preview.meta({
   title: 'component/progress/Spinner',
   component: Spinner,
   parameters: { layout: 'centered' },
-  args: {},
+  args: { size: 'medium' } satisfies SpinnerProps,
 })
 
 export const Playground = meta.story({
   args: {
     'aria-label': 'Loading',
-  },
+  } satisfies SpinnerProps,
   play: async ({ args, canvas, userEvent, step }) => {
     const el = canvas.getByRole('progressbar')
 
@@ -24,18 +24,19 @@ export const Playground = meta.story({
 })
 
 export const Size = meta.story({
+  parameters: { controls: { exclude: ['size'] } },
   render: (props) => (
     <div className={LayoutStyle}>
       <div className={ItemStyle}>
-        <Spinner size='small' aria-label='Small' {...props} />
+        <Spinner {...props} size='small' aria-label='Small' />
         <span>Small</span>
       </div>
       <div className={ItemStyle}>
-        <Spinner size='medium' aria-label='Medium' {...props} />
+        <Spinner {...props} size='medium' aria-label='Medium' />
         <span>Medium</span>
       </div>
       <div className={ItemStyle}>
-        <Spinner size='large' aria-label='Large' {...props} />
+        <Spinner {...props} size='large' aria-label='Large' />
         <span>Large</span>
       </div>
     </div>

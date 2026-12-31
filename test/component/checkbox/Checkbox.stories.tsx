@@ -1,4 +1,4 @@
-import type { CheckboxSize } from '#component/checkbox/Checkbox'
+import type { CheckboxProps, CheckboxSize } from '#component/checkbox/Checkbox'
 import { Checkbox } from '#component/checkbox/Checkbox'
 import { expect, fn } from 'storybook/test'
 import { preview } from '../../support/preview'
@@ -8,7 +8,13 @@ const meta = preview.meta({
   title: 'component/checkbox/Checkbox',
   component: Checkbox,
   parameters: { layout: 'centered' },
-  args: { name: 'name', value: 'value', onChange: fn() },
+  args: {
+    name: 'name',
+    value: 'value',
+    size: 'medium',
+    indeterminate: false,
+    onChange: fn(),
+  } satisfies CheckboxProps,
 })
 
 export const Playground = meta.story({
@@ -23,7 +29,7 @@ export const Playground = meta.story({
     defaultChecked: true,
     indeterminate: false,
     disabled: false,
-  },
+  } satisfies Partial<CheckboxProps>,
   render: (props) => (
     <Checkbox {...props} key={String(props.defaultChecked)} aria-label='Checkbox' />
   ),
@@ -60,6 +66,7 @@ export const Playground = meta.story({
 })
 
 export const Indeterminate = meta.story({
+  parameters: { controls: { exclude: ['defaultChecked', 'indeterminate'] } },
   render: (props) => (
     <div className={LayoutStyle}>
       <label className={LabelStyle}>
@@ -79,14 +86,15 @@ export const Indeterminate = meta.story({
 })
 
 export const Disabled = meta.story({
+  parameters: { controls: { exclude: ['defaultChecked', 'disabled'] } },
   render: (props) => (
     <div className={LayoutStyle}>
       <label className={LabelStyle}>
-        <Checkbox defaultChecked={false} disabled={false} {...props} />
+        <Checkbox {...props} defaultChecked={false} disabled={false} />
         <span>Enabled</span>
       </label>
       <label className={LabelStyle}>
-        <Checkbox defaultChecked={false} disabled={true} {...props} />
+        <Checkbox {...props} defaultChecked={false} disabled={true} />
         <span>Disabled</span>
       </label>
     </div>
@@ -137,18 +145,19 @@ export const Disabled = meta.story({
 })
 
 export const Size = meta.story({
+  parameters: { controls: { exclude: ['defaultChecked', 'size'] } },
   render: (props) => (
     <div className={LayoutStyle}>
       <label className={LabelStyle}>
-        <Checkbox defaultChecked={true} size='small' {...props} />
+        <Checkbox {...props} defaultChecked={true} size='small' />
         <span>Small</span>
       </label>
       <label className={LabelStyle}>
-        <Checkbox defaultChecked={true} size='medium' {...props} />
+        <Checkbox {...props} defaultChecked={true} size='medium' />
         <span>Medium</span>
       </label>
       <label className={LabelStyle}>
-        <Checkbox defaultChecked={true} size='large' {...props} />
+        <Checkbox {...props} defaultChecked={true} size='large' />
         <span>Large</span>
       </label>
     </div>

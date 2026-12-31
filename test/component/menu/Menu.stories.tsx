@@ -3,6 +3,7 @@ import { MenuButton } from '#component/menu/MenuButton'
 import { MenuItem } from '#component/menu/MenuItem'
 import { MenuItemCheckbox } from '#component/menu/MenuItemCheckbox'
 import { MenuItemRadio } from '#component/menu/MenuItemRadio'
+import type { PopoverProps } from '#component/popover/Popover'
 import { Group } from '#component/select/Group'
 import { Separator } from '#component/select/Separator'
 import { clearAllMocks, expect, fn, within } from 'storybook/test'
@@ -11,13 +12,16 @@ import { preview } from '../../support/preview'
 const meta = preview.meta({
   title: 'component/menu/Menu',
   component: Menu,
-  args: { onToggle: fn(), onChange: fn() },
+  args: { onToggle: fn(), onChange: fn() } satisfies PopoverProps<'ul'>,
 })
 
 export const Playground = meta.story({
+  parameters: {
+    controls: { exclude: ['anchor', 'elementType', 'role', 'positioning', 'keyboard'] },
+  },
   args: {
     defaultOpen: false,
-  },
+  } satisfies PopoverProps<'ul'>,
   render: (props) => (
     <Menu {...props} key={String(props.defaultOpen)} anchor={<MenuButton>Menu</MenuButton>}>
       <Group aria-label='Font Style'>
@@ -225,9 +229,12 @@ export const Playground = meta.story({
 })
 
 export const Disabled = meta.story({
+  parameters: {
+    controls: { exclude: ['anchor', 'elementType', 'role', 'positioning', 'keyboard'] },
+  },
   args: {
     defaultOpen: false,
-  },
+  } satisfies PopoverProps<'ul'>,
   render: (props) => (
     <Menu {...props} key={String(props.defaultOpen)} anchor={<MenuButton>Menu</MenuButton>}>
       <Group label='Checkbox'>

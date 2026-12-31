@@ -1,4 +1,4 @@
-import { Radio, type RadioSize } from '#component/checkbox/Radio'
+import { Radio, type RadioProps, type RadioSize } from '#component/checkbox/Radio'
 import { expect, fn } from 'storybook/test'
 import { preview } from '../../support/preview'
 import { LabelStyle, LayoutStyle } from './style.css'
@@ -7,7 +7,12 @@ const meta = preview.meta({
   title: 'component/radio/Radio',
   component: Radio,
   parameters: { layout: 'centered' },
-  args: { name: 'name', value: 'value', onChange: fn() },
+  args: {
+    name: 'name',
+    value: 'value',
+    size: 'medium',
+    onChange: fn(),
+  } satisfies RadioProps,
 })
 
 export const Playground = meta.story({
@@ -23,7 +28,7 @@ export const Playground = meta.story({
     value: 'value',
     defaultChecked: true,
     disabled: false,
-  },
+  } satisfies RadioProps,
   render: (props) => (
     <div key={String(props.defaultChecked)} className={LayoutStyle}>
       <Radio
@@ -85,6 +90,7 @@ export const Playground = meta.story({
 })
 
 export const Disabled = meta.story({
+  parameters: { controls: { exclude: ['name', 'value', 'defaultChecked', 'disabled'] } },
   render: (props) => (
     <div className={LayoutStyle}>
       <label className={LabelStyle}>
@@ -140,6 +146,9 @@ export const Disabled = meta.story({
 })
 
 export const Size = meta.story({
+  parameters: {
+    controls: { exclude: ['name', 'value', 'defaultChecked', 'disabled', 'size'] },
+  },
   render: (props) => (
     <div className={LayoutStyle}>
       <label className={LabelStyle}>
