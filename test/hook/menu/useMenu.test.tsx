@@ -4,7 +4,7 @@ import { usePopover } from '#hook/popover/usePopover'
 import type { Overlay } from '#hook/popover/useOverlay'
 import { render, renderHook } from '@testing-library/react'
 import { createRef, use, useLayoutEffect } from 'react'
-import { beforeEach, expect, expectTypeOf, test } from 'vitest'
+import { beforeEach, expect, expectTypeOf, test, vi } from 'vitest'
 
 let context: FormContext<{}> | null
 
@@ -57,11 +57,18 @@ test('preserves a popover ref', () => {
 
 test('accepts form state options and removes them from the returned props', () => {
   const onChange = (ev: React.SyntheticEvent, value: { style: string[] }) => {}
+  const onEvent = vi.fn()
 
   const { result } = renderHook(() =>
     useMenu({
       defaultValue: { style: ['bold'] },
       onChange,
+    })
+  )
+
+  renderHook(() =>
+    useMenu({
+      onChange: (ev, value) => onEvent(ev, value),
     })
   )
 

@@ -18,10 +18,7 @@ interface Props
   ref?: PopoverOptions<React.HTMLElementType>['ref'] | undefined
   defaultValue?: FormValue | DOMValue | undefined
   value?: FormValue | DOMValue | undefined
-  onChange?:
-    | ChangeCallback<React.SyntheticEvent, FormValue>
-    | React.FormEventHandler<HTMLElement>
-    | undefined
+  onChange?: ChangeCallback<React.SyntheticEvent, FormValue> | undefined
 }
 
 export type UseMenuProps<P extends Props> = Omit<
