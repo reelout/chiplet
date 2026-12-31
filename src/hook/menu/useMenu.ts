@@ -5,13 +5,7 @@ import type { PopoverOptions } from '../popover/usePopover'
 import type { ResolvedRole } from './item'
 
 type FormValue = Record<string, unknown>
-
-export interface MenuOptions extends Omit<PopoverOptions<React.HTMLElementType>, 'ref'> {
-  role?: React.AriaRole | undefined
-  defaultValue?: FormValue | undefined
-  value?: FormValue | undefined
-  onChange?: ChangeCallback<React.SyntheticEvent, FormValue> | undefined
-}
+type DOMValue = string | number | readonly string[]
 
 interface Props
   extends
@@ -19,8 +13,15 @@ interface Props
       React.HTMLAttributes<HTMLElement>,
       keyof PopoverOptions<React.HTMLElementType> | 'defaultValue' | 'onChange' | 'value'
     >,
-    MenuOptions {
+    Omit<PopoverOptions<React.HTMLElementType>, 'ref'> {
+  role?: React.AriaRole | undefined
   ref?: PopoverOptions<React.HTMLElementType>['ref'] | undefined
+  defaultValue?: FormValue | DOMValue | undefined
+  value?: FormValue | DOMValue | undefined
+  onChange?:
+    | ChangeCallback<React.SyntheticEvent, FormValue>
+    | React.FormEventHandler<HTMLElement>
+    | undefined
 }
 
 export type UseMenuProps<P extends Props> = Omit<
