@@ -5,8 +5,8 @@ import { useChange } from '../form/useChange'
 import { useCheckbox } from '../form/useCheckbox'
 
 type Props = ReturnType<typeof useCheckbox> &
-  Omit<ReturnType<typeof useChange>, 'onClick'> &
-  Omit<ReturnType<typeof useKeyboard>, 'onClick' | 'onKeyDown' | 'value'> &
+  ReturnType<typeof useChange> &
+  ReturnType<typeof useKeyboard> &
   ReturnType<typeof useInteractive>['props']
 
 type ConsumedProps =
