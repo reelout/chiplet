@@ -2,25 +2,18 @@
 import { useInteractive } from '../accessibility/useInteractive'
 import { useKeyboard } from '../accessibility/keyboard/useKeyboard'
 import { useChange } from '../form/useChange'
-import type { ChangeCallback } from '../form/useDefault'
 import { useRadio } from '../form/useRadio'
 import { useClose } from '../popover/useClose'
 
-interface Props extends React.AriaAttributes {
-  role?: React.AriaRole | undefined
-  name?: string | undefined
-  value: string | number
-  defaultChecked?: boolean | undefined
-  checked?: boolean | undefined
-  multiple?: boolean | undefined
-  disabled?: boolean | undefined
-  tabIndex?: number | undefined
-  onClick?: React.MouseEventHandler<HTMLElement> | undefined
-  onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
-  onKeyDown?: React.KeyboardEventHandler<HTMLElement> | undefined
-  onKeyUp?: React.KeyboardEventHandler<HTMLElement> | undefined
-  onChange?: ChangeCallback<React.SyntheticEvent, boolean> | undefined
-}
+type InteractiveProps = ReturnType<typeof useInteractive>['props']
+
+interface Props
+  extends
+    ReturnType<typeof useRadio>,
+    Omit<ReturnType<typeof useChange>, 'onClick'>,
+    Omit<ReturnType<typeof useClose>, 'onClick'>,
+    Omit<ReturnType<typeof useKeyboard>, 'onClick' | 'onKeyDown' | 'value'>,
+    InteractiveProps {}
 
 type ConsumedProps =
   'checked' | 'defaultChecked' | 'disabled' | 'multiple' | 'name' | 'onChange' | 'value'

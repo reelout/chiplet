@@ -3,15 +3,13 @@ import { useInteractive } from '../accessibility/useInteractive'
 import { useKeyboard } from '../accessibility/keyboard/useKeyboard'
 import { useClose } from '../popover/useClose'
 
-interface Props extends React.AriaAttributes {
-  role?: React.AriaRole | undefined
-  disabled?: boolean | undefined
-  tabIndex?: number | undefined
-  onClick?: React.MouseEventHandler<HTMLElement> | undefined
-  onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
-  onKeyDown?: React.KeyboardEventHandler<HTMLElement> | undefined
-  onKeyUp?: React.KeyboardEventHandler<HTMLElement> | undefined
-}
+type InteractiveProps = ReturnType<typeof useInteractive>['props']
+
+interface Props
+  extends
+    Omit<ReturnType<typeof useClose>, 'onClick'>,
+    Omit<ReturnType<typeof useKeyboard>, 'onClick' | 'onKeyDown'>,
+    InteractiveProps {}
 
 export type UseMenuItemProps<P extends Props> = Omit<P & Omit<Props, keyof P>, 'disabled'>
 
