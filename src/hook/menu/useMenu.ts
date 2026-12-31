@@ -1,7 +1,7 @@
 'use client'
 import { useForm } from '../form/useForm'
 
-interface Props extends ReturnType<typeof useForm> {
+type Props = Parameters<typeof useForm>[0] & {
   role?: React.AriaRole | undefined
 }
 

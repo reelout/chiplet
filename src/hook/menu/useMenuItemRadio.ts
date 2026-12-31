@@ -5,11 +5,11 @@ import { useChange } from '../form/useChange'
 import { useRadio } from '../form/useRadio'
 import { useClose } from '../popover/useClose'
 
-type Props = ReturnType<typeof useRadio> &
-  ReturnType<typeof useChange> &
-  ReturnType<typeof useClose> &
-  ReturnType<typeof useKeyboard> &
-  ReturnType<typeof useInteractive>['props']
+type Props = Parameters<typeof useRadio>[0] &
+  Parameters<typeof useChange>[1] &
+  Parameters<typeof useClose>[0] &
+  Parameters<typeof useKeyboard>[0] &
+  Parameters<typeof useInteractive>[0]
 
 type ConsumedProps =
   'checked' | 'defaultChecked' | 'disabled' | 'multiple' | 'name' | 'onChange' | 'value'
