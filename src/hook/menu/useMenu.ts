@@ -17,6 +17,6 @@ export function useMenu<P extends Props>(menu: P): { props: UseMenuProps<P> } {
     props: {
       ...props,
       role: props.role || 'menu',
-    } as UseMenuProps<P>,
+    } satisfies Omit<Props, 'defaultValue' | 'onChange' | 'value'> as UseMenuProps<P>,
   }
 }

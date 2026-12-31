@@ -25,7 +25,7 @@ export function useMenuItem<P extends Props>(
   const interactive = useInteractive(props)
 
   return {
-    props: interactive.props as UseMenuItemProps<P>,
+    props: interactive.props satisfies Omit<Props, 'disabled'> as UseMenuItemProps<P>,
     disabled: interactive.disabled,
   }
 }

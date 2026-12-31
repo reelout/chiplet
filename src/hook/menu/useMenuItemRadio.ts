@@ -40,7 +40,7 @@ export function useMenuItemRadio<P extends Props>(
       ...attrs,
       role,
       'aria-checked': checked,
-    } as UseMenuItemRadioProps<P>,
+    } satisfies Omit<Props, ConsumedProps> as UseMenuItemRadioProps<P>,
     checked,
     disabled: interactive.disabled,
   }

@@ -40,7 +40,7 @@ export function useMenuItemCheckbox<P extends Props>(
       ...attrs,
       role,
       'aria-checked': checked,
-    } as UseMenuItemCheckboxProps<P>,
+    } satisfies Omit<Props, ConsumedProps> as UseMenuItemCheckboxProps<P>,
     checked,
     disabled: interactive.disabled,
   }
