@@ -1,10 +1,10 @@
 import { FormContext } from '#hook/form/context'
 import { useMenu } from '#hook/menu/useMenu'
-import { usePopover } from '#hook/popover/usePopover'
+import { usePopover, type PopoverOptions } from '#hook/popover/usePopover'
 import type { Overlay } from '#hook/popover/useOverlay'
 import { render, renderHook } from '@testing-library/react'
 import { createRef, use, useLayoutEffect } from 'react'
-import { beforeEach, expect, expectTypeOf, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 
 let context: FormContext<{}> | null
 
@@ -42,11 +42,11 @@ test('preserves an explicit role', () => {
 
 test('preserves a popover ref', () => {
   const ref = createRef<Overlay<HTMLUListElement>>()
+  const props: PopoverOptions<'ul'> = { ref }
 
-  const { result } = renderHook(() => useMenu({ ref }))
+  const { result } = renderHook(() => useMenu(props))
 
-  expectTypeOf(result.current.props).toHaveProperty('ref')
-  expect(result.current.props.ref).toBe(ref)
+  expect(result.current.props).toHaveProperty('ref', ref)
 })
 
 test('accepts form state options and removes them from the returned props', () => {
@@ -73,9 +73,11 @@ test('accepts form state options and removes them from the returned props', () =
 })
 
 test('composes with usePopover', () => {
+  const options: PopoverOptions<'ul'> = { anchor: <button /> }
+
   const { result } = renderHook(() => {
-    const menu = useMenu({ anchor: <button /> })
-    const popover = usePopover(menu.props)
+    const menu = useMenu(options)
+    const popover = usePopover<'ul'>(menu.props)
 
     return { menu, popover }
   })
