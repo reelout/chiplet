@@ -255,6 +255,14 @@ test('only sets aria-modal for dialog roles', () => {
     expect(result.current.positioned.props.role).toBe(role)
     expect(result.current.positioned.props['aria-modal']).toBeUndefined()
   }
+
+  const dialogFallback = renderHook(() => usePopover({ role: 'dialog menu' as React.AriaRole }))
+
+  expect(dialogFallback.result.current.positioned.props['aria-modal']).toBe(false)
+
+  const menuFallback = renderHook(() => usePopover({ role: 'menu dialog' as React.AriaRole }))
+
+  expect(menuFallback.result.current.positioned.props['aria-modal']).toBeUndefined()
 })
 
 test('closes the inner popover first on escape', async () => {

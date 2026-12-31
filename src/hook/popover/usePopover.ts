@@ -134,11 +134,12 @@ export function usePopover<T extends React.HTMLElementType = 'div'>(options: Pop
   }
 
   const role = positionedProps.role || 'dialog'
+  const firstRole = role.trim().split(/\s+/)[0]
 
   positionedProps = {
     ...positionedProps,
     role,
-    'aria-modal': role === 'dialog' || role === 'alertdialog' ? false : undefined,
+    'aria-modal': firstRole === 'dialog' || firstRole === 'alertdialog' ? false : undefined,
     popover: 'manual',
     tabIndex: undefined,
     style: {

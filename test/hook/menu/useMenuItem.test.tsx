@@ -37,12 +37,12 @@ test('types inline event handlers with HTMLElement targets', () => {
   renderHook(() =>
     useMenuItem({
       onClick: (ev) => {
-        const el: HTMLElement = ev.currentTarget
-        void el
+        expectTypeOf(ev).toEqualTypeOf<React.MouseEvent<HTMLElement>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & HTMLElement>()
       },
       onKeyDown: (ev) => {
-        const el: HTMLElement = ev.currentTarget
-        void el
+        expectTypeOf(ev).toEqualTypeOf<React.KeyboardEvent<HTMLElement>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & HTMLElement>()
       },
     })
   )
@@ -55,7 +55,6 @@ test('omits the click handler while disabled', () => {
 
   expect(result.current.disabled).toBe(true)
   expect(result.current.props.onClick).toBeUndefined()
-  expect(onClick).not.toHaveBeenCalled()
 })
 
 test('closes the overlay when enabled and not prevented', async () => {

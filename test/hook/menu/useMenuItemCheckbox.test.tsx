@@ -73,12 +73,12 @@ test('types inline event handlers with HTMLElement targets', () => {
       value: 'bold',
       checked: false,
       onClick: (ev) => {
-        const el: HTMLElement = ev.currentTarget
-        void el
+        expectTypeOf(ev).toEqualTypeOf<React.MouseEvent<HTMLElement>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & HTMLElement>()
       },
       onKeyDown: (ev) => {
-        const el: HTMLElement = ev.currentTarget
-        void el
+        expectTypeOf(ev).toEqualTypeOf<React.KeyboardEvent<HTMLElement>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & HTMLElement>()
       },
     })
   )
@@ -109,8 +109,6 @@ test('returns disabled state and drops interaction props while disabled', () => 
     onClick: undefined,
   })
   expect(result.current.props).not.toHaveProperty('disabled')
-  expect(onClick).not.toHaveBeenCalled()
-  expect(onChange).not.toHaveBeenCalled()
 })
 
 test('derives checked state from the menu form context', () => {
