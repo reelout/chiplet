@@ -1,5 +1,5 @@
 import { Checkbox, type CheckboxSize } from '#component/checkbox/Checkbox'
-import { CheckboxGroup } from '#component/checkbox/CheckboxGroup'
+import { CheckboxGroup, type CheckboxGroupProps } from '#component/checkbox/CheckboxGroup'
 import { expect, fn } from 'storybook/test'
 import { preview } from '../../support/preview'
 import { LabelStyle } from './style.css'
@@ -8,10 +8,14 @@ const meta = preview.meta({
   title: 'component/checkbox/CheckboxGroup',
   component: CheckboxGroup,
   parameters: { layout: 'centered' },
-  args: { onChange: fn() },
+  args: {
+    name: '',
+    onChange: fn(),
+  } satisfies CheckboxGroupProps,
 })
 
 export const Playground = meta.story({
+  parameters: { controls: { exclude: ['multiple'] } },
   argTypes: {
     defaultValue: {
       control: 'check',
@@ -22,7 +26,7 @@ export const Playground = meta.story({
     name: '',
     defaultValue: ['small'],
     disabled: false,
-  },
+  } satisfies CheckboxGroupProps,
   render: (props) => (
     <CheckboxGroup {...props} key={String(props.defaultValue)}>
       <label className={LabelStyle}>
@@ -131,11 +135,12 @@ export const Playground = meta.story({
 })
 
 export const Disabled = meta.story({
+  parameters: { controls: { exclude: ['disabled', 'defaultValue', 'multiple'] } },
   args: {
     disabled: true,
-  },
+  } satisfies CheckboxGroupProps,
   render: (props) => (
-    <CheckboxGroup defaultValue={['small']} {...props}>
+    <CheckboxGroup {...props} defaultValue={['small']}>
       <label className={LabelStyle}>
         <Checkbox value='small' size='small' />
         <span>Small</span>

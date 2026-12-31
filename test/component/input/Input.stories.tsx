@@ -1,4 +1,4 @@
-import type { InputSize, InputVariant } from '#component/input/Input'
+import type { InputProps, InputSize, InputVariant } from '#component/input/Input'
 import { Input } from '#component/input/Input'
 import { expect, fn } from 'storybook/test'
 import { preview } from '../../support/preview'
@@ -8,7 +8,12 @@ const meta = preview.meta({
   title: 'component/input/Input',
   component: Input,
   parameters: { layout: 'fullscreen' },
-  args: { onChange: fn() },
+  args: {
+    variant: 'primary',
+    size: 'medium',
+    defaultValue: '',
+    onChange: fn(),
+  } satisfies InputProps,
 })
 
 export const Playground = meta.story({
@@ -30,7 +35,7 @@ export const Playground = meta.story({
     defaultValue: '',
     readOnly: false,
     disabled: false,
-  },
+  } satisfies InputProps,
   render: (props) => (
     <div key={String(props.defaultValue)} className={LayoutStyle}>
       <Input {...props} autoComplete='off' />
@@ -39,6 +44,7 @@ export const Playground = meta.story({
 })
 
 export const Variant = meta.story({
+  parameters: { controls: { exclude: ['variant', 'name', 'placeholder', 'autoComplete'] } },
   render: (props) => (
     <div key={String(props.defaultValue)} className={LayoutStyle}>
       <Input {...props} variant='primary' name='primary' placeholder='Primary' autoComplete='off' />
@@ -54,6 +60,7 @@ export const Variant = meta.story({
 })
 
 export const Size = meta.story({
+  parameters: { controls: { exclude: ['size', 'name', 'placeholder', 'autoComplete'] } },
   render: (props) => (
     <div key={String(props.defaultValue)} className={LayoutStyle}>
       <Input {...props} size='small' name='small' placeholder='Small' autoComplete='off' />
@@ -64,9 +71,22 @@ export const Size = meta.story({
 })
 
 export const Disabled = meta.story({
+  parameters: {
+    controls: {
+      exclude: [
+        'disabled',
+        'variant',
+        'name',
+        'placeholder',
+        'aria-invalid',
+        'readOnly',
+        'autoComplete',
+      ],
+    },
+  },
   args: {
     disabled: true,
-  },
+  } satisfies InputProps,
   render: (props) => (
     <div key={String(props.defaultValue)} className={LayoutStyle}>
       <Input {...props} variant='primary' name='primary' placeholder='Primary' autoComplete='off' />
@@ -179,9 +199,10 @@ export const FileInput = meta.story({
 })
 
 export const ReadOnlyFocus = meta.story({
+  parameters: { controls: { exclude: ['readOnly', 'name', 'placeholder', 'autoComplete'] } },
   args: {
     readOnly: true,
-  },
+  } satisfies InputProps,
   render: (props) => (
     <div key={String(props.defaultValue)} className={LayoutStyle}>
       <Input {...props} name='readonly' placeholder='Read only' autoComplete='off' />
@@ -209,9 +230,12 @@ export const ReadOnlyFocus = meta.story({
 })
 
 export const InvalidFocus = meta.story({
+  parameters: {
+    controls: { exclude: ['aria-invalid', 'name', 'placeholder', 'autoComplete'] },
+  },
   args: {
     'aria-invalid': 'grammar',
-  },
+  } satisfies InputProps,
   render: (props) => (
     <div key={String(props.defaultValue)} className={LayoutStyle}>
       <Input {...props} name='invalid' placeholder='Invalid' autoComplete='off' />

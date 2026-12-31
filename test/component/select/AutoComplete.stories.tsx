@@ -1,18 +1,28 @@
-import { AutoComplete } from '#component/select/AutoComplete'
+import { AutoComplete, type AutoCompleteProps } from '#component/select/AutoComplete'
 import { fn } from 'storybook/test'
 import { preview } from '../../support/preview'
 
 const meta = preview.meta({
   title: 'component/select/AutoComplete',
   component: AutoComplete,
-  args: { onChange: fn() },
+  args: {
+    variant: 'primary',
+    size: 'medium',
+    defaultValue: '',
+    type: 'both',
+    multiple: false,
+    onChange: fn(),
+  } satisfies AutoCompleteProps<string>,
 })
 
 export const Playground = meta.story({
+  parameters: {
+    controls: { exclude: ['options', 'placeholder', 'positioning', 'keyboard', 'children'] },
+  },
   args: {
     disabled: false,
     defaultOpen: false,
-  },
+  } satisfies AutoCompleteProps<string>,
   render: (props) => (
     <div
       style={{

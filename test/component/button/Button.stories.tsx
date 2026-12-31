@@ -1,4 +1,4 @@
-import { Button } from '#component/button/Button'
+import { Button, type ButtonProps } from '#component/button/Button'
 import { expect, fn, waitFor } from 'storybook/test'
 import { preview } from '../../support/preview'
 import * as style from './style.css'
@@ -7,19 +7,27 @@ const meta = preview.meta({
   title: 'component/button/Button',
   component: Button,
   parameters: { layout: 'fullscreen' },
-  args: { onClick: fn(), onKeyDown: fn(), onKeyUp: fn() },
+  args: {
+    color: 'default',
+    variant: 'primary',
+    size: 'medium',
+    shape: 'rounded',
+    block: false,
+    onClick: fn(),
+    onKeyDown: fn(),
+    onKeyUp: fn(),
+  } satisfies ButtonProps,
 })
 
 export const Playground = meta.story({
   args: {
+    color: 'primary',
     block: false,
     disabled: false,
-  },
+  } satisfies ButtonProps,
   render: (props) => (
     <div className={style.Flex}>
-      <Button {...props} color='primary'>
-        Button
-      </Button>
+      <Button {...props}>Button</Button>
     </div>
   ),
   play: async ({ args, canvas, userEvent, step }) => {
@@ -41,6 +49,7 @@ export const Playground = meta.story({
 })
 
 export const Color = meta.story({
+  parameters: { controls: { exclude: ['color'] } },
   render: (props) => (
     <div className={style.Base}>
       <Button {...props} color='default'>
@@ -63,6 +72,7 @@ export const Color = meta.story({
 })
 
 export const Variant = meta.story({
+  parameters: { controls: { exclude: ['color', 'variant'] } },
   render: (props) => (
     <div className={style.Grid}>
       <Button {...props} color='default' variant='primary'>
@@ -119,6 +129,7 @@ export const Variant = meta.story({
 })
 
 export const Shadow = meta.story({
+  parameters: { controls: { exclude: ['variant', 'disabled'] } },
   render: (props) => (
     <div className={style.Base}>
       <Button {...props} variant='primary' aria-label='Primary shadow'>
@@ -149,6 +160,7 @@ export const Shadow = meta.story({
 })
 
 export const Size = meta.story({
+  parameters: { controls: { exclude: ['color', 'variant', 'size'] } },
   render: (props) => (
     <div className={style.Grid}>
       <Button {...props} color='primary' variant='primary' size='small'>
@@ -185,6 +197,7 @@ export const Size = meta.story({
 })
 
 export const Shape = meta.story({
+  parameters: { controls: { exclude: ['color', 'variant', 'shape'] } },
   render: (props) => (
     <div className={style.Grid}>
       <Button {...props} color='primary' variant='primary' shape='rounded'>
@@ -211,6 +224,7 @@ export const Shape = meta.story({
 })
 
 export const Block = meta.story({
+  parameters: { controls: { exclude: ['color', 'block'] } },
   render: (props) => (
     <div className={style.Flex}>
       <Button {...props} color='primary' block={false}>
@@ -234,6 +248,7 @@ export const Block = meta.story({
 })
 
 export const Disabled = meta.story({
+  parameters: { controls: { exclude: ['color', 'variant', 'disabled'] } },
   render: (props) => (
     <div className={style.Grid}>
       <Button {...props} color='default' variant='primary' disabled={true}>

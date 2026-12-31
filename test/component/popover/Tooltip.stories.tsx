@@ -1,5 +1,5 @@
 import { Button } from '#component/button/Button'
-import { Tooltip } from '#component/popover/Tooltip'
+import { Tooltip, type TooltipProps } from '#component/popover/Tooltip'
 import { Position } from '#hook/popover/useAnchorPositioning'
 import type { PositioningOptions } from '#hook/popover/usePositioning'
 import { useRef } from 'react'
@@ -10,10 +10,6 @@ const meta = preview.meta({
   title: 'component/popover/Tooltip',
   component: Tooltip,
   parameters: { layout: 'centered' },
-  args: { onToggle: fn() },
-})
-
-export const Playground = meta.story({
   argTypes: {
     positioning: {
       control: 'radio',
@@ -24,9 +20,17 @@ export const Playground = meta.story({
     },
   },
   args: {
-    positioning: undefined,
+    delay: 200,
+    positioning: 'below' as unknown as PositioningOptions,
+    onToggle: fn(),
+  } satisfies TooltipProps,
+})
+
+export const Playground = meta.story({
+  parameters: { controls: { exclude: ['render', 'children'] } },
+  args: {
     defaultOpen: false,
-  },
+  } satisfies TooltipProps,
   render: (props) => (
     <Tooltip
       {...props}
@@ -92,7 +96,8 @@ export const Playground = meta.story({
 })
 
 export const StructuredContent = meta.story({
-  args: { defaultOpen: true },
+  parameters: { controls: { exclude: ['render', 'children', 'defaultOpen'] } },
+  args: { defaultOpen: true } satisfies TooltipProps,
   render: (props) => (
     <Tooltip
       {...props}
@@ -127,6 +132,11 @@ export const StructuredContent = meta.story({
 })
 
 export const Positioning = meta.story({
+  parameters: {
+    controls: {
+      exclude: ['render', 'children', 'delay', 'positioning', 'defaultOpen', 'open'],
+    },
+  },
   render: function Component(props) {
     const anchorRef = useRef<HTMLButtonElement>(null)
 

@@ -1,5 +1,5 @@
 import type { InputSize, InputVariant } from '#component/input/Input'
-import { SearchInput } from '#component/input/SearchInput'
+import { SearchInput, type SearchInputProps } from '#component/input/SearchInput'
 import { fn } from 'storybook/test'
 import { preview } from '../../support/preview'
 import { LayoutStyle } from './style.css'
@@ -8,7 +8,13 @@ const meta = preview.meta({
   title: 'component/input/SearchInput',
   component: SearchInput,
   parameters: { layout: 'fullscreen' },
-  args: { onChange: fn(), onSearch: fn() },
+  args: {
+    variant: 'primary',
+    size: 'medium',
+    defaultValue: '',
+    onChange: fn(),
+    onSearch: fn(),
+  } satisfies SearchInputProps,
 })
 
 export const Playground = meta.story({
@@ -31,7 +37,7 @@ export const Playground = meta.story({
     value: undefined,
     readOnly: false,
     disabled: false,
-  },
+  } satisfies SearchInputProps,
   render: (props) => (
     <div key={String(props.defaultValue)} className={LayoutStyle}>
       <SearchInput {...props} autoComplete='off' />
@@ -40,6 +46,7 @@ export const Playground = meta.story({
 })
 
 export const Size = meta.story({
+  parameters: { controls: { exclude: ['size', 'name', 'placeholder', 'autoComplete'] } },
   render: (props) => (
     <div key={String(props.defaultValue)} className={LayoutStyle}>
       <SearchInput {...props} size='small' name='small' placeholder='Small' autoComplete='off' />

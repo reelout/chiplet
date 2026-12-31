@@ -1,5 +1,5 @@
 import { Radio } from '#component/checkbox/Radio'
-import { RadioGroup } from '#component/checkbox/RadioGroup'
+import { RadioGroup, type RadioGroupProps } from '#component/checkbox/RadioGroup'
 import { expect, fn } from 'storybook/test'
 import { preview } from '../../support/preview'
 import { LabelStyle } from './style.css'
@@ -8,15 +8,19 @@ const meta = preview.meta({
   title: 'component/radio/RadioGroup',
   component: RadioGroup,
   parameters: { layout: 'centered' },
-  args: { onChange: fn() },
+  args: {
+    name: '',
+    onChange: fn(),
+  } satisfies RadioGroupProps,
 })
 
 export const Playground = meta.story({
+  parameters: { controls: { exclude: ['multiple'] } },
   args: {
     name: '',
     defaultValue: 'small',
     disabled: false,
-  },
+  } satisfies RadioGroupProps,
   render: (props) => (
     <RadioGroup {...props} key={props.defaultValue}>
       <label className={LabelStyle}>
@@ -122,11 +126,12 @@ export const Playground = meta.story({
 })
 
 export const Disabled = meta.story({
+  parameters: { controls: { exclude: ['disabled', 'defaultValue', 'multiple'] } },
   args: {
     disabled: true,
-  },
+  } satisfies RadioGroupProps,
   render: (props) => (
-    <RadioGroup defaultValue={'small'} {...props}>
+    <RadioGroup {...props} defaultValue={'small'}>
       <label className={LabelStyle}>
         <Radio value='small' size='small' />
         <span>Small</span>

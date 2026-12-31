@@ -1,4 +1,4 @@
-import { Switch, type SwitchSize } from '#component/checkbox/Switch'
+import { Switch, type SwitchProps, type SwitchSize } from '#component/checkbox/Switch'
 import { expect, fn } from 'storybook/test'
 import { preview } from '../../support/preview'
 import { LabelStyle, LayoutStyle } from './style.css'
@@ -7,7 +7,11 @@ const meta = preview.meta({
   title: 'component/switch/Switch',
   component: Switch,
   parameters: { layout: 'centered' },
-  args: { onChange: fn() },
+  args: {
+    size: 'medium',
+    disabled: false,
+    onChange: fn(),
+  } satisfies SwitchProps,
 })
 
 export const Playground = meta.story({
@@ -21,7 +25,7 @@ export const Playground = meta.story({
     size: 'medium',
     defaultChecked: true,
     disabled: false,
-  },
+  } satisfies SwitchProps,
   render: (props) => <Switch {...props} key={String(props.defaultChecked)} aria-label='Switch' />,
   play: async ({ args, canvas, userEvent, step }) => {
     const el = canvas.getByRole('switch')
@@ -56,14 +60,15 @@ export const Playground = meta.story({
 })
 
 export const Disabled = meta.story({
+  parameters: { controls: { exclude: ['defaultChecked', 'disabled'] } },
   render: (props) => (
     <div className={LayoutStyle}>
       <label className={LabelStyle}>
-        <Switch defaultChecked={false} disabled={false} {...props} />
+        <Switch {...props} defaultChecked={false} disabled={false} />
         <span>Enabled</span>
       </label>
       <label className={LabelStyle}>
-        <Switch defaultChecked={false} disabled={true} {...props} />
+        <Switch {...props} defaultChecked={false} disabled={true} />
         <span>Disabled</span>
       </label>
     </div>
@@ -111,18 +116,19 @@ export const Disabled = meta.story({
 })
 
 export const Size = meta.story({
+  parameters: { controls: { exclude: ['defaultChecked', 'size'] } },
   render: (props) => (
     <div className={LayoutStyle}>
       <label className={LabelStyle}>
-        <Switch defaultChecked={true} size='small' {...props} />
+        <Switch {...props} defaultChecked={true} size='small' />
         <span>Small</span>
       </label>
       <label className={LabelStyle}>
-        <Switch defaultChecked={true} size='medium' {...props} />
+        <Switch {...props} defaultChecked={true} size='medium' />
         <span>Medium</span>
       </label>
       <label className={LabelStyle}>
-        <Switch defaultChecked={true} size='large' {...props} />
+        <Switch {...props} defaultChecked={true} size='large' />
         <span>Large</span>
       </label>
     </div>

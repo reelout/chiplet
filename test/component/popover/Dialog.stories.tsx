@@ -1,5 +1,5 @@
 import { Button } from '#component/button/Button'
-import { Dialog, type DialogSize } from '#component/popover/Dialog'
+import { Dialog, type DialogProps, type DialogSize } from '#component/popover/Dialog'
 import { DismissButton } from '#component/popover/DismissButton'
 import { Heading1 } from '#component/typography/Heading1'
 import { expect, fn, within } from 'storybook/test'
@@ -9,10 +9,15 @@ import { preview } from '../../support/preview'
 const meta = preview.meta({
   title: 'component/popover/Dialog',
   component: Dialog,
-  args: { onToggle: fn() },
+  args: {
+    size: 'auto',
+    defaultOpen: false,
+    onToggle: fn(),
+  } satisfies DialogProps,
 })
 
 export const Playground = meta.story({
+  parameters: { controls: { exclude: ['anchor'] } },
   argTypes: {
     size: {
       control: 'radio',
@@ -22,7 +27,7 @@ export const Playground = meta.story({
   args: {
     size: 'auto',
     defaultOpen: false,
-  },
+  } satisfies DialogProps,
   render: (props) => {
     return (
       <Dialog
@@ -119,6 +124,7 @@ export const Playground = meta.story({
 })
 
 export const Size = meta.story({
+  parameters: { controls: { exclude: ['size', 'anchor'] } },
   render: (props) => (
     <div
       style={{
