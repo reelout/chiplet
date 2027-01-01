@@ -9,7 +9,7 @@ import { useName } from './useName'
 
 type Value<T, M extends boolean> = M extends true ? readonly T[] : T
 
-interface Props<T> {
+export interface UseCheckedProps<T> {
   name?: string | undefined
   value: T
   defaultChecked?: boolean | undefined
@@ -19,7 +19,7 @@ interface Props<T> {
   onChange?: ChangeCallback<React.SyntheticEvent, boolean> | undefined
 }
 
-export function useChecked<P extends Props<unknown>>(props: P) {
+export function useChecked<P extends UseCheckedProps<unknown>>(props: P) {
   type T = P['value']
 
   const {

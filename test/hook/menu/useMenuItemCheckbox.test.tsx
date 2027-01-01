@@ -1,6 +1,6 @@
 import { FormContext } from '#hook/form/context'
 import type { ChangeCallback } from '#hook/form/useDefault'
-import { useMenuItemCheckbox } from '#hook/menu/useMenuItemCheckbox'
+import { useMenuItemCheckbox, type UseMenuItemCheckboxProps } from '#hook/menu/useMenuItemCheckbox'
 import { renderHook } from '@testing-library/react'
 import { act, createElement } from 'react'
 import { expect, expectTypeOf, test, vi } from 'vitest'
@@ -18,13 +18,14 @@ test('returns menuitemcheckbox props and omits consumed form props', async () =>
       value: 'bold',
       defaultChecked: false,
       checked: false,
-      multiple: true,
       disabled: false,
       onChange,
       onClick,
     })
   )
 
+  expectTypeOf<UseMenuItemCheckboxProps>().not.toHaveProperty('multiple')
+  expectTypeOf(result.current.props).not.toHaveProperty('multiple')
   expectTypeOf(result.current.props).not.toHaveProperty('disabled')
   expect(result.current.checked).toBe(false)
   expect(result.current.disabled).toBe(false)
@@ -66,19 +67,19 @@ test('preserves an explicit role', () => {
   expect(result.current.props.role).toBe('menuitem')
 })
 
-test('types inline event handlers with HTMLElement targets', () => {
+test('types inline event handlers with Element targets', () => {
   renderHook(() =>
     useMenuItemCheckbox({
       name: 'style',
       value: 'bold',
       checked: false,
       onClick: (ev) => {
-        expectTypeOf(ev).toEqualTypeOf<React.MouseEvent<HTMLElement>>()
-        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & HTMLElement>()
+        expectTypeOf(ev).toEqualTypeOf<React.MouseEvent<Element>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & Element>()
       },
       onKeyDown: (ev) => {
-        expectTypeOf(ev).toEqualTypeOf<React.KeyboardEvent<HTMLElement>>()
-        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & HTMLElement>()
+        expectTypeOf(ev).toEqualTypeOf<React.KeyboardEvent<Element>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & Element>()
       },
     })
   )

@@ -6,14 +6,14 @@ import { useRefCallback } from '../../react/useRefCallback'
 import { useUniqueId } from '../../react/useUniqueId'
 import { KeyboardContext } from './context'
 
-interface Props extends GlobalAttributes, React.RefAttributes<Element> {
+export interface UseKeyboardProps extends GlobalAttributes, React.RefAttributes<Element> {
   value?: unknown
   disabled?: boolean | undefined
   onClick?: React.MouseEventHandler<Element> | undefined
   onKeyDown?: React.KeyboardEventHandler<Element> | undefined
 }
 
-export function useKeyboard<P extends Props>(props: P) {
+export function useKeyboard<P extends UseKeyboardProps>(props: P) {
   const context = use(KeyboardContext)
   const _id = useUniqueId('\0')
   const { key, value, disabled } = props

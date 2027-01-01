@@ -1,13 +1,13 @@
 import { useCallback } from 'react'
 import type { ChangeCallback } from './useDefault'
 
-interface Props {
+export interface UseChangeProps {
   disabled?: boolean | undefined
   onChange?: ChangeCallback<React.SyntheticEvent, boolean> | undefined
   onClick?: React.MouseEventHandler | undefined
 }
 
-export function useChange<P extends Props>(checked: boolean | undefined, props: P) {
+export function useChange<P extends UseChangeProps>(checked: boolean | undefined, props: P) {
   const { onChange, onClick } = props
 
   const handleClick = useCallback<NonNullable<typeof onClick>>(

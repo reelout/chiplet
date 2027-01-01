@@ -3,24 +3,17 @@ import { useCallback } from 'react'
 import { activeAttr, disabledAttr } from './attribute.css'
 import { useActivate } from './useActivate'
 
-interface Props extends React.AriaAttributes {
+export interface UseInteractiveProps extends React.AriaAttributes {
   disabled?: boolean | undefined
   role?: React.AriaRole | undefined
   tabIndex?: number | undefined
-  onClick?: React.MouseEventHandler<HTMLElement> | undefined
-  onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
-  onKeyDown?: React.KeyboardEventHandler<HTMLElement> | undefined
-  onKeyUp?: React.KeyboardEventHandler<HTMLElement> | undefined
+  onClick?: React.MouseEventHandler<Element> | undefined
+  onClickCapture?: React.MouseEventHandler<Element> | undefined
+  onKeyDown?: React.KeyboardEventHandler<Element> | undefined
+  onKeyUp?: React.KeyboardEventHandler<Element> | undefined
 }
 
-export type UseInteractiveProps<P extends Props> = Omit<P & Omit<Props, keyof P>, 'disabled'>
-
-export function useInteractive<P extends Props>(
-  props: P
-): {
-  props: UseInteractiveProps<P>
-  disabled: boolean
-} {
+export function useInteractive<P extends UseInteractiveProps>(props: P) {
   const [isActivated, activate] = useActivate()
 
   const { disabled, ...rest } = props
@@ -60,7 +53,7 @@ export function useInteractive<P extends Props>(
       onClickCapture: disabled ? undefined : onClickCapture,
       onKeyDown: handleKeyDown,
       onKeyUp: handleKeyUp,
-    } satisfies Omit<Props, 'disabled'> as UseInteractiveProps<P>,
+    },
     disabled: Boolean(disabled),
   }
 }

@@ -2,12 +2,12 @@
 import { use, useCallback, useLayoutEffect, useRef } from 'react'
 import { OverlayContext } from './context'
 
-interface Props {
+export interface UseCloseProps {
   disabled?: boolean | undefined
   onClick?: React.MouseEventHandler<Element> | undefined
 }
 
-export function useClose<P extends Props>(props: P, disabled?: boolean | undefined) {
+export function useClose<P extends UseCloseProps>(props: P, disabled?: boolean | undefined) {
   const overlay = use(OverlayContext)
 
   const ref = useRef(overlay)

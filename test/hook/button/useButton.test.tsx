@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react'
 import { expect, expectTypeOf, test, vi } from 'vitest'
 
 test('defaults the native type to button', () => {
-  const { result } = renderHook(() => useButton({ type: undefined }))
+  const { result } = renderHook(() => useButton({}))
 
   expect(result.current.props.type).toBe('button')
 })
@@ -82,7 +82,7 @@ test('exposes the normalized props for a narrow input', () => {
   const props: { onClick: () => void; disabled: boolean } = { onClick, disabled: true }
   const { result } = renderHook(() => useButton(props))
 
-  expectTypeOf(result.current.props.type).toEqualTypeOf<'button' | 'submit' | 'reset' | undefined>()
+  expectTypeOf(result.current.props.type).toEqualTypeOf<'button' | 'submit' | 'reset'>()
   expectTypeOf(result.current.props.onClick).toEqualTypeOf<() => void>()
 
   expect(result.current.props.type).toBe('button')
@@ -91,7 +91,9 @@ test('exposes the normalized props for a narrow input', () => {
 })
 
 test('passes a consumer-supplied aria-disabled through', () => {
-  const { result } = renderHook(() => useButton({ 'aria-disabled': true }))
+  const { result } = renderHook(() =>
+    useButton<React.ComponentProps<'button'>>({ 'aria-disabled': true })
+  )
 
   expect(result.current.props['aria-disabled']).toBe(true)
   expect(result.current.disabled).toBe(false)
