@@ -116,6 +116,7 @@ interface JsxHandlerCandidate extends Position {
   valueStart: number | undefined
   tagTarget: CallTarget | undefined
   owners: string[] | undefined
+  elementStart: number
 }
 
 interface ContextCandidate {
@@ -150,7 +151,13 @@ type ResolvedBinding =
 
 type ScopeBinding =
   | { kind: 'module' }
-  | { kind: 'local'; valueStart?: number; aliasName?: string; aliasScopeId?: number }
+  | {
+      kind: 'local'
+      valueStart?: number
+      aliasName?: string
+      aliasRoot?: string
+      aliasScopeId?: number
+    }
   | { kind: 'destructuring'; candidate: DestructuringCandidate }
 
 interface ScopeInfo {
@@ -175,6 +182,8 @@ interface ModuleInfo {
   defaultExpressionTarget: CallTarget | undefined
   exportStars: string[]
   exportStarPositions: Map<string, Position>
+  externalExports: Set<string>
+  hasExternalExportStar: boolean
   reactExportStars: string[]
   reactExportStarPositions: Map<string, Position>
   contexts: Set<string>
@@ -831,6 +840,8 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
   const localBindings = new Map<string, ResolvedBinding>()
   let defaultExpressionTarget: CallTarget | undefined
   const exportStars: string[] = []
+  const externalExports = new Set<string>()
+  let hasExternalExportStar = false
   const exportStarPositions = new Map<string, Position>()
   const reactExportStars: string[] = []
   const reactExportStarPositions = new Map<string, Position>()
@@ -888,6 +899,14 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
       })
     }
   }
+  const accessRootIdentifier = (expression: ts.Expression): string | undefined => {
+    const unwrapped = unwrapExpression(expression)
+    if (ts.isIdentifier(unwrapped)) return unwrapped.text
+    if (ts.isPropertyAccessExpression(unwrapped) || ts.isElementAccessExpression(unwrapped)) {
+      return accessRootIdentifier(unwrapped.expression)
+    }
+    return undefined
+  }
   const registeredDeclarations = new Set<ts.VariableDeclaration>()
   const registerVariableDeclaration = (
     declaration: ts.VariableDeclaration,
@@ -903,10 +922,19 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
           : undefined
       const aliasName =
         initializer !== undefined && ts.isIdentifier(initializer) ? initializer.text : undefined
+      const aliasRoot =
+        initializer !== undefined &&
+        (ts.isPropertyAccessExpression(initializer) || ts.isElementAccessExpression(initializer))
+          ? accessRootIdentifier(initializer)
+          : undefined
       declare(scopeId, declaration.name.text, {
         kind: 'local',
         valueStart: declaration.name.getStart(sourceFile),
-        ...(aliasName !== undefined ? { aliasName, aliasScopeId: sourceScopeId } : {}),
+        ...(aliasName !== undefined
+          ? { aliasName, aliasScopeId: sourceScopeId }
+          : aliasRoot !== undefined
+            ? { aliasRoot, aliasScopeId: sourceScopeId }
+            : {}),
       })
       return
     }
@@ -1184,6 +1212,8 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
             }
           } else if (specifier === undefined) {
             exports.set(exported, { kind: 'local', local })
+          } else {
+            externalExports.add(exported)
           }
         }
       } else if (statement.exportClause && ts.isNamespaceExport(statement.exportClause)) {
@@ -1199,6 +1229,8 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
             if (target !== undefined) {
               exports.set(statement.exportClause.name.text, { kind: 'namespace', target })
             }
+          } else {
+            externalExports.add(statement.exportClause.name.text)
           }
         }
       } else if (specifier !== undefined) {
@@ -1214,6 +1246,8 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
             exportStars.push(target)
             exportStarPositions.set(target, positionOf(statement.moduleSpecifier ?? statement))
           }
+        } else {
+          hasExternalExportStar = true
         }
       }
     } else if (ts.isExportAssignment(statement) && !statement.isExportEquals) {
@@ -1437,12 +1471,13 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
   const collectJsxSpreadExpression = (
     input: ts.Expression,
     tagTarget: CallTarget | undefined,
-    scopeId: number
+    scopeId: number,
+    elementStart: number
   ): void => {
     const expression = unwrapExpression(input)
     if (ts.isConditionalExpression(expression)) {
-      collectJsxSpreadExpression(expression.whenTrue, tagTarget, scopeId)
-      collectJsxSpreadExpression(expression.whenFalse, tagTarget, scopeId)
+      collectJsxSpreadExpression(expression.whenTrue, tagTarget, scopeId, elementStart)
+      collectJsxSpreadExpression(expression.whenFalse, tagTarget, scopeId, elementStart)
       return
     }
     if (ts.isBinaryExpression(expression)) {
@@ -1452,8 +1487,8 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
         operator === ts.SyntaxKind.QuestionQuestionToken ||
         operator === ts.SyntaxKind.AmpersandAmpersandToken
       ) {
-        collectJsxSpreadExpression(expression.left, tagTarget, scopeId)
-        collectJsxSpreadExpression(expression.right, tagTarget, scopeId)
+        collectJsxSpreadExpression(expression.left, tagTarget, scopeId, elementStart)
+        collectJsxSpreadExpression(expression.right, tagTarget, scopeId, elementStart)
       }
       return
     }
@@ -1471,7 +1506,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
     if (!ts.isObjectLiteralExpression(expression)) return
     for (const property of expression.properties) {
       if (ts.isSpreadAssignment(property)) {
-        collectJsxSpreadExpression(property.expression, tagTarget, scopeId)
+        collectJsxSpreadExpression(property.expression, tagTarget, scopeId, elementStart)
         continue
       }
       if (
@@ -1496,6 +1531,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
           valueStart,
           tagTarget,
           owners: ownerAtNode(property),
+          elementStart,
           ...positionOf(property.name),
         })
         continue
@@ -1653,6 +1689,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
               valueStart: unwrapExpression(valueExpression).getStart(sourceFile),
               tagTarget,
               owners: ownerAtNode(node.name),
+              elementStart: element?.getStart(sourceFile) ?? -1,
               ...positionOf(node.name),
             })
           }
@@ -1662,6 +1699,7 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
             valueStart: undefined,
             tagTarget,
             owners: ownerAtNode(node.name),
+            elementStart: element?.getStart(sourceFile) ?? -1,
             ...positionOf(node.name),
           })
         }
@@ -1683,7 +1721,12 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
         (ts.isJsxOpeningElement(element) || ts.isJsxSelfClosingElement(element))
           ? callTargetOf(element.tagName as ts.Expression, scopeId)
           : undefined
-      collectJsxSpreadExpression(node.expression, tagTarget, scopeId)
+      collectJsxSpreadExpression(
+        node.expression,
+        tagTarget,
+        scopeId,
+        element?.getStart(sourceFile) ?? -1
+      )
     }
     if (
       ts.isJsxExpression(node) &&
@@ -1723,6 +1766,8 @@ async function parseModule(filePath: string): Promise<ModuleInfo> {
     defaultExpressionTarget,
     exportStars,
     exportStarPositions,
+    externalExports,
+    hasExternalExportStar,
     reactExportStars,
     reactExportStarPositions,
     contexts,
@@ -1773,7 +1818,8 @@ async function loadModules(rootFiles: string[]): Promise<Map<string, ModuleInfo>
 }
 
 interface PropValueFlags {
-  eventHandler: boolean
+  eventHandlerNames: Set<string>
+  suppressedEventHandlers: Set<string>
   functionProp: boolean
   actionProp: boolean
 }
@@ -1784,16 +1830,41 @@ interface FunctionReturnAnalyzer {
   (info: ModuleInfo, start: number): FunctionReturnAnalysis
   member(info: ModuleInfo, objectStart: number, propertyName: string): FunctionReturnAnalysis
   spreadExpression(info: ModuleInfo, start: number): FunctionReturnAnalysis
+  isServerActionValue(info: ModuleInfo, start: number): boolean
   isNonServerFunctionValue(info: ModuleInfo, start: number): boolean
   isNullishValue(info: ModuleInfo, start: number): boolean
 }
 
 function createPropValueFlags(): PropValueFlags {
-  return { eventHandler: false, functionProp: false, actionProp: false }
+  return {
+    eventHandlerNames: new Set(),
+    suppressedEventHandlers: new Set(),
+    functionProp: false,
+    actionProp: false,
+  }
 }
 
 function mergePropValueFlags(target: PropValueFlags, source: PropValueFlags): void {
-  target.eventHandler ||= source.eventHandler
+  for (const name of source.eventHandlerNames) {
+    target.eventHandlerNames.add(name)
+    target.suppressedEventHandlers.delete(name)
+  }
+  for (const name of source.suppressedEventHandlers) {
+    if (!target.eventHandlerNames.has(name)) target.suppressedEventHandlers.add(name)
+  }
+  target.functionProp ||= source.functionProp
+  target.actionProp ||= source.actionProp
+}
+
+function applySpreadPropValueFlags(target: PropValueFlags, source: PropValueFlags): void {
+  for (const name of source.eventHandlerNames) {
+    target.eventHandlerNames.add(name)
+    target.suppressedEventHandlers.delete(name)
+  }
+  for (const name of source.suppressedEventHandlers) {
+    target.eventHandlerNames.delete(name)
+    target.suppressedEventHandlers.add(name)
+  }
   target.functionProp ||= source.functionProp
   target.actionProp ||= source.actionProp
 }
@@ -1805,6 +1876,20 @@ function markFunctionProp(flags: PropValueFlags, propertyName: string | undefine
   }
 }
 
+function setEventHandlerFlag(flags: PropValueFlags, propertyName: string): void {
+  flags.eventHandlerNames.add(propertyName)
+  flags.suppressedEventHandlers.delete(propertyName)
+}
+
+function suppressEventHandlerFlag(flags: PropValueFlags, propertyName: string): void {
+  flags.eventHandlerNames.delete(propertyName)
+  flags.suppressedEventHandlers.add(propertyName)
+}
+
+function hasEventHandlerFlag(flags: PropValueFlags): boolean {
+  return flags.eventHandlerNames.size > 0
+}
+
 type IdentifierValueResolver = (
   identifier: ts.Identifier
 ) => ts.Expression | ts.FunctionLikeDeclaration | undefined
@@ -1813,7 +1898,8 @@ function expressionPropValueFlags(
   expression: ts.Expression,
   resolveIdentifier?: IdentifierValueResolver,
   seen = new Set<ts.Node>(),
-  isReassigned?: (identifier: ts.Identifier) => boolean
+  isReassigned?: (identifier: ts.Identifier) => boolean,
+  isServerActionExpression?: (expression: ts.Expression) => boolean
 ): PropValueFlags {
   const flags = createPropValueFlags()
   const unwrapped = unwrapExpression(expression)
@@ -1822,18 +1908,25 @@ function expressionPropValueFlags(
     seen.add(unwrapped)
     const value = resolveIdentifier(unwrapped)
     if (value === undefined || isFunctionLikeNode(value)) return flags
-    return expressionPropValueFlags(value, resolveIdentifier, seen, isReassigned)
+    return expressionPropValueFlags(
+      value,
+      resolveIdentifier,
+      seen,
+      isReassigned,
+      isServerActionExpression
+    )
   }
   if (ts.isObjectLiteralExpression(unwrapped)) {
     for (const property of unwrapped.properties) {
       if (ts.isSpreadAssignment(property)) {
-        mergePropValueFlags(
+        applySpreadPropValueFlags(
           flags,
           expressionPropValueFlags(
             property.expression,
             resolveIdentifier,
             new Set(seen),
-            isReassigned
+            isReassigned,
+            isServerActionExpression
           )
         )
         continue
@@ -1847,21 +1940,45 @@ function expressionPropValueFlags(
       ) {
         continue
       }
+      const name = propertyNameText(property.name)
+      const handlerName = name !== undefined && isEventHandlerKey(name) ? name : undefined
       if (
         ts.isPropertyAssignment(property) &&
         isNullishValueExpression(property.initializer, resolveIdentifier, new Set(), isReassigned)
       ) {
+        if (handlerName !== undefined) suppressEventHandlerFlag(flags, handlerName)
         continue
       }
-      const name = propertyNameText(property.name)
-      if (name !== undefined && isEventHandlerKey(name)) {
+      if (handlerName !== undefined) {
         if (
           ts.isShorthandPropertyAssignment(property) &&
           isNullishValueExpression(property.name, resolveIdentifier, new Set(), isReassigned)
         ) {
+          suppressEventHandlerFlag(flags, handlerName)
           continue
         }
-        flags.eventHandler = true
+        const serverAction =
+          ts.isShorthandPropertyAssignment(property) || ts.isPropertyAssignment(property)
+            ? isServerActionExpression !== undefined
+              ? isServerActionExpression(
+                  ts.isShorthandPropertyAssignment(property) ? property.name : property.initializer
+                )
+              : (() => {
+                  const functions = functionsFromExpression(
+                    ts.isShorthandPropertyAssignment(property)
+                      ? property.name
+                      : property.initializer,
+                    resolveIdentifier,
+                    new Set(seen)
+                  )
+                  return functions.length > 0 && functions.every(isServerActionFunction)
+                })()
+            : isFunctionLikeNode(property) && isServerActionFunction(property)
+        if (serverAction) {
+          suppressEventHandlerFlag(flags, handlerName)
+          continue
+        }
+        setEventHandlerFlag(flags, handlerName)
         continue
       }
       if (ts.isShorthandPropertyAssignment(property)) {
@@ -1891,18 +2008,36 @@ function expressionPropValueFlags(
   if (ts.isConditionalExpression(unwrapped)) {
     mergePropValueFlags(
       flags,
-      expressionPropValueFlags(unwrapped.whenTrue, resolveIdentifier, new Set(seen), isReassigned)
+      expressionPropValueFlags(
+        unwrapped.whenTrue,
+        resolveIdentifier,
+        new Set(seen),
+        isReassigned,
+        isServerActionExpression
+      )
     )
     mergePropValueFlags(
       flags,
-      expressionPropValueFlags(unwrapped.whenFalse, resolveIdentifier, new Set(seen), isReassigned)
+      expressionPropValueFlags(
+        unwrapped.whenFalse,
+        resolveIdentifier,
+        new Set(seen),
+        isReassigned,
+        isServerActionExpression
+      )
     )
     return flags
   }
   if (ts.isBinaryExpression(unwrapped)) {
     const operator = unwrapped.operatorToken.kind
     if (operator === ts.SyntaxKind.CommaToken) {
-      return expressionPropValueFlags(unwrapped.right, resolveIdentifier, seen, isReassigned)
+      return expressionPropValueFlags(
+        unwrapped.right,
+        resolveIdentifier,
+        seen,
+        isReassigned,
+        isServerActionExpression
+      )
     }
     if (
       operator === ts.SyntaxKind.BarBarToken ||
@@ -1911,11 +2046,23 @@ function expressionPropValueFlags(
     ) {
       mergePropValueFlags(
         flags,
-        expressionPropValueFlags(unwrapped.left, resolveIdentifier, new Set(seen), isReassigned)
+        expressionPropValueFlags(
+          unwrapped.left,
+          resolveIdentifier,
+          new Set(seen),
+          isReassigned,
+          isServerActionExpression
+        )
       )
       mergePropValueFlags(
         flags,
-        expressionPropValueFlags(unwrapped.right, resolveIdentifier, new Set(seen), isReassigned)
+        expressionPropValueFlags(
+          unwrapped.right,
+          resolveIdentifier,
+          new Set(seen),
+          isReassigned,
+          isServerActionExpression
+        )
       )
     }
     return flags
@@ -1927,7 +2074,12 @@ function expressionPropValueFlags(
     if (ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) {
       mergePropValueFlags(
         flags,
-        syntaxFunctionReturnsPropValueFlags(callback, resolveIdentifier, isReassigned)
+        syntaxFunctionReturnsPropValueFlags(
+          callback,
+          resolveIdentifier,
+          isReassigned,
+          isServerActionExpression
+        )
       )
     }
   }
@@ -1937,19 +2089,33 @@ function expressionPropValueFlags(
 function syntaxFunctionReturnsPropValueFlags(
   node: ts.FunctionLikeDeclaration,
   resolveIdentifier?: IdentifierValueResolver,
-  isReassigned?: (identifier: ts.Identifier) => boolean
+  isReassigned?: (identifier: ts.Identifier) => boolean,
+  isServerActionExpression?: (expression: ts.Expression) => boolean
 ): PropValueFlags {
   const flags = createPropValueFlags()
   const body = node.body
   if (body === undefined) return flags
-  if (!ts.isBlock(body))
-    return expressionPropValueFlags(body, resolveIdentifier, new Set(), isReassigned)
+  if (!ts.isBlock(body)) {
+    return expressionPropValueFlags(
+      body,
+      resolveIdentifier,
+      new Set(),
+      isReassigned,
+      isServerActionExpression
+    )
+  }
   const visit = (current: ts.Node): void => {
     if (current !== body && isFunctionLikeNode(current)) return
     if (ts.isReturnStatement(current) && current.expression !== undefined) {
       mergePropValueFlags(
         flags,
-        expressionPropValueFlags(current.expression, resolveIdentifier, new Set(), isReassigned)
+        expressionPropValueFlags(
+          current.expression,
+          resolveIdentifier,
+          new Set(),
+          isReassigned,
+          isServerActionExpression
+        )
       )
       return
     }
@@ -2692,7 +2858,13 @@ async function createFunctionReturnAnalyzer(
         ) {
           return 3
         }
-        if (ts.isIdentifier(node)) return 1
+        if (
+          ts.isIdentifier(node) ||
+          node.kind === ts.SyntaxKind.NullKeyword ||
+          ts.isVoidExpression(node)
+        ) {
+          return 1
+        }
         return 0
       }
       const visit = (node: ts.Node): void => {
@@ -2735,10 +2907,11 @@ async function createFunctionReturnAnalyzer(
   const isServerActionProperty = (property: ts.Symbol): boolean => {
     const values = valuesFromSymbol(property, new Set())
     if (values.length === 0) return false
-    const functions = values.flatMap((value) =>
-      isFunctionLikeNode(value) ? [value] : functionsFromExpressionWithSymbols(value, new Set())
+    return values.every((value) =>
+      isFunctionLikeNode(value)
+        ? isServerActionFunction(value)
+        : ts.isExpression(value) && isServerActionExpressionWithSymbols(value, new Set())
     )
-    return functions.length > 0 && functions.every(isServerActionFunction)
   }
 
   const typePropValueFlags = (
@@ -2773,9 +2946,16 @@ async function createFunctionReturnAnalyzer(
     for (const property of type.getProperties()) {
       if (!includeOptional && (property.flags & ts.SymbolFlags.Optional) !== 0) continue
       const propertyType = checker.getTypeOfSymbolAtLocation(property, location)
-      if (isOnlyNullishType(propertyType)) continue
+      if (isOnlyNullishType(propertyType)) {
+        if (isEventHandlerKey(property.name)) suppressEventHandlerFlag(flags, property.name)
+        continue
+      }
       if (isEventHandlerKey(property.name)) {
-        flags.eventHandler = true
+        if (isServerActionProperty(property)) {
+          suppressEventHandlerFlag(flags, property.name)
+        } else {
+          setEventHandlerFlag(flags, property.name)
+        }
         continue
       }
       if (
@@ -3171,7 +3351,152 @@ async function createFunctionReturnAnalyzer(
     return functionsFromExpression(unwrapped, resolveIdentifier, seen)
   }
 
-  const collectFunctionReturnFlags = (functionNode: ts.FunctionLikeDeclaration): PropValueFlags => {
+  function isServerActionExpressionWithSymbols(
+    expression: ts.Expression,
+    seen: Set<ts.Node> = new Set()
+  ): boolean {
+    const unwrapped = unwrapExpression(expression)
+    if (seen.has(unwrapped)) return false
+    const nextSeen = new Set(seen)
+    nextSeen.add(unwrapped)
+    if (isFunctionLikeNode(unwrapped)) return isServerActionFunction(unwrapped)
+    if (ts.isConditionalExpression(unwrapped)) {
+      return (
+        isServerActionExpressionWithSymbols(unwrapped.whenTrue, new Set(nextSeen)) &&
+        isServerActionExpressionWithSymbols(unwrapped.whenFalse, new Set(nextSeen))
+      )
+    }
+    if (ts.isBinaryExpression(unwrapped)) {
+      const operator = unwrapped.operatorToken.kind
+      if (operator === ts.SyntaxKind.CommaToken) {
+        return isServerActionExpressionWithSymbols(unwrapped.right, nextSeen)
+      }
+      if (
+        operator === ts.SyntaxKind.BarBarToken ||
+        operator === ts.SyntaxKind.QuestionQuestionToken ||
+        operator === ts.SyntaxKind.AmpersandAmpersandToken ||
+        operator === ts.SyntaxKind.EqualsToken
+      ) {
+        return (
+          isServerActionExpressionWithSymbols(unwrapped.left, new Set(nextSeen)) &&
+          isServerActionExpressionWithSymbols(unwrapped.right, new Set(nextSeen))
+        )
+      }
+    }
+    if (ts.isCallExpression(unwrapped)) {
+      const callees = functionsFromExpressionWithSymbols(unwrapped.expression, new Set(seen))
+      if (callees.length === 0) return false
+      let sawReturn = false
+      const checkReturn = (returnedExpression: ts.Expression): boolean => {
+        sawReturn = true
+        return isServerActionExpressionWithSymbols(returnedExpression, new Set(nextSeen))
+      }
+      for (const callee of callees) {
+        const body = callee.body
+        if (body === undefined) return false
+        if (!ts.isBlock(body)) {
+          if (!checkReturn(body)) return false
+          continue
+        }
+        let calleeProven = true
+        const visit = (current: ts.Node): void => {
+          if (!calleeProven) return
+          if (current !== body && isFunctionLikeNode(current)) return
+          if (ts.isReturnStatement(current)) {
+            if (current.expression === undefined) {
+              calleeProven = false
+              return
+            }
+            if (!checkReturn(current.expression)) calleeProven = false
+            return
+          }
+          ts.forEachChild(current, visit)
+        }
+        visit(body)
+        if (!calleeProven) return false
+      }
+      return sawReturn
+    }
+    if (
+      ts.isIdentifier(unwrapped) ||
+      ts.isPropertyAccessExpression(unwrapped) ||
+      ts.isElementAccessExpression(unwrapped)
+    ) {
+      let symbol: ts.Symbol | undefined
+      if (ts.isIdentifier(unwrapped)) {
+        symbol = checker.getSymbolAtLocation(unwrapped)
+        if (
+          unwrapped.parent !== undefined &&
+          ts.isShorthandPropertyAssignment(unwrapped.parent) &&
+          unwrapped.parent.name === unwrapped
+        ) {
+          symbol = checker.getShorthandAssignmentValueSymbol(unwrapped.parent) ?? symbol
+        }
+      } else if (ts.isPropertyAccessExpression(unwrapped)) {
+        symbol =
+          checker.getSymbolAtLocation(unwrapped.name) ?? checker.getSymbolAtLocation(unwrapped)
+      } else if (ts.isStringLiteralLike(unwrapped.argumentExpression)) {
+        symbol =
+          checker.getSymbolAtLocation(unwrapped.argumentExpression) ??
+          checker.getSymbolAtLocation(unwrapped)
+      }
+      if (symbol === undefined) return false
+      const values = valuesFromSymbol(symbol, new Set())
+      return (
+        values.length > 0 &&
+        values.every((value) =>
+          isFunctionLikeNode(value)
+            ? isServerActionFunction(value)
+            : ts.isExpression(value) &&
+              isServerActionExpressionWithSymbols(value, new Set(nextSeen))
+        )
+      )
+    }
+    return false
+  }
+
+  const isStructuredObjectExpression = (
+    expression: ts.Expression,
+    seen = new Set<ts.Node>()
+  ): boolean => {
+    const unwrapped = unwrapExpression(expression)
+    if (seen.has(unwrapped)) return false
+    seen.add(unwrapped)
+    if (ts.isObjectLiteralExpression(unwrapped)) return true
+    if (ts.isConditionalExpression(unwrapped)) {
+      return (
+        isStructuredObjectExpression(unwrapped.whenTrue, new Set(seen)) &&
+        isStructuredObjectExpression(unwrapped.whenFalse, new Set(seen))
+      )
+    }
+    if (ts.isBinaryExpression(unwrapped)) {
+      const operator = unwrapped.operatorToken.kind
+      if (operator === ts.SyntaxKind.CommaToken) {
+        return isStructuredObjectExpression(unwrapped.right, seen)
+      }
+      if (
+        operator === ts.SyntaxKind.BarBarToken ||
+        operator === ts.SyntaxKind.QuestionQuestionToken ||
+        operator === ts.SyntaxKind.AmpersandAmpersandToken
+      ) {
+        return (
+          isStructuredObjectExpression(unwrapped.left, new Set(seen)) &&
+          isStructuredObjectExpression(unwrapped.right, new Set(seen))
+        )
+      }
+    }
+    if (ts.isIdentifier(unwrapped)) {
+      const value = resolveIdentifierValue(unwrapped)
+      if (value !== undefined && !isFunctionLikeNode(value)) {
+        return isStructuredObjectExpression(value, seen)
+      }
+    }
+    return false
+  }
+
+  const collectFunctionReturnFlags = (
+    functionNode: ts.FunctionLikeDeclaration
+  ): { flags: PropValueFlags; exact: boolean; needsFallback: boolean } => {
     const resultFlags = createPropValueFlags()
     const activeFunctions = new Set<ts.FunctionLikeDeclaration>()
     const isCallableExpression = (expression: ts.Expression): boolean =>
@@ -3277,7 +3602,7 @@ async function createFunctionReturnAnalyzer(
         for (const property of unwrapped.properties) {
           if (ts.isSpreadAssignment(property)) {
             const spread = inspect(property.expression, new Set(seen))
-            mergePropValueFlags(flags, spread.flags)
+            applySpreadPropValueFlags(flags, spread.flags)
             if (!spread.exact) exact = false
             continue
           }
@@ -3290,6 +3615,8 @@ async function createFunctionReturnAnalyzer(
           ) {
             continue
           }
+          const name = propertyNameText(property.name)
+          const handlerName = name !== undefined && isEventHandlerKey(name) ? name : undefined
           if (
             ts.isPropertyAssignment(property) &&
             isNullishValueExpression(
@@ -3299,11 +3626,11 @@ async function createFunctionReturnAnalyzer(
               isReassignedIdentifier
             )
           ) {
+            if (handlerName !== undefined) suppressEventHandlerFlag(flags, handlerName)
             continue
           }
-          const name = propertyNameText(property.name)
           if (name === undefined) continue
-          if (isEventHandlerKey(name)) {
+          if (handlerName !== undefined) {
             if (
               ts.isShorthandPropertyAssignment(property) &&
               isNullishValueExpression(
@@ -3313,9 +3640,22 @@ async function createFunctionReturnAnalyzer(
                 isReassignedIdentifier
               )
             ) {
+              suppressEventHandlerFlag(flags, handlerName)
               continue
             }
-            flags.eventHandler = true
+            const serverAction =
+              ts.isShorthandPropertyAssignment(property) || ts.isPropertyAssignment(property)
+                ? isServerActionExpressionWithSymbols(
+                    ts.isShorthandPropertyAssignment(property)
+                      ? property.name
+                      : property.initializer
+                  )
+                : isFunctionLikeNode(property) && isServerActionFunction(property)
+            if (serverAction) {
+              suppressEventHandlerFlag(flags, handlerName)
+              continue
+            }
+            setEventHandlerFlag(flags, handlerName)
             continue
           }
           if (ts.isShorthandPropertyAssignment(property)) {
@@ -3385,14 +3725,15 @@ async function createFunctionReturnAnalyzer(
           unwrapped,
           resolveIdentifier,
           new Set(seen),
-          isReassignedIdentifier
+          isReassignedIdentifier,
+          isServerActionExpressionWithSymbols
         )
       )
       mergePropValueFlags(
         flags,
         typePropValueFlags(
-          checker.getTypeAtLocation(unwrapped),
-          unwrapped,
+          checker.getTypeAtLocation(expression),
+          expression,
           new Set(),
           new Set(),
           true
@@ -3435,21 +3776,35 @@ async function createFunctionReturnAnalyzer(
       }
     }
     const body = functionNode.body
-    if (body === undefined) return resultFlags
-    if (!ts.isBlock(body)) {
-      mergePropValueFlags(resultFlags, inspect(body).flags)
-      return resultFlags
+    if (body === undefined) {
+      return { flags: resultFlags, exact: false, needsFallback: false }
     }
+    if (!ts.isBlock(body)) {
+      const resolved = inspect(body)
+      mergePropValueFlags(resultFlags, resolved.flags)
+      return {
+        flags: resultFlags,
+        exact: resolved.exact,
+        needsFallback: !resolved.exact && !isStructuredObjectExpression(body),
+      }
+    }
+    let exact = true
+    let needsFallback = false
     const visit = (current: ts.Node): void => {
       if (current !== body && isFunctionLikeNode(current)) return
       if (ts.isReturnStatement(current) && current.expression !== undefined) {
-        mergePropValueFlags(resultFlags, inspect(current.expression).flags)
+        const resolved = inspect(current.expression)
+        mergePropValueFlags(resultFlags, resolved.flags)
+        if (!resolved.exact) {
+          exact = false
+          if (!isStructuredObjectExpression(current.expression)) needsFallback = true
+        }
         return
       }
       ts.forEachChild(current, visit)
     }
     visit(body)
-    return resultFlags
+    return { flags: resultFlags, exact, needsFallback }
   }
 
   const analyzeFunctionNodes = (
@@ -3460,7 +3815,19 @@ async function createFunctionReturnAnalyzer(
     const bodyfulNodes = functionNodes.filter((functionNode) => functionNode.body !== undefined)
     if (functionNodes.length > 0) {
       for (const functionNode of bodyfulNodes) {
-        mergePropValueFlags(result, collectFunctionReturnFlags(functionNode))
+        const analyzed = collectFunctionReturnFlags(functionNode)
+        mergePropValueFlags(result, analyzed.flags)
+        if (analyzed.needsFallback) {
+          const fallbackFlags = createPropValueFlags()
+          const type = checker.getTypeAtLocation(functionNode)
+          for (const signature of type.getCallSignatures()) {
+            mergePropValueFlags(
+              fallbackFlags,
+              typePropValueFlags(signature.getReturnType(), functionNode, new Set(), new Set())
+            )
+          }
+          mergePropValueFlags(result, fallbackFlags)
+        }
       }
       const bodylessNodes = functionNodes.filter((functionNode) => functionNode.body === undefined)
       for (const functionNode of bodylessNodes) {
@@ -3577,6 +3944,14 @@ async function createFunctionReturnAnalyzer(
     return result
   }
 
+  const isServerActionValue = (info: ModuleInfo, start: number): boolean => {
+    const filePath = path.resolve(info.filePath)
+    const node = getValueNodes(filePath).get(start)
+    if (node === undefined || !sourceFiles.has(filePath)) return false
+    if (isFunctionLikeNode(node)) return isServerActionFunction(node)
+    return ts.isExpression(node) && isServerActionExpressionWithSymbols(node)
+  }
+
   const isNonServerFunctionValue = (info: ModuleInfo, start: number): boolean => {
     const filePath = path.resolve(info.filePath)
     const node = getValueNodes(filePath).get(start)
@@ -3626,6 +4001,28 @@ async function createFunctionReturnAnalyzer(
     ) {
       return true
     }
+    if (ts.isConditionalExpression(unwrapped)) {
+      return (
+        expressionResolvesToNullish(unwrapped.whenTrue, new Set(seen)) &&
+        expressionResolvesToNullish(unwrapped.whenFalse, new Set(seen))
+      )
+    }
+    if (ts.isBinaryExpression(unwrapped)) {
+      const operator = unwrapped.operatorToken.kind
+      if (operator === ts.SyntaxKind.CommaToken || operator === ts.SyntaxKind.EqualsToken) {
+        return expressionResolvesToNullish(unwrapped.right, new Set(seen))
+      }
+      if (
+        operator === ts.SyntaxKind.BarBarToken ||
+        operator === ts.SyntaxKind.QuestionQuestionToken ||
+        operator === ts.SyntaxKind.AmpersandAmpersandToken
+      ) {
+        return (
+          expressionResolvesToNullish(unwrapped.left, new Set(seen)) &&
+          expressionResolvesToNullish(unwrapped.right, new Set(seen))
+        )
+      }
+    }
     if (!ts.isIdentifier(unwrapped)) return false
     if (isReassignedIdentifier(unwrapped)) return false
     let symbol = checker.getSymbolAtLocation(unwrapped)
@@ -3658,6 +4055,7 @@ async function createFunctionReturnAnalyzer(
     const filePath = path.resolve(info.filePath)
     const node = getValueNodes(filePath).get(start)
     if (node === undefined || !sourceFiles.has(filePath)) return false
+    if (node.kind === ts.SyntaxKind.NullKeyword || ts.isVoidExpression(node)) return true
     if (ts.isSetAccessorDeclaration(node)) return true
     if (ts.isGetAccessorDeclaration(node)) {
       const body = node.body
@@ -3689,6 +4087,7 @@ async function createFunctionReturnAnalyzer(
   const analyzer = analyzeValue as FunctionReturnAnalyzer
   analyzer.member = analyzeMember
   analyzer.spreadExpression = analyzeSpreadExpression
+  analyzer.isServerActionValue = isServerActionValue
   analyzer.isNonServerFunctionValue = isNonServerFunctionValue
   analyzer.isNullishValue = isNullishJavaScriptValue
   return analyzer
@@ -4088,6 +4487,105 @@ function tagTargetIsClient(
   return isClientResolvedBinding(modules, state, resolved, true)
 }
 
+function moduleExportIsExternal(
+  modules: Map<string, ModuleInfo>,
+  filePath: string,
+  name: string,
+  seen = new Set<string>()
+): boolean {
+  const key = `${filePath}#${name}`
+  if (seen.has(key)) return false
+  seen.add(key)
+  const info = modules.get(filePath)
+  if (info === undefined) return false
+  if (info.externalExports.has(name)) return true
+  const entry = info.exports.get(name)
+  if (entry !== undefined) {
+    if (entry.kind === 'reexport') {
+      return moduleExportIsExternal(modules, entry.target, entry.imported, seen)
+    }
+    return false
+  }
+  if (info.hasExternalExportStar) return true
+  for (const target of info.exportStars) {
+    if (moduleExportIsExternal(modules, target, name, seen)) return true
+  }
+  return false
+}
+
+function resolvesToExternalBinding(
+  modules: Map<string, ModuleInfo>,
+  info: ModuleInfo,
+  name: string,
+  scopeId: number,
+  seen = new Set<string>()
+): boolean {
+  const key = `${scopeId}:${name}`
+  if (seen.has(key)) return false
+  seen.add(key)
+  const binding = getScopeBinding(info, scopeId, name)
+  if (binding === undefined) {
+    const imported = info.imports.get(name)
+    if (imported !== undefined) {
+      if (imported.imported === '*') {
+        return modules.get(imported.target)?.hasExternalExportStar === true
+      }
+      return moduleExportIsExternal(modules, imported.target, imported.imported)
+    }
+    return true
+  }
+  if (binding.kind === 'local') {
+    const aliasName = binding.aliasName ?? binding.aliasRoot
+    if (aliasName === undefined) return false
+    return resolvesToExternalBinding(
+      modules,
+      info,
+      aliasName,
+      binding.aliasScopeId ?? info.rootScopeId,
+      seen
+    )
+  }
+  if (binding.kind === 'destructuring') {
+    if (binding.candidate.resolved !== undefined) return false
+    return resolvesToExternalBinding(
+      modules,
+      info,
+      binding.candidate.sourceName,
+      binding.candidate.sourceScopeId,
+      seen
+    )
+  }
+  if (binding.kind === 'module') {
+    const imported = info.imports.get(name)
+    if (imported === undefined) return false
+    if (imported.imported === '*') {
+      return modules.get(imported.target)?.hasExternalExportStar === true
+    }
+    return moduleExportIsExternal(modules, imported.target, imported.imported)
+  }
+  return false
+}
+
+function tagTargetIsUnresolvedExternal(
+  modules: Map<string, ModuleInfo>,
+  info: ModuleInfo,
+  tagTarget: CallTarget | undefined
+): boolean {
+  if (tagTarget === undefined) return false
+  let rootName: string | undefined
+  if (tagTarget.kind === 'identifier') {
+    rootName = tagTarget.name
+    if (!/^[A-Z]/.test(rootName)) return false
+  } else if (tagTarget.kind === 'member') {
+    rootName = tagTarget.object
+  } else {
+    const match = /^([A-Za-z_$][\w$]*)(?:\.[A-Za-z_$][\w$]*)+$/.exec(tagTarget.name)
+    if (match !== null) rootName = match[1]
+  }
+  if (rootName === undefined) return false
+  return resolvesToExternalBinding(modules, info, rootName, tagTarget.scopeId)
+}
+
 function tagTargetNeedsClient(
   modules: Map<string, ModuleInfo>,
   info: ModuleInfo,
@@ -4097,7 +4595,8 @@ function tagTargetNeedsClient(
 ): boolean {
   return (
     isIntrinsicJsxTagTarget(tagTarget) ||
-    tagTargetIsClient(modules, info, bindings, state, tagTarget)
+    tagTargetIsClient(modules, info, bindings, state, tagTarget) ||
+    tagTargetIsUnresolvedExternal(modules, info, tagTarget)
   )
 }
 
@@ -4217,9 +4716,12 @@ function findSpreadHandlerTrigger(
       clientState,
       spreadCall.tagTarget
     )
-    const tagNeedsClient = isIntrinsicJsxTagTarget(spreadCall.tagTarget) || tagIsClient
+    const tagNeedsClient =
+      isIntrinsicJsxTagTarget(spreadCall.tagTarget) ||
+      tagIsClient ||
+      tagTargetIsUnresolvedExternal(modules, info, spreadCall.tagTarget)
     if (
-      (analysis.eventHandler && tagNeedsClient) ||
+      (hasEventHandlerFlag(analysis) && tagNeedsClient) ||
       (analysis.functionProp && tagIsClient) ||
       (analysis.actionProp && intrinsicTagAcceptsServerAction(spreadCall.tagTarget))
     ) {
@@ -4233,6 +4735,32 @@ function findSpreadHandlerTrigger(
   return undefined
 }
 
+function effectiveJsxHandlerCandidates(
+  info: ModuleInfo,
+  analyzer: FunctionReturnAnalyzer
+): JsxHandlerCandidate[] {
+  const byElement = new Map<number, Map<string, JsxHandlerCandidate | undefined>>()
+  for (const candidate of info.jsxHandlerCandidates) {
+    let byName = byElement.get(candidate.elementStart)
+    if (byName === undefined) {
+      byName = new Map()
+      byElement.set(candidate.elementStart, byName)
+    }
+    const active =
+      candidate.valueStart === undefined ||
+      (!analyzer.isNullishValue(info, candidate.valueStart) &&
+        !analyzer.isServerActionValue(info, candidate.valueStart))
+    byName.set(candidate.name, active ? candidate : undefined)
+  }
+  const result: JsxHandlerCandidate[] = []
+  for (const byName of byElement.values()) {
+    for (const candidate of byName.values()) {
+      if (candidate !== undefined) result.push(candidate)
+    }
+  }
+  return result
+}
+
 function findJsxHandlerTrigger(
   modules: Map<string, ModuleInfo>,
   info: ModuleInfo,
@@ -4241,10 +4769,7 @@ function findJsxHandlerTrigger(
   analyzer: FunctionReturnAnalyzer | undefined
 ): Trigger | undefined {
   if (analyzer === undefined) return undefined
-  for (const candidate of info.jsxHandlerCandidates) {
-    if (candidate.valueStart !== undefined && analyzer.isNullishValue(info, candidate.valueStart)) {
-      continue
-    }
+  for (const candidate of effectiveJsxHandlerCandidates(info, analyzer)) {
     if (!tagTargetNeedsClient(modules, info, bindings, clientState, candidate.tagTarget)) {
       continue
     }
@@ -4560,13 +5085,7 @@ async function analyzeFilePaths(filePaths: string[]): Promise<string[]> {
         }
       }
       if (returnsEventHandlerProps !== undefined) {
-        for (const candidate of info.jsxHandlerCandidates) {
-          if (
-            candidate.valueStart !== undefined &&
-            returnsEventHandlerProps.isNullishValue(info, candidate.valueStart)
-          ) {
-            continue
-          }
+        for (const candidate of effectiveJsxHandlerCandidates(info, returnsEventHandlerProps)) {
           if (!tagTargetNeedsClient(modules, info, bindings, clientBindings, candidate.tagTarget)) {
             continue
           }
@@ -4580,7 +5099,10 @@ async function analyzeFilePaths(filePaths: string[]): Promise<string[]> {
             clientBindings,
             spreadCall.tagTarget
           )
-          const tagNeedsClient = isIntrinsicJsxTagTarget(spreadCall.tagTarget) || tagIsClient
+          const tagNeedsClient =
+            isIntrinsicJsxTagTarget(spreadCall.tagTarget) ||
+            tagIsClient ||
+            tagTargetIsUnresolvedExternal(modules, info, spreadCall.tagTarget)
           if (!tagNeedsClient) continue
           const analysis = analyzeSpreadCall(
             modules,
@@ -4590,7 +5112,7 @@ async function analyzeFilePaths(filePaths: string[]): Promise<string[]> {
             returnsEventHandlerProps
           )
           if (
-            (analysis.eventHandler && tagNeedsClient) ||
+            (hasEventHandlerFlag(analysis) && tagNeedsClient) ||
             (analysis.functionProp && tagIsClient) ||
             (analysis.actionProp && intrinsicTagAcceptsServerAction(spreadCall.tagTarget))
           ) {
