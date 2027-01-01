@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.14.0](https://github.com/reelout/chiplet/compare/v0.13.0...v0.14.0) (2027-01-01)
+
+### ⚠ BREAKING CHANGES
+
+- **hook:** unify props types and menu item composition
+
+### Code Refactoring
+
+- **hook:** unify props types and menu item composition ([119aa27](https://github.com/reelout/chiplet/commit/119aa27b663a407dfe54a0fd14a9511f850bd7f5))
+
 ## [0.13.0](https://github.com/reelout/chiplet/compare/v0.12.0...v0.13.0) (2026-12-30)
 
 ### ⚠ BREAKING CHANGES
