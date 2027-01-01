@@ -619,6 +619,31 @@ test('treats the value as disabled when either the prop or context is disabled',
   }
 })
 
+test('ignores changes while disabled', async () => {
+  const onChange = vi.fn()
+
+  const { result, rerender } = renderHook(
+    ({ disabled }) => useChecked({ value: 1, disabled, onChange }),
+    { initialProps: { disabled: true } }
+  )
+
+  await act(() => result.current.onChange(createEvent({}), true))
+
+  expect(onChange).not.toHaveBeenCalled()
+  expect(result.current).toEqual({
+    value: 1,
+    disabled: true,
+    onChange: expect.any(Function),
+  })
+
+  rerender({ disabled: false })
+
+  await act(() => result.current.onChange(createEvent({}), true))
+
+  expect(onChange).toHaveBeenCalledTimes(1)
+  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ defaultPrevented: false }), true)
+})
+
 test('lets the multiple prop override the context value', async () => {
   {
     context.multiple = false

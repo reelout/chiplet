@@ -1,6 +1,6 @@
 'use client'
 import clsx from 'clsx'
-import { useGroup } from '../../hook/form/useGroup'
+import { useCheckboxGroup } from '../../hook/form/useCheckboxGroup'
 import type { ChangeCallback } from '../../hook/form/useDefault'
 import { checkboxGroupClass } from './Checkbox.css'
 
@@ -14,13 +14,7 @@ export interface CheckboxGroupProps extends Omit<React.ComponentProps<'fieldset'
 }
 
 export function CheckboxGroup(props: CheckboxGroupProps) {
-  const {
-    defaultValue: _defaultValue,
-    value: _value,
-    multiple: _multiple,
-    onChange: _onChange,
-    ...attrs
-  } = useGroup(props).props
+  const group = useCheckboxGroup(props)
 
-  return <fieldset {...attrs} className={clsx(checkboxGroupClass, attrs.className)} />
+  return <fieldset {...group.props} className={clsx(checkboxGroupClass, group.props.className)} />
 }

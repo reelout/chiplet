@@ -1,28 +1,46 @@
 'use client'
-import type { ChangeCallback } from './useDefault'
-import { useChecked } from './useChecked'
+import { useCallback } from 'react'
+import { useChecked, type UseCheckedProps } from './useChecked'
 
-interface Props {
-  name?: string | undefined
-  value: string | number
-  defaultChecked?: boolean | undefined
-  checked?: boolean | undefined
-  multiple?: boolean | undefined
-  disabled?: boolean | undefined
-  onChange?: ChangeCallback<React.SyntheticEvent, boolean> | undefined
+export interface UseRadioProps extends UseCheckedProps<string | number> {
+  type?: 'radio' | undefined
 }
 
-export function useRadio<P extends Props>(props: P) {
-  props = useChecked<P>({
+export function useRadio<P extends UseRadioProps>(props: P) {
+  const type = props.type || 'radio'
+
+  const checkedProps = useChecked<P>({
     ...props,
     defaultChecked: props.defaultChecked ?? false,
     multiple: false,
   })
 
-  props = {
-    ...props,
-    multiple: undefined,
-  }
+  const {
+    multiple: _multiple,
+    onChange,
+    checked,
+    disabled,
+    defaultChecked,
+    ...attrs
+  } = checkedProps
 
-  return props
+  const handleChange = useCallback<React.ChangeEventHandler<HTMLInputElement>>(
+    (ev) => {
+      onChange?.(ev, ev.currentTarget.checked)
+    },
+    [onChange]
+  )
+
+  return {
+    props: {
+      ...attrs,
+      type,
+      defaultChecked,
+      checked,
+      disabled,
+      onChange: handleChange,
+    },
+    checked,
+    disabled: Boolean(disabled),
+  }
 }

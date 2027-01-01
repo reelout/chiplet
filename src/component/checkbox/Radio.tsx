@@ -9,7 +9,7 @@ export type RadioSize = 'small' | 'medium' | 'large'
 
 export interface RadioProps extends Omit<
   React.ComponentProps<'input'>,
-  'size' | 'onChange' | 'slot'
+  'type' | 'size' | 'onChange' | 'slot'
 > {
   size?: RadioSize | undefined
   value: string
@@ -21,7 +21,9 @@ export interface RadioProps extends Omit<
 }
 
 export function Radio(props: RadioProps) {
-  const { className, style, size = 'medium', onChange, slot, ...attrs } = useRadio(props)
+  const radio = useRadio(props)
+
+  const { className, style, size = 'medium', slot, ...attrs } = radio.props
 
   return (
     <div
@@ -29,12 +31,7 @@ export function Radio(props: RadioProps) {
       className={clsx(radioRecipe({ size }), slot?.root?.className, className)}
       style={style}
     >
-      <input
-        {...slot?.input}
-        {...attrs}
-        type='radio'
-        onChange={(ev) => onChange?.(ev, ev.currentTarget.checked)}
-      />
+      <input {...slot?.input} {...attrs} />
       <RadioUnchecked className={radioUncheckedIconClass} />
       <RadioChecked className={radioCheckedIconClass} />
     </div>
