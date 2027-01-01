@@ -1,8 +1,6 @@
 'use client'
 import clsx from 'clsx'
-import { useLayoutEffect } from 'react'
 import { useCheckbox } from '../../hook/form/useCheckbox'
-import { useRefObject } from '../../hook/react/useRefObject'
 import type { ChangeCallback } from '../../hook/form/useDefault'
 import { CheckboxChecked, CheckboxIndeterminate, CheckboxUnchecked } from './icon'
 import {
@@ -16,7 +14,7 @@ export type CheckboxSize = 'small' | 'medium' | 'large'
 
 export interface CheckboxProps extends Omit<
   React.ComponentProps<'input'>,
-  'size' | 'onChange' | 'slot'
+  'type' | 'size' | 'onChange' | 'slot'
 > {
   size?: CheckboxSize | undefined
   value: string
@@ -29,29 +27,9 @@ export interface CheckboxProps extends Omit<
 }
 
 export function Checkbox(props: CheckboxProps) {
-  const {
-    className,
-    style,
-    size = 'medium',
-    indeterminate,
-    onChange,
-    slot,
-    ...attrs
-  } = useCheckbox(props)
+  const checkbox = useCheckbox(props)
 
-  const ref = useRefObject(attrs.ref)
-
-  useLayoutEffect(() => {
-    /* istanbul ignore else */
-    if (ref.current) {
-      // When a checkbox has both `indeterminate` and `checked` set to true,
-      // only the `indeterminate` state will be activated in Chromium browser.
-      // Writing the 'indeterminate' IDL attribute mutates the value returned
-      // by the 'current' getter, which the compiler cannot prove mutable.
-      // eslint-disable-next-line react-compiler/react-compiler
-      ref.current.indeterminate = !ref.current.checked && !!indeterminate
-    }
-  })
+  const { className, style, size = 'medium', slot, ...attrs } = checkbox.props
 
   return (
     <div
@@ -59,13 +37,7 @@ export function Checkbox(props: CheckboxProps) {
       className={clsx(checkboxRecipe({ size }), slot?.root?.className, className)}
       style={style}
     >
-      <input
-        {...slot?.input}
-        {...attrs}
-        type='checkbox'
-        onChange={(ev) => onChange?.(ev, ev.currentTarget.checked)}
-        ref={ref}
-      />
+      <input {...slot?.input} {...attrs} />
       <CheckboxUnchecked className={checkboxUncheckedIconClass} />
       <CheckboxIndeterminate className={checkboxIndeterminateIconClass} />
       <CheckboxChecked className={checkboxCheckedIconClass} />

@@ -1,6 +1,6 @@
 import { FormContext } from '#hook/form/context'
 import { useChange } from '#hook/form/useChange'
-import { useCheckbox } from '#hook/form/useCheckbox'
+import { useChecked } from '#hook/form/useChecked'
 import { useDefault, type ChangeCallback } from '#hook/form/useDefault'
 import { useForm } from '#hook/form/useForm'
 import { useGroup } from '#hook/form/useGroup'
@@ -63,12 +63,13 @@ interface CheckboxProps extends Omit<React.ComponentProps<'div'>, 'onChange'> {
   value: number
   defaultChecked?: boolean | undefined
   checked?: boolean | undefined
+  multiple?: boolean | undefined
   disabled?: boolean | undefined
   onChange?: ChangeCallback<React.MouseEvent<HTMLDivElement>, boolean> | undefined
 }
 
 function Checkbox(props: CheckboxProps) {
-  props = useCheckbox(props)
+  props = useChecked({ ...props, defaultChecked: props.defaultChecked ?? false, multiple: true })
 
   {
     const [checked, onChange] = useDefault({
@@ -86,6 +87,7 @@ function Checkbox(props: CheckboxProps) {
     defaultChecked: _defaultChecked,
     checked,
     disabled,
+    multiple: _multiple,
     onChange: _onChange,
     ...attrs
   } = useChange(props.checked, props)
