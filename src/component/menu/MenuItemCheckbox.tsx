@@ -4,7 +4,7 @@ import { Checkmark24Regular } from '../icon'
 import { menuItemIconClass } from './Menu.css'
 import { renderMenuItem, type MenuItemProps } from './renderMenuItem'
 
-export interface MenuItemCheckboxProps extends Omit<MenuItemProps, 'onChange'> {
+export interface MenuItemCheckboxProps extends Omit<MenuItemProps, 'onChange' | 'before'> {
   name: string
   value: string
   defaultChecked?: boolean | undefined

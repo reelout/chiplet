@@ -4,21 +4,14 @@ import { type Root, createRoot } from 'react-dom/client'
 import { useIsomorphicLayoutEffect } from '../react/useIsomorphicLayoutEffect'
 import { useRefObject } from '../react/useRefObject'
 
-interface Props extends React.RefAttributes<HTMLElement>, React.PropsWithChildren {
+export interface UseShadowRootProps
+  extends React.RefAttributes<HTMLElement>, React.PropsWithChildren {
   delegatesFocus?: boolean | undefined
 }
 
-export type UseShadowRootProps<P extends Props> = Omit<
-  P & Omit<Props, keyof P>,
-  'children' | 'delegatesFocus'
->
-
-export function useShadowRoot<P extends Props>(
-  props: P
-): {
-  props: UseShadowRootProps<P>
-} {
-  const { children, delegatesFocus = false, ref, ...rest } = props
+export function useShadowRoot<P extends UseShadowRootProps>(props: P) {
+  const { children, delegatesFocus = false, ...rest } = props
+  const { ref } = props
   const hostRef = useRefObject<HTMLElement>(ref)
   const nestedRootRef = useRef<Root | null>(null)
 
@@ -53,6 +46,6 @@ export function useShadowRoot<P extends Props>(
     props: {
       ...rest,
       ref: hostRef,
-    } satisfies Omit<Props, 'children' | 'delegatesFocus'> as UseShadowRootProps<P>,
+    },
   }
 }

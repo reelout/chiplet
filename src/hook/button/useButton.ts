@@ -1,16 +1,6 @@
-interface Props extends React.AriaAttributes {
-  disabled?: boolean | undefined
-  type?: 'button' | 'submit' | 'reset' | undefined
-}
+export type UseButtonProps = Pick<React.ButtonHTMLAttributes<Element>, 'disabled' | 'type'>
 
-export type UseButtonProps<P extends Props> = P & Omit<Props, keyof P>
-
-export function useButton<P extends Props>(
-  props: P
-): {
-  props: UseButtonProps<P>
-  disabled: boolean
-} {
+export function useButton<P extends UseButtonProps>(props: P) {
   const { disabled, type } = props
 
   return {
@@ -18,7 +8,7 @@ export function useButton<P extends Props>(
       ...props,
       type: type || 'button',
       disabled,
-    } satisfies Props as UseButtonProps<P>,
+    },
     disabled: Boolean(disabled),
   }
 }

@@ -33,16 +33,16 @@ test('preserves an explicit role', () => {
   expect(result.current.props.role).toBe('menuitemcheckbox')
 })
 
-test('types inline event handlers with HTMLElement targets', () => {
+test('types inline event handlers with Element targets', () => {
   renderHook(() =>
     useMenuItem({
       onClick: (ev) => {
-        expectTypeOf(ev).toEqualTypeOf<React.MouseEvent<HTMLElement>>()
-        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & HTMLElement>()
+        expectTypeOf(ev).toEqualTypeOf<React.MouseEvent<Element>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & Element>()
       },
       onKeyDown: (ev) => {
-        expectTypeOf(ev).toEqualTypeOf<React.KeyboardEvent<HTMLElement>>()
-        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & HTMLElement>()
+        expectTypeOf(ev).toEqualTypeOf<React.KeyboardEvent<Element>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & Element>()
       },
     })
   )

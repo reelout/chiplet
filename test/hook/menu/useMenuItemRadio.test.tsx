@@ -1,6 +1,6 @@
 import { FormContext } from '#hook/form/context'
 import type { ChangeCallback } from '#hook/form/useDefault'
-import { useMenuItemRadio } from '#hook/menu/useMenuItemRadio'
+import { useMenuItemRadio, type UseMenuItemRadioProps } from '#hook/menu/useMenuItemRadio'
 import { OverlayContext } from '#hook/popover/context'
 import type { Overlay } from '#hook/popover/useOverlay'
 import { renderHook } from '@testing-library/react'
@@ -26,7 +26,6 @@ test('returns menuitemradio props and closes the overlay on change', async () =>
         value: 'medium',
         defaultChecked: false,
         checked: false,
-        multiple: true,
         disabled: false,
         onChange,
         onClick,
@@ -34,6 +33,8 @@ test('returns menuitemradio props and closes the overlay on change', async () =>
     { wrapper: Wrapper }
   )
 
+  expectTypeOf<UseMenuItemRadioProps>().not.toHaveProperty('multiple')
+  expectTypeOf(result.current.props).not.toHaveProperty('multiple')
   expectTypeOf(result.current.props).not.toHaveProperty('disabled')
   expect(result.current.checked).toBe(false)
   expect(result.current.disabled).toBe(false)
@@ -80,19 +81,19 @@ test('preserves an explicit role', () => {
   expect(result.current.props.role).toBe('menuitem')
 })
 
-test('types inline event handlers with HTMLElement targets', () => {
+test('types inline event handlers with Element targets', () => {
   renderHook(() =>
     useMenuItemRadio({
       name: 'size',
       value: 'medium',
       checked: false,
       onClick: (ev) => {
-        expectTypeOf(ev).toEqualTypeOf<React.MouseEvent<HTMLElement>>()
-        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & HTMLElement>()
+        expectTypeOf(ev).toEqualTypeOf<React.MouseEvent<Element>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & Element>()
       },
       onKeyDown: (ev) => {
-        expectTypeOf(ev).toEqualTypeOf<React.KeyboardEvent<HTMLElement>>()
-        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & HTMLElement>()
+        expectTypeOf(ev).toEqualTypeOf<React.KeyboardEvent<Element>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & Element>()
       },
     })
   )

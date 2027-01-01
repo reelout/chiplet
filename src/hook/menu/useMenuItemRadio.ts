@@ -1,46 +1,45 @@
 'use client'
-import { useInteractive } from '../accessibility/useInteractive'
-import { useKeyboard } from '../accessibility/keyboard/useKeyboard'
-import { useChange } from '../form/useChange'
-import { useRadio } from '../form/useRadio'
-import { useClose } from '../popover/useClose'
+import type { Prettify } from '../../util/type/prettify'
+import { useKeyboard, type UseKeyboardProps } from '../accessibility/keyboard/useKeyboard'
+import { useInteractive, type UseInteractiveProps } from '../accessibility/useInteractive'
+import { useChange, type UseChangeProps } from '../form/useChange'
+import { useChecked, type UseCheckedProps } from '../form/useChecked'
+import { useClose, type UseCloseProps } from '../popover/useClose'
 
-type Props = Parameters<typeof useRadio>[0] &
-  Omit<Parameters<typeof useChange>[1], 'onClick'> &
-  Omit<Parameters<typeof useClose>[0], 'onClick'> &
-  Omit<Parameters<typeof useKeyboard>[0], 'onClick' | 'onKeyDown'> &
-  Parameters<typeof useInteractive>[0]
+export type UseMenuItemRadioProps = Prettify<
+  Omit<UseCheckedProps<string | number>, 'multiple'> &
+    UseChangeProps &
+    UseCloseProps &
+    UseKeyboardProps &
+    UseInteractiveProps
+>
 
-type ConsumedProps =
-  'checked' | 'defaultChecked' | 'disabled' | 'multiple' | 'name' | 'onChange' | 'value'
-
-export type UseMenuItemRadioProps<P extends Props> = Omit<P & Omit<Props, keyof P>, ConsumedProps>
-
-export function useMenuItemRadio<P extends Props>(
-  props: P
-): {
-  props: UseMenuItemRadioProps<P>
-  checked: boolean | undefined
-  disabled: boolean
-} {
-  props = useRadio(props)
-  props = useChange(props.checked, props)
-  props = useClose(props)
-  props = useKeyboard(props)
-
+export function useMenuItemRadio<P extends UseMenuItemRadioProps>(props: P) {
   const role = props.role || 'menuitemradio'
 
-  props = { ...props, role }
+  const roleProps = { ...props, role }
 
-  const interactive = useInteractive(props)
+  const checkedProps = useChecked({
+    ...roleProps,
+    defaultChecked: roleProps.defaultChecked ?? false,
+    multiple: false,
+  })
+
+  const changeProps = useChange(checkedProps.checked, checkedProps)
+
+  const closeProps = useClose(changeProps)
+
+  const keyboardProps = useKeyboard(closeProps)
+
+  const interactive = useInteractive(keyboardProps)
+
   const { name, value, defaultChecked, checked, multiple, onChange, ...attrs } = interactive.props
 
   return {
     props: {
       ...attrs,
-      role,
       'aria-checked': checked,
-    } satisfies Omit<Props, ConsumedProps> as UseMenuItemRadioProps<P>,
+    },
     checked,
     disabled: interactive.disabled,
   }

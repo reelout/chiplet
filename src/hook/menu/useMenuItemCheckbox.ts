@@ -1,46 +1,41 @@
 'use client'
-import { useInteractive } from '../accessibility/useInteractive'
-import { useKeyboard } from '../accessibility/keyboard/useKeyboard'
-import { useChange } from '../form/useChange'
-import { useCheckbox } from '../form/useCheckbox'
+import type { Prettify } from '../../util/type/prettify'
+import { useKeyboard, type UseKeyboardProps } from '../accessibility/keyboard/useKeyboard'
+import { useInteractive, type UseInteractiveProps } from '../accessibility/useInteractive'
+import { useChange, type UseChangeProps } from '../form/useChange'
+import { useChecked, type UseCheckedProps } from '../form/useChecked'
 
-type Props = Parameters<typeof useCheckbox>[0] &
-  Omit<Parameters<typeof useChange>[1], 'onClick'> &
-  Omit<Parameters<typeof useKeyboard>[0], 'onClick' | 'onKeyDown'> &
-  Parameters<typeof useInteractive>[0]
-
-type ConsumedProps =
-  'checked' | 'defaultChecked' | 'disabled' | 'multiple' | 'name' | 'onChange' | 'value'
-
-export type UseMenuItemCheckboxProps<P extends Props> = Omit<
-  P & Omit<Props, keyof P>,
-  ConsumedProps
+export type UseMenuItemCheckboxProps = Prettify<
+  Omit<UseCheckedProps<string | number>, 'multiple'> &
+    UseChangeProps &
+    UseKeyboardProps &
+    UseInteractiveProps
 >
 
-export function useMenuItemCheckbox<P extends Props>(
-  props: P
-): {
-  props: UseMenuItemCheckboxProps<P>
-  checked: boolean | undefined
-  disabled: boolean
-} {
-  props = useCheckbox(props)
-  props = useChange(props.checked, props)
-  props = useKeyboard(props)
-
+export function useMenuItemCheckbox<P extends UseMenuItemCheckboxProps>(props: P) {
   const role = props.role || 'menuitemcheckbox'
 
-  props = { ...props, role }
+  const roleProps = { ...props, role }
 
-  const interactive = useInteractive(props)
+  const checkedProps = useChecked({
+    ...roleProps,
+    defaultChecked: roleProps.defaultChecked ?? false,
+    multiple: true,
+  })
+
+  const changeProps = useChange(checkedProps.checked, checkedProps)
+
+  const keyboardProps = useKeyboard(changeProps)
+
+  const interactive = useInteractive(keyboardProps)
+
   const { name, value, defaultChecked, checked, multiple, onChange, ...attrs } = interactive.props
 
   return {
     props: {
       ...attrs,
-      role,
       'aria-checked': checked,
-    } satisfies Omit<Props, ConsumedProps> as UseMenuItemCheckboxProps<P>,
+    },
     checked,
     disabled: interactive.disabled,
   }

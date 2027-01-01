@@ -69,11 +69,9 @@ test('exposes the normalized props for a narrow input', () => {
   const { result } = renderHook(() => useLink({ href: '/foo' }))
 
   expectTypeOf(result.current.props.href).toEqualTypeOf<string>()
-  expectTypeOf(result.current.props.rel).toEqualTypeOf<string | undefined>()
+  expectTypeOf(result.current.props.rel).toEqualTypeOf<string>()
   expectTypeOf(result.current.props.tabIndex).toEqualTypeOf<number | undefined>()
-  expectTypeOf(result.current.props['aria-disabled']).toEqualTypeOf<
-    React.AriaAttributes['aria-disabled']
-  >()
+  expectTypeOf(result.current.props['aria-disabled']).toEqualTypeOf<boolean | undefined>()
   expectTypeOf(result.current.props).not.toHaveProperty('disabled')
 
   expect(result.current.props).not.toHaveProperty('disabled')
@@ -81,6 +79,22 @@ test('exposes the normalized props for a narrow input', () => {
   expect(result.current.props.rel).toBe('noopener noreferrer')
   expect(result.current.props.tabIndex).toBeUndefined()
   expect(result.current.props['aria-disabled']).toBeUndefined()
+})
+
+test('types inline event handlers with Element targets', () => {
+  renderHook(() =>
+    useLink({
+      href: '/foo',
+      onClick: (ev) => {
+        expectTypeOf(ev).toEqualTypeOf<React.MouseEvent<Element>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & Element>()
+      },
+      onClickCapture: (ev) => {
+        expectTypeOf(ev).toEqualTypeOf<React.MouseEvent<Element>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & Element>()
+      },
+    })
+  )
 })
 
 test('passes click handlers through while enabled', () => {

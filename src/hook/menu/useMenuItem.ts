@@ -1,31 +1,24 @@
 'use client'
-import { useInteractive } from '../accessibility/useInteractive'
-import { useKeyboard } from '../accessibility/keyboard/useKeyboard'
-import { useClose } from '../popover/useClose'
+import type { Prettify } from '../../util/type/prettify'
+import { useKeyboard, type UseKeyboardProps } from '../accessibility/keyboard/useKeyboard'
+import { useInteractive, type UseInteractiveProps } from '../accessibility/useInteractive'
+import { useClose, type UseCloseProps } from '../popover/useClose'
 
-type Props = Omit<Parameters<typeof useClose>[0], 'onClick'> &
-  Omit<Parameters<typeof useKeyboard>[0], 'onClick' | 'onKeyDown'> &
-  Parameters<typeof useInteractive>[0]
+export type UseMenuItemProps = Prettify<UseCloseProps & UseKeyboardProps & UseInteractiveProps>
 
-export type UseMenuItemProps<P extends Props> = Omit<P & Omit<Props, keyof P>, 'disabled'>
-
-export function useMenuItem<P extends Props>(
-  props: P
-): {
-  props: UseMenuItemProps<P>
-  disabled: boolean
-} {
-  props = useClose(props)
-  props = useKeyboard(props)
-
+export function useMenuItem<P extends UseMenuItemProps>(props: P) {
   const role = props.role || 'menuitem'
 
-  props = { ...props, role }
+  const roleProps = { ...props, role }
 
-  const interactive = useInteractive(props)
+  const closeProps = useClose(roleProps)
+
+  const keyboardProps = useKeyboard(closeProps)
+
+  const interactive = useInteractive(keyboardProps)
 
   return {
-    props: interactive.props satisfies Omit<Props, 'disabled'> as UseMenuItemProps<P>,
+    props: interactive.props,
     disabled: interactive.disabled,
   }
 }

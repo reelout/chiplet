@@ -1,22 +1,15 @@
 import { disabledAttr } from './attribute.css'
 
-interface Props extends React.AriaAttributes {
+export interface UseLinkProps extends React.AriaAttributes {
   disabled?: boolean | undefined
   href?: string | undefined
   rel?: string | undefined
   tabIndex?: number | undefined
-  onClick?: React.MouseEventHandler<HTMLElement> | undefined
-  onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
+  onClick?: React.MouseEventHandler<Element> | undefined
+  onClickCapture?: React.MouseEventHandler<Element> | undefined
 }
 
-export type UseLinkProps<P extends Props> = Omit<P & Omit<Props, keyof P>, 'disabled'>
-
-export function useLink<P extends Props>(
-  props: P
-): {
-  props: UseLinkProps<P>
-  disabled: boolean
-} {
+export function useLink<P extends UseLinkProps>(props: P) {
   const { disabled, ...rest } = props
   const { href, rel, tabIndex, onClick, onClickCapture } = props
 
@@ -31,7 +24,7 @@ export function useLink<P extends Props>(
       [disabledAttr]: disabled,
       onClick: disabled ? undefined : onClick,
       onClickCapture: disabled ? undefined : onClickCapture,
-    } satisfies Omit<Props, 'disabled'> as UseLinkProps<P>,
+    },
     disabled: Boolean(disabled),
   }
 }
