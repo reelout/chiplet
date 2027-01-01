@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.15.0](https://github.com/reelout/chiplet/compare/v0.14.0...v0.15.0) (2027-01-01)
+
+### ⚠ BREAKING CHANGES
+
+- **hook/form:** `useRadio` and `useCheckbox` now target native `<input>` elements, return a `{ props, checked, disabled }` object, adapt `onChange` to native change events, and omit `multiple` from their output.
+
+### Code Refactoring
+
+- **hook/form:** align useRadio and useCheckbox with native inputs ([3259186](https://github.com/reelout/chiplet/commit/3259186dbb6d5fcbf10482190dd8b870ce82ba20))
+
 ## [0.14.0](https://github.com/reelout/chiplet/compare/v0.13.0...v0.14.0) (2027-01-01)
 
 ### ⚠ BREAKING CHANGES
