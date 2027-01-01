@@ -9,7 +9,7 @@ interface Props extends React.AriaAttributes {
   onClickCapture?: React.MouseEventHandler<HTMLElement> | undefined
 }
 
-export type UseLinkProps<P extends Props> = Omit<Omit<Props, keyof P> & P, 'disabled'>
+export type UseLinkProps<P extends Props> = Omit<P & Omit<Props, keyof P>, 'disabled'>
 
 export function useLink<P extends Props>(
   props: P

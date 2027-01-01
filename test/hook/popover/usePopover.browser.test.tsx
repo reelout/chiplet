@@ -241,6 +241,22 @@ test('returns a closed overlay with block keyboard props and forwards its ref', 
   expect(ref).toHaveBeenCalledWith(result.current.overlay)
 })
 
+test('only sets aria-modal for dialog roles', () => {
+  for (const role of ['dialog', 'alertdialog'] as const) {
+    const { result } = renderHook(() => usePopover({ role }))
+
+    expect(result.current.positioned.props.role).toBe(role)
+    expect(result.current.positioned.props['aria-modal']).toBe(false)
+  }
+
+  for (const role of ['menu', 'listbox'] as const) {
+    const { result } = renderHook(() => usePopover({ role }))
+
+    expect(result.current.positioned.props.role).toBe(role)
+    expect(result.current.positioned.props['aria-modal']).toBeUndefined()
+  }
+})
+
 test('closes the inner popover first on escape', async () => {
   render(<Page />)
 

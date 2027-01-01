@@ -133,10 +133,12 @@ export function usePopover<T extends React.HTMLElementType = 'div'>(options: Pop
     children,
   }
 
+  const role = positionedProps.role || 'dialog'
+
   positionedProps = {
     ...positionedProps,
-    role: positionedProps.role || 'dialog',
-    'aria-modal': false,
+    role,
+    'aria-modal': role === 'dialog' || role === 'alertdialog' ? false : undefined,
     popover: 'manual',
     tabIndex: undefined,
     style: {

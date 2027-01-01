@@ -9,7 +9,7 @@ interface Props extends React.RefAttributes<HTMLElement>, React.PropsWithChildre
 }
 
 export type UseShadowRootProps<P extends Props> = Omit<
-  Omit<Props, keyof P> & P,
+  P & Omit<Props, keyof P>,
   'children' | 'delegatesFocus'
 >
 
