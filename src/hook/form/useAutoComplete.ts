@@ -42,7 +42,7 @@ interface Slot {
   popover?: PopoverOptions<React.HTMLElementType> | undefined
 }
 
-export interface AutoCompleteOptions<
+export interface UseAutoCompleteProps<
   T extends string,
   M extends false = false,
   O extends Option<T> = Option<T>,
@@ -72,7 +72,7 @@ export function useAutoComplete<
   M extends false = false,
   O extends Option<T> = Option<T>,
   S extends Slot = Slot,
->(autoCompleteOptions: AutoCompleteOptions<T, M, O, S>) {
+>(autoCompleteOptions: UseAutoCompleteProps<T, M, O, S>) {
   const inputRef = useRefObject(autoCompleteOptions.slot?.input?.ref)
   const popoverRef = useRefObject(autoCompleteOptions.ref)
   const positionedRef = useRef<Element>(null)

@@ -1,37 +1,62 @@
 'use client'
-import type { ChangeCallback } from './useDefault'
-import { useChecked } from './useChecked'
+import type { Prettify } from '../../util/type/prettify'
+import { useKeyboard, type UseKeyboardProps } from '../accessibility/keyboard/useKeyboard'
+import { useInteractive, type UseInteractiveProps } from '../accessibility/useInteractive'
+import { useClose, type UseCloseProps } from '../popover/useClose'
+import { useChange, type UseChangeProps } from './useChange'
+import { useChecked, type UseCheckedProps } from './useChecked'
 
 export type OptionValue = string | number
 
-interface Props<T extends OptionValue> extends React.AriaAttributes {
-  role?: React.AriaRole | undefined
-  name?: string | undefined
-  value: T
-  defaultChecked?: never
-  checked?: never
-  defaultSelected?: boolean | undefined
-  selected?: boolean | undefined
-  multiple?: boolean | undefined
-  disabled?: boolean | undefined
-  onChange?: ChangeCallback<React.SyntheticEvent, boolean> | undefined
-}
+export type UseOptionProps = Prettify<
+  {
+    defaultSelected?: boolean | undefined
+    selected?: boolean | undefined
+  } & Omit<UseCheckedProps<OptionValue>, 'defaultChecked' | 'checked'> &
+    UseChangeProps &
+    UseCloseProps &
+    UseKeyboardProps &
+    UseInteractiveProps
+>
 
-export function useOption<P extends Props<OptionValue>>(props: P) {
-  props = useChecked<P>({
-    ...props,
-    defaultChecked: props.defaultSelected,
-    checked: props.selected,
+export function useOption<P extends UseOptionProps>(props: P) {
+  const role = props.role || 'option'
+
+  const roleProps = { ...props, role }
+
+  const checkedProps = useChecked({
+    ...roleProps,
+    defaultChecked: roleProps.defaultSelected,
+    checked: roleProps.selected,
   })
 
-  props = {
-    ...props,
-    role: props.role || 'option',
-    defaultChecked: undefined,
-    checked: undefined,
-    defaultSelected: props.defaultChecked,
-    selected: props.checked,
-  }
+  const changeProps = useChange(checkedProps.checked, checkedProps)
 
-  return props
+  const closeProps = useClose(changeProps, changeProps.multiple)
+
+  const keyboardProps = useKeyboard(closeProps)
+
+  const interactive = useInteractive(keyboardProps)
+
+  const {
+    name: _name,
+    value,
+    defaultChecked: _defaultChecked,
+    checked,
+    defaultSelected: _defaultSelected,
+    selected: _selected,
+    multiple: _multiple,
+    onChange: _onChange,
+    ...attrs
+  } = interactive.props
+
+  return {
+    props: {
+      ...attrs,
+      value,
+      'aria-selected': checked,
+    },
+    selected: checked,
+    disabled: interactive.disabled,
+  }
 }
