@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.17.0](https://github.com/reelout/chiplet/compare/v0.16.0...v0.17.0) (2027-01-02)
+
+### ⚠ BREAKING CHANGES
+
+- **hook/form:** Switch now forwards its ref to the native <input> instead of the root <div> and extends native input props.
+
+### Code Refactoring
+
+- **hook/form:** extract useSwitch from Switch ([20b07b1](https://github.com/reelout/chiplet/commit/20b07b1b75a3df54b926be3bcccaa667c251de5a))
+
 ## [0.16.0](https://github.com/reelout/chiplet/compare/v0.15.0...v0.16.0) (2027-01-02)
 
 ### ⚠ BREAKING CHANGES
