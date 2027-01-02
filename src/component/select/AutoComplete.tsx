@@ -4,7 +4,7 @@ import type { JSX } from 'react'
 import { FormContext } from '../../hook/form/context'
 import { useAutoComplete, type UseAutoCompleteProps } from '../../hook/form/useAutoComplete'
 import { ChevronDown24Regular } from '../icon'
-import { renderInput, type InputProps } from '../input/renderInput'
+import { Input, type InputProps } from '../input/Input'
 import { inputAfterClass } from '../input/Input.css'
 import { Popover, type PopoverProps } from '../popover/Popover'
 import { Option } from './Option'
@@ -49,7 +49,7 @@ export function AutoComplete<T extends string>(props: AutoCompleteProps<T>) {
       {...select.popover.props}
       elementType='ul'
       className={clsx(menuListClass, select.popover.props.className)}
-      anchor={renderInput({ ...attrs, after })}
+      anchor={<Input {...attrs} after={after} />}
     >
       <FormContext value={select.context}>
         {select.options?.map(({ label, ...option }, index) => (
