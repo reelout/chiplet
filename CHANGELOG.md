@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.16.0](https://github.com/reelout/chiplet/compare/v0.15.0...v0.16.0) (2027-01-02)
+
+### ⚠ BREAKING CHANGES
+
+- **hook/form:** useOption now returns { props, selected, disabled } with consumed form props omitted; SelectOptions/AutoCompleteOptions are renamed to UseSelectProps/UseAutoCompleteProps; Option renders value as data-value and honors an explicit role; Select/AutoComplete no longer forward icon and AutoComplete preserves after.
+
+### Code Refactoring
+
+- **hook/form:** align useOption and select hook conventions ([bde8b7c](https://github.com/reelout/chiplet/commit/bde8b7c73dc1c864f60499293938d8dfd43b7f72))
+
 ## [0.15.0](https://github.com/reelout/chiplet/compare/v0.14.0...v0.15.0) (2027-01-01)
 
 ### ⚠ BREAKING CHANGES
