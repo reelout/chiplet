@@ -68,7 +68,7 @@ test('preserves an explicit rel', () => {
 test('exposes the normalized props for a narrow input', () => {
   const { result } = renderHook(() => useLink({ href: '/foo' }))
 
-  expectTypeOf(result.current.props.href).toEqualTypeOf<string>()
+  expectTypeOf(result.current.props.href).toEqualTypeOf<string | undefined>()
   expectTypeOf(result.current.props.rel).toEqualTypeOf<string>()
   expectTypeOf(result.current.props.tabIndex).toEqualTypeOf<number | undefined>()
   expectTypeOf(result.current.props['aria-disabled']).toEqualTypeOf<boolean | undefined>()

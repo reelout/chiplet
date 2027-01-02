@@ -7,18 +7,16 @@ import { useClose, type UseCloseProps } from '../popover/useClose'
 export type UseMenuItemProps = Prettify<UseCloseProps & UseKeyboardProps & UseInteractiveProps>
 
 export function useMenuItem<P extends UseMenuItemProps>(props: P) {
-  const role = props.role || 'menuitem'
-
-  const roleProps = { ...props, role }
-
-  const closeProps = useClose(roleProps)
+  const closeProps = useClose({ ...props, role: props.role || 'menuitem' })
 
   const keyboardProps = useKeyboard(closeProps)
 
   const interactive = useInteractive(keyboardProps)
 
+  const { ...attrs } = interactive.props
+
   return {
-    props: interactive.props,
+    props: { ...attrs },
     disabled: interactive.disabled,
   }
 }

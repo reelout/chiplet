@@ -15,13 +15,10 @@ export type UseMenuItemRadioProps = Prettify<
 >
 
 export function useMenuItemRadio<P extends UseMenuItemRadioProps>(props: P) {
-  const role = props.role || 'menuitemradio'
-
-  const roleProps = { ...props, role }
-
   const checkedProps = useChecked({
-    ...roleProps,
-    defaultChecked: roleProps.defaultChecked ?? false,
+    ...props,
+    role: props.role || 'menuitemradio',
+    defaultChecked: props.defaultChecked ?? false,
     multiple: false,
   })
 
@@ -33,7 +30,15 @@ export function useMenuItemRadio<P extends UseMenuItemRadioProps>(props: P) {
 
   const interactive = useInteractive(keyboardProps)
 
-  const { name, value, defaultChecked, checked, multiple, onChange, ...attrs } = interactive.props
+  const {
+    name: _name,
+    value: _value,
+    defaultChecked: _defaultChecked,
+    checked,
+    multiple: _multiple,
+    onChange: _onChange,
+    ...attrs
+  } = interactive.props
 
   return {
     props: {

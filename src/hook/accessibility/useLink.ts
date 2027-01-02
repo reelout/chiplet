@@ -10,12 +10,13 @@ export interface UseLinkProps extends React.AriaAttributes {
 }
 
 export function useLink<P extends UseLinkProps>(props: P) {
-  const { disabled, ...rest } = props
-  const { href, rel, tabIndex, onClick, onClickCapture } = props
+  const { href, rel, tabIndex, disabled, ...attrs } = props
+
+  const { onClick, onClickCapture } = props
 
   return {
     props: {
-      ...rest,
+      ...attrs,
       // 'aria-disabled' alone does not stop an 'href' from being activated
       // (Enter, middle click, context menu), so drop the 'href' instead.
       href: disabled ? undefined : href,

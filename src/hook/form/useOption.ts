@@ -20,17 +20,24 @@ export type UseOptionProps = Prettify<
 >
 
 export function useOption<P extends UseOptionProps>(props: P) {
-  const role = props.role || 'option'
-
-  const roleProps = { ...props, role }
-
   const checkedProps = useChecked({
-    ...roleProps,
-    defaultChecked: roleProps.defaultSelected,
-    checked: roleProps.selected,
+    ...props,
+    role: props.role || 'option',
+    defaultChecked: props.defaultSelected,
+    checked: props.selected,
   })
 
-  const changeProps = useChange(checkedProps.checked, checkedProps)
+  const {
+    defaultChecked: _defaultChecked,
+    checked: _checked,
+    ...selectedProps
+  } = {
+    ...checkedProps,
+    defaultSelected: checkedProps.defaultChecked,
+    selected: checkedProps.checked,
+  }
+
+  const changeProps = useChange(selectedProps.selected, selectedProps)
 
   const closeProps = useClose(changeProps, changeProps.multiple)
 
@@ -40,11 +47,8 @@ export function useOption<P extends UseOptionProps>(props: P) {
 
   const {
     name: _name,
-    value,
-    defaultChecked: _defaultChecked,
-    checked,
     defaultSelected: _defaultSelected,
-    selected: _selected,
+    selected,
     multiple: _multiple,
     onChange: _onChange,
     ...attrs
@@ -53,10 +57,9 @@ export function useOption<P extends UseOptionProps>(props: P) {
   return {
     props: {
       ...attrs,
-      value,
-      'aria-selected': checked,
+      'aria-selected': selected,
     },
-    selected: checked,
+    selected,
     disabled: interactive.disabled,
   }
 }

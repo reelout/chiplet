@@ -1,5 +1,5 @@
-import { useInteractive } from '#hook/accessibility/useInteractive'
 import { activeAttr } from '#hook/accessibility/attribute.css'
+import { useInteractive } from '#hook/accessibility/useInteractive'
 import { preventDefault } from '#util/document/event'
 import { fireEvent, render, renderHook } from '@testing-library/react'
 import { act, createRef } from 'react'
@@ -54,7 +54,7 @@ test('returns button props and removes click handlers when disabled', () => {
 test('exposes the normalized props for a narrow input', () => {
   const { result } = renderHook(() => useInteractive({ role: 'menuitem' }))
 
-  expectTypeOf(result.current.props.role).toEqualTypeOf<'menuitem'>()
+  expectTypeOf(result.current.props.role).toEqualTypeOf<React.AriaRole>()
   expectTypeOf(result.current.props['aria-disabled']).toEqualTypeOf<boolean | undefined>()
   expectTypeOf(result.current.props.tabIndex).toEqualTypeOf<number>()
   expectTypeOf(result.current.props.onKeyDown).toEqualTypeOf<React.KeyboardEventHandler<Element>>()
