@@ -1,6 +1,6 @@
 import { AutoComplete } from '#component/select/AutoComplete'
 import { fireEvent, render } from '@testing-library/react'
-import { act } from 'react'
+import { act, createRef } from 'react'
 import { beforeAll, expect, test, vi } from 'vitest'
 
 function toArray() {
@@ -39,6 +39,22 @@ test('renders an input combobox and a listbox of option items', () => {
   expect(getByRole('listbox')).toBeInstanceOf(HTMLUListElement)
   expect(getByRole('option', { name: '001' })).toBeInstanceOf(HTMLLIElement)
   expect(getByRole('option', { name: '002' })).toBeInstanceOf(HTMLLIElement)
+})
+
+test('forwards popover anchor props and ref to the combobox input', () => {
+  const ref = createRef<AutoComplete>()
+  const { getByRole } = render(
+    <AutoComplete ref={ref} defaultOpen={true} options={[{ value: '001', label: '001' }]} />
+  )
+
+  const input = getByRole('combobox')
+  const listbox = getByRole('listbox')
+
+  expect(ref.current?.anchor).toBe(input)
+  expect(input).toHaveAttribute('aria-expanded', 'true')
+  expect(input).toHaveAttribute('aria-haspopup', 'true')
+  expect(input).toHaveAttribute('aria-controls', listbox.id)
+  expect(input.parentElement).not.toHaveAttribute('aria-expanded')
 })
 
 test('accepts the icon from either the slot or the icon prop without forwarding it', () => {

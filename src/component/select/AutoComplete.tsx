@@ -1,9 +1,8 @@
 'use client'
 import clsx from 'clsx'
-import { useLayoutEffect, type JSX } from 'react'
+import type { JSX } from 'react'
 import { FormContext } from '../../hook/form/context'
 import { useAutoComplete, type UseAutoCompleteProps } from '../../hook/form/useAutoComplete'
-import { highlightName } from '../../hook/document/useHighlight.css'
 import { ChevronDown24Regular } from '../icon'
 import { Input, type InputProps } from '../input/Input'
 import { inputAfterClass } from '../input/Input.css'
@@ -29,16 +28,6 @@ export interface AutoComplete extends Popover<'ul'> {}
 
 export function AutoComplete<T extends string>(props: AutoCompleteProps<T>) {
   const select = useAutoComplete(props)
-
-  useLayoutEffect(() => {
-    if (!select.highlight) return
-
-    CSS.highlights.set(highlightName, select.highlight)
-
-    return () => {
-      CSS.highlights.delete(highlightName)
-    }
-  }, [select.highlight])
 
   const { slot } = props
   const { icon, ...attrs } = { ...select.input.props, icon: props.icon }
