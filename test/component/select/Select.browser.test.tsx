@@ -198,7 +198,7 @@ test('toggles multiple options without closing until Escape', async () => {
   )
 })
 
-test('accepts the icon from either the slot or the icon prop', () => {
+test('accepts the icon from either the slot or the icon prop without forwarding it', () => {
   function Page() {
     return (
       <>

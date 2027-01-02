@@ -41,7 +41,7 @@ test('renders an input combobox and a listbox of option items', () => {
   expect(getByRole('option', { name: '002' })).toBeInstanceOf(HTMLLIElement)
 })
 
-test('accepts the icon from either the slot or the icon prop', () => {
+test('accepts the icon from either the slot or the icon prop without forwarding it', () => {
   function Page() {
     return (
       <>

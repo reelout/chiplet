@@ -157,11 +157,6 @@ test('tracks the selected prop while controlled', async () => {
 
   expect(result.current.selected).toBe(false)
   expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ detail: 0 }), true)
-
-  onChange.mockImplementationOnce((ev: React.SyntheticEvent) => ev.preventDefault())
-  await act(() => result.current.props.onClick?.(createEvent({})))
-
-  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ detail: 0 }), true)
 })
 
 test('reports click and change events without a form context', async () => {
@@ -266,21 +261,54 @@ test('closes the overlay after a single selection change unless disabled by mult
   await act(() => multiple.result.current.props.onClick?.(createEvent({ detail: 1 })))
 
   expect(toggle).not.toHaveBeenCalled()
+
+  toggle.mockClear()
+
+  const preventedClick = renderHook(
+    () =>
+      useOption({
+        name: 'name',
+        value: '1',
+        defaultSelected: false,
+        onClick: vi.fn().mockImplementationOnce((ev) => ev.preventDefault()),
+        onChange,
+      }),
+    { wrapper: Wrapper }
+  )
+
+  await act(() => preventedClick.result.current.props.onClick?.(createEvent({ detail: 1 })))
+
+  expect(toggle).not.toHaveBeenCalled()
+
+  const preventedChange = renderHook(
+    () =>
+      useOption({
+        name: 'name',
+        value: '1',
+        defaultSelected: false,
+        onChange: vi.fn().mockImplementationOnce((ev) => ev.preventDefault()),
+      }),
+    { wrapper: Wrapper }
+  )
+
+  await act(() => preventedChange.result.current.props.onClick?.(createEvent({ detail: 1 })))
+
+  expect(toggle).not.toHaveBeenCalled()
 })
 
-test('inherits the group name and selected state from context', () => {
+function formWrapper(name: string, value: Record<string, unknown>) {
   const onChange = vi.fn() as unknown as NonNullable<
     React.ContextType<typeof FormContext>
   >['onChange']
 
-  function wrapperFor(name: string | undefined, value: Record<string, unknown>) {
-    return function Wrapper(props: React.PropsWithChildren) {
-      return createElement(FormContext, { value: { name, value, onChange } }, props.children)
-    }
+  return function Wrapper(props: React.PropsWithChildren) {
+    return createElement(FormContext, { value: { name, value, onChange } }, props.children)
   }
+}
 
+test('inherits the group name and selected state from context', () => {
   expect(
-    renderHook(() => useOption({ value: '1' }), { wrapper: wrapperFor('size', {}) }).result.current
+    renderHook(() => useOption({ value: '1' }), { wrapper: formWrapper('size', {}) }).result.current
   ).toMatchObject({
     selected: false,
     props: {
@@ -291,7 +319,7 @@ test('inherits the group name and selected state from context', () => {
   })
 
   expect(
-    renderHook(() => useOption({ value: '1' }), { wrapper: wrapperFor('size', { size: '1' }) })
+    renderHook(() => useOption({ value: '1' }), { wrapper: formWrapper('size', { size: '1' }) })
       .result.current
   ).toMatchObject({
     selected: true,
@@ -303,21 +331,9 @@ test('inherits the group name and selected state from context', () => {
   })
 })
 
-test('uses defaultSelected from the form context', () => {
-  const onChange = vi.fn() as unknown as NonNullable<
-    React.ContextType<typeof FormContext>
-  >['onChange']
-
-  function Wrapper(props: React.PropsWithChildren) {
-    return createElement(
-      FormContext,
-      { value: { name: 'size', value: {}, onChange } },
-      props.children
-    )
-  }
-
+test('falls back to defaultSelected when the group context value is absent', () => {
   const { result } = renderHook(() => useOption({ value: 'medium', defaultSelected: true }), {
-    wrapper: Wrapper,
+    wrapper: formWrapper('size', {}),
   })
 
   expect(result.current.selected).toBe(true)

@@ -3,7 +3,7 @@ import { menuItemRecipe } from '#component/menu/Menu.css'
 import { render } from '@testing-library/react'
 import { expect, test } from 'vitest'
 
-test('merges the slot root class name with the base style', () => {
+test('merges root classes, exposes data-value, and omits the value attribute', () => {
   const { getByRole } = render(
     <Option value='a' className='root' slot={{ root: { className: 'slot-root' } }}>
       Option A
