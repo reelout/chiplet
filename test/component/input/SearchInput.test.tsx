@@ -1,9 +1,45 @@
+import { inputRecipe } from '#component/input/Input.css'
 import { SearchInput } from '#component/input/SearchInput'
 import { preventDefault } from '#util/document/event'
 import { fireEvent, render } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { act } from 'react'
 import { expect, test, vi } from 'vitest'
+
+vi.mock(import('#component/input/Input'), () => ({
+  Input: () => {
+    throw new Error('SearchInput must render its own input instead of composing Input')
+  },
+}))
+
+test('renders the shared input root directly and forwards value changes', () => {
+  const onChange = vi.fn()
+  const { container, getByRole } = render(
+    <SearchInput
+      className='root'
+      slot={{
+        root: { className: 'slot-root' },
+        input: { id: 'search-input' },
+      }}
+      onChange={onChange}
+    />
+  )
+
+  const input = getByRole('searchbox')
+
+  expect(input).toBeInstanceOf(HTMLInputElement)
+  expect(input).toHaveAttribute('id', 'search-input')
+  expect(container.firstElementChild).toBe(input.parentElement)
+  expect(input.parentElement).toHaveClass(
+    inputRecipe({ variant: 'primary', size: 'medium' }),
+    'slot-root',
+    'root'
+  )
+
+  fireEvent.change(input, { target: { value: 'query' } })
+
+  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ type: 'change' }), 'query')
+})
 
 test('shows the default icon unless before is null', async () => {
   const { queryByRole, rerender } = render(null)
