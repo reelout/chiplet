@@ -1,9 +1,10 @@
 import { inputRecipe } from '#component/input/Input.css'
 import { SearchInput } from '#component/input/SearchInput'
+import { FormContext } from '#hook/form/context'
 import { preventDefault } from '#util/document/event'
 import { fireEvent, render } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { act } from 'react'
+import { act, type PropsWithChildren } from 'react'
 import { expect, test, vi } from 'vitest'
 
 vi.mock(import('#component/input/Input'), () => ({
@@ -29,6 +30,7 @@ test('renders the shared input root directly and forwards value changes', () => 
 
   expect(input).toBeInstanceOf(HTMLInputElement)
   expect(input).toHaveAttribute('id', 'search-input')
+  expect(input).toHaveValue('')
   expect(container.firstElementChild).toBe(input.parentElement)
   expect(input.parentElement).toHaveClass(
     inputRecipe({ variant: 'primary', size: 'medium' }),
@@ -39,6 +41,29 @@ test('renders the shared input root directly and forwards value changes', () => 
   fireEvent.change(input, { target: { value: 'query' } })
 
   expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ type: 'change' }), 'query')
+})
+
+test('does not forward multiple from the form context', () => {
+  function Wrapper({ children }: PropsWithChildren) {
+    return (
+      <FormContext
+        value={{
+          name: 'form',
+          value: { query: 'initial' },
+          multiple: true,
+          onChange: vi.fn(),
+        }}
+      >
+        {children}
+      </FormContext>
+    )
+  }
+
+  const { getByRole } = render(<SearchInput name='query' />, { wrapper: Wrapper })
+  const input = getByRole('searchbox')
+
+  expect(input).toHaveValue('initial')
+  expect(input).not.toHaveAttribute('multiple')
 })
 
 test('shows the default icon unless before is null', async () => {

@@ -1,22 +1,19 @@
 'use client'
 import clsx from 'clsx'
 import type { JSX } from 'react'
-import type { ChangeCallback } from '../../hook/form/useDefault'
+import type { UseInputProps } from '../../hook/form/useInput'
 import { inputRecipe } from './Input.css'
 
 export type InputVariant = 'primary' | 'secondary'
 
 export type InputSize = 'small' | 'medium' | 'large'
 
-export interface InputProps extends Omit<
-  React.ComponentProps<'input'>,
-  'size' | 'onChange' | 'slot'
-> {
+export interface InputProps
+  extends
+    Omit<React.ComponentProps<'input'>, 'size' | 'slot' | keyof UseInputProps>,
+    UseInputProps {
   variant?: InputVariant | undefined
   size?: InputSize | undefined
-  defaultValue?: string | undefined
-  value?: string | undefined
-  onChange?: ChangeCallback<React.ChangeEvent<HTMLInputElement>, string> | undefined
   before?: JSX.Element | null | undefined
   after?: JSX.Element | null | undefined
   slot?: {

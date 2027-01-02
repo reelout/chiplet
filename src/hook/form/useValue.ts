@@ -4,7 +4,7 @@ import { useConst } from '../react/useConst'
 import type { ChangeCallback } from './useDefault'
 import { useName } from './useName'
 
-interface Props<T> {
+export interface UseValueProps<T> {
   name?: string | undefined
   defaultValue?: T | undefined
   value?: T | undefined
@@ -13,7 +13,7 @@ interface Props<T> {
   onChange?: ChangeCallback<React.SyntheticEvent, T> | undefined
 }
 
-export function useValue<P extends Props<unknown>>(props: P) {
+export function useValue<P extends UseValueProps<unknown>>(props: P) {
   const { context, name, value: _value, multiple, disabled, onChange } = useName(props)
 
   const { defaultValue, value } = props

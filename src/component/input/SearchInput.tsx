@@ -2,7 +2,7 @@
 import clsx from 'clsx'
 import { useCallback } from 'react'
 import type { ChangeCallback } from '../../hook/form/useDefault'
-import { useValue } from '../../hook/form/useValue'
+import { useInput } from '../../hook/form/useInput'
 import { isEnterKey } from '../../util/document/event'
 import { Search24Regular } from '../icon'
 import { inputBeforeClass, searchInputBeforeClass } from './Input.css'
@@ -13,12 +13,9 @@ export interface SearchInputProps extends InputProps {
 }
 
 export function SearchInput(props: SearchInputProps) {
-  const input = useValue<SearchInputProps>({
-    ...props,
-    defaultValue: props.defaultValue ?? '',
-  })
+  const input = useInput(props)
 
-  const { onSearch, onKeyDown, role, before, ...attrs } = input
+  const { onSearch, onKeyDown, role, before, ...attrs } = input.props
 
   const handleKeyDown = useCallback<NonNullable<typeof onKeyDown>>(
     (ev) => {
