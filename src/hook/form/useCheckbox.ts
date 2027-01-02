@@ -10,25 +10,15 @@ export interface UseCheckboxProps
 }
 
 export function useCheckbox<P extends UseCheckboxProps>(props: P) {
-  const type = props.type || 'checkbox'
-
   const ref = useRefObject<HTMLInputElement>(props.ref)
 
-  const checkedProps = useChecked<P>({
+  const checkedProps = useChecked({
     ...props,
     defaultChecked: props.defaultChecked ?? false,
     multiple: true,
   })
 
-  const {
-    multiple: _multiple,
-    indeterminate,
-    onChange,
-    checked,
-    disabled,
-    defaultChecked,
-    ...attrs
-  } = checkedProps
+  const { type, checked, indeterminate, multiple: _multiple, onChange, ...attrs } = checkedProps
 
   useLayoutEffect(() => {
     if (ref.current) {
@@ -51,14 +41,12 @@ export function useCheckbox<P extends UseCheckboxProps>(props: P) {
   return {
     props: {
       ...attrs,
-      type,
-      defaultChecked,
+      type: type || 'checkbox',
       checked,
-      disabled,
-      ref,
       onChange: handleChange,
+      ref,
     },
     checked,
-    disabled: Boolean(disabled),
+    disabled: Boolean(attrs.disabled),
   }
 }

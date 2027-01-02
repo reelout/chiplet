@@ -1,14 +1,12 @@
 export type UseButtonProps = Pick<React.ButtonHTMLAttributes<Element>, 'disabled' | 'type'>
 
 export function useButton<P extends UseButtonProps>(props: P) {
-  const { disabled, type } = props
-
   return {
     props: {
       ...props,
-      type: type || 'button',
-      disabled,
+      type: props.type || 'button',
+      disabled: props.disabled,
     },
-    disabled: Boolean(disabled),
+    disabled: Boolean(props.disabled),
   }
 }

@@ -16,8 +16,9 @@ export interface UseInteractiveProps extends React.AriaAttributes {
 export function useInteractive<P extends UseInteractiveProps>(props: P) {
   const [isActivated, activate] = useActivate()
 
-  const { disabled, ...rest } = props
-  const { role, tabIndex, onClick, onClickCapture, onKeyDown, onKeyUp } = props
+  const { role, tabIndex, disabled, ...attrs } = props
+
+  const { onClick, onClickCapture, onKeyDown, onKeyUp } = props
 
   const handleKeyDown = useCallback<NonNullable<typeof onKeyDown>>(
     (ev) => {
@@ -43,7 +44,7 @@ export function useInteractive<P extends UseInteractiveProps>(props: P) {
 
   return {
     props: {
-      ...rest,
+      ...attrs,
       role: role || 'button',
       // Can still receive focus even when disabled
       tabIndex: tabIndex ?? (disabled ? -1 : 0),

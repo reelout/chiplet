@@ -7,22 +7,13 @@ export interface UseRadioProps extends UseCheckedProps<string | number> {
 }
 
 export function useRadio<P extends UseRadioProps>(props: P) {
-  const type = props.type || 'radio'
-
-  const checkedProps = useChecked<P>({
+  const checkedProps = useChecked({
     ...props,
     defaultChecked: props.defaultChecked ?? false,
     multiple: false,
   })
 
-  const {
-    multiple: _multiple,
-    onChange,
-    checked,
-    disabled,
-    defaultChecked,
-    ...attrs
-  } = checkedProps
+  const { type, checked, multiple: _multiple, onChange, ...attrs } = checkedProps
 
   const handleChange = useCallback<React.ChangeEventHandler<HTMLInputElement>>(
     (ev) => {
@@ -34,13 +25,11 @@ export function useRadio<P extends UseRadioProps>(props: P) {
   return {
     props: {
       ...attrs,
-      type,
-      defaultChecked,
+      type: type || 'radio',
       checked,
-      disabled,
       onChange: handleChange,
     },
     checked,
-    disabled: Boolean(disabled),
+    disabled: Boolean(attrs.disabled),
   }
 }

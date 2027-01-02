@@ -19,6 +19,7 @@ export function useCheckboxGroup<P extends UseCheckboxGroupProps>(props: P) {
   })
 
   const {
+    role,
     defaultValue: _defaultValue,
     value: _value,
     multiple: _multiple,
@@ -33,8 +34,8 @@ export function useCheckboxGroup<P extends UseCheckboxGroupProps>(props: P) {
     context: group.context,
     props: {
       ...attrs,
-      role: props.role || 'group',
-      children: group.props.children,
+      role: role || 'group',
+      children: attrs.children,
     },
   }
 }

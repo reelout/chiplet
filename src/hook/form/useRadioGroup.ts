@@ -19,6 +19,7 @@ export function useRadioGroup<P extends UseRadioGroupProps>(props: P) {
   })
 
   const {
+    role,
     defaultValue: _defaultValue,
     value: _value,
     multiple: _multiple,
@@ -33,8 +34,8 @@ export function useRadioGroup<P extends UseRadioGroupProps>(props: P) {
     context: group.context,
     props: {
       ...attrs,
-      role: props.role || 'radiogroup',
-      children: group.props.children,
+      role: role || 'radiogroup',
+      children: attrs.children,
     },
   }
 }

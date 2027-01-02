@@ -13,13 +13,10 @@ export type UseMenuItemCheckboxProps = Prettify<
 >
 
 export function useMenuItemCheckbox<P extends UseMenuItemCheckboxProps>(props: P) {
-  const role = props.role || 'menuitemcheckbox'
-
-  const roleProps = { ...props, role }
-
   const checkedProps = useChecked({
-    ...roleProps,
-    defaultChecked: roleProps.defaultChecked ?? false,
+    ...props,
+    role: props.role || 'menuitemcheckbox',
+    defaultChecked: props.defaultChecked ?? false,
     multiple: true,
   })
 
@@ -29,7 +26,15 @@ export function useMenuItemCheckbox<P extends UseMenuItemCheckboxProps>(props: P
 
   const interactive = useInteractive(keyboardProps)
 
-  const { name, value, defaultChecked, checked, multiple, onChange, ...attrs } = interactive.props
+  const {
+    name: _name,
+    value: _value,
+    defaultChecked: _defaultChecked,
+    checked,
+    multiple: _multiple,
+    onChange: _onChange,
+    ...attrs
+  } = interactive.props
 
   return {
     props: {
