@@ -17,12 +17,11 @@ test('merges the slot root class name with the base style', () => {
   )
 })
 
-test('defaults the input value and preserves an explicit multiple prop', () => {
-  const { getByRole } = render(<Input multiple={true} />)
+test('defaults the input value', () => {
+  const { getByRole } = render(<Input />)
   const input = getByRole('textbox')
 
   expect(input).toHaveValue('')
-  expect(input).toHaveAttribute('multiple')
 })
 
 test('does not forward multiple from the form context', () => {

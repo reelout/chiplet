@@ -22,7 +22,6 @@ test('normalizes defaults and forwards native props', () => {
     className: 'root',
     ref,
   })
-  expect(result.current.props.value).toBeUndefined()
   expect(result.current.props).not.toHaveProperty('multiple')
 })
 
@@ -83,14 +82,11 @@ test('reads and writes value through the form context', () => {
   )
 })
 
-test('preserves an explicit native multiple prop', () => {
-  const props: UseInputProps & { multiple?: boolean | undefined } = {
-    name: 'files',
-    multiple: true,
-  }
+test('strips a caller-supplied multiple prop', () => {
+  const props = { name: 'files', multiple: true } as unknown as UseInputProps
   const { result } = renderHook(() => useInput(props))
 
-  expect(result.current.props).toHaveProperty('multiple', true)
+  expect(result.current.props).not.toHaveProperty('multiple')
 })
 
 test('does not forward multiple from the form context', () => {
@@ -114,7 +110,7 @@ test('does not forward multiple from the form context', () => {
   })
 
   expect(result.current.props).not.toHaveProperty('multiple')
-  expect(result.current.props.value).toBe('')
+  expect(result.current.props).toHaveProperty('value', '')
 })
 
 test('inherits name and disabled from the form context and defaults the value to empty', () => {

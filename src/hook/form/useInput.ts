@@ -8,15 +8,14 @@ export interface UseInputProps extends UseValueProps<string> {
 export function useInput<P extends UseInputProps>(props: P) {
   const valueProps = useValue({
     ...props,
-    defaultValue: props.defaultValue ?? ('' as string | undefined),
+    defaultValue: props.defaultValue ?? '',
   })
 
-  const { value, multiple: _multiple, ...attrs } = valueProps
+  const { multiple: _multiple, ...attrs } = valueProps
 
   return {
     props: {
       ...attrs,
-      value,
     },
   }
 }
