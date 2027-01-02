@@ -208,8 +208,11 @@ test('accepts the icon from either the slot or the icon prop', () => {
     )
   }
 
-  const { getByTestId } = render(<Page />)
+  const { getAllByRole, getByTestId } = render(<Page />)
 
   expect(getByTestId('icon1')).toBeInstanceOf(SVGElement)
   expect(getByTestId('icon2')).toBeInstanceOf(HTMLElement)
+  for (const combobox of getAllByRole('combobox')) {
+    expect(combobox).not.toHaveAttribute('icon')
+  }
 })

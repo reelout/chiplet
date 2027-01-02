@@ -23,7 +23,7 @@ interface SelectButtonOptions extends OverlayAnchorProps, React.PropsWithChildre
   disabled?: boolean | undefined
 }
 
-export interface SelectOptions<
+export interface UseSelectProps<
   T,
   M extends boolean,
   O extends Option<T> = Option<T>,
@@ -52,7 +52,7 @@ export function useSelect<
   M extends boolean,
   O extends Option<T> = Option<T>,
   S extends Slot = Slot,
->(selectOptions: SelectOptions<T, M, O, S>) {
+>(selectOptions: UseSelectProps<T, M, O, S>) {
   const group = useGroup(selectOptions)
 
   const {

@@ -10,5 +10,9 @@ test('merges the slot root class name with the base style', () => {
     </Option>
   )
 
-  expect(getByRole('option')).toHaveClass(menuItemRecipe(), 'slot-root', 'root')
+  const option = getByRole('option')
+
+  expect(option).toHaveClass(menuItemRecipe(), 'slot-root', 'root')
+  expect(option).toHaveAttribute('data-value', 'a')
+  expect(option).not.toHaveAttribute('value')
 })

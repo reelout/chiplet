@@ -1,16 +1,12 @@
 import '../../support/mock/popover'
 
-import { useKeyboard } from '#hook/accessibility/keyboard/useKeyboard'
 import { FormContext } from '#hook/form/context'
-import type { AutoCompleteOptions } from '#hook/form/useAutoComplete'
+import type { UseAutoCompleteProps } from '#hook/form/useAutoComplete'
 import { useAutoComplete } from '#hook/form/useAutoComplete'
-import { useChange } from '#hook/form/useChange'
 import { useOption } from '#hook/form/useOption'
-import { useClose } from '#hook/popover/useClose'
 import type { Overlay } from '#hook/popover/useOverlay'
 import type { PopoverOptions } from '#hook/popover/usePopover'
 import { usePopover } from '#hook/popover/usePopover'
-import { useInteractive } from '#hook/accessibility/useInteractive'
 import { focusVisibleAttr } from '#hook/accessibility/attribute.css'
 import { preventDefault } from '#util/document/event'
 import { render, renderHook } from '@testing-library/react'
@@ -109,29 +105,17 @@ function Option(
     selected?: boolean | undefined
   }
 ) {
-  props = useOption(props)
-  props = useChange(props.selected, props)
-  props = useClose(props, false)
-  props = useKeyboard(props)
-
-  const interactive = useInteractive(props)
-
-  const { name, value, defaultChecked, checked, defaultSelected, selected, ...attrs } =
-    interactive.props
+  const option = useOption(props)
+  const { children, value, ...attrs } = option.props
 
   return (
-    <li
-      {...attrs}
-      role='option'
-      aria-selected={selected}
-      data-name={name}
-      data-value={value}
-      data-label={attrs.children}
-    />
+    <li {...attrs} data-value={value} data-label={children}>
+      {children}
+    </li>
   )
 }
 
-function Page<M extends false = false>(props: AutoCompleteOptions<string, M, Option, Slot>) {
+function Page<M extends false = false>(props: UseAutoCompleteProps<string, M, Option, Slot>) {
   const select = useAutoComplete({
     options,
     ...props,

@@ -1,10 +1,11 @@
-import { useChange } from '#hook/form/useChange'
-import type { ChangeCallback } from '#hook/form/useDefault'
+import { FormContext } from '#hook/form/context'
 import { useGroup } from '#hook/form/useGroup'
-import { useOption } from '#hook/form/useOption'
+import { useOption, type UseOptionProps } from '#hook/form/useOption'
+import { OverlayContext } from '#hook/popover/context'
+import type { Overlay } from '#hook/popover/useOverlay'
 import { render, renderHook } from '@testing-library/react'
-import { act, createRef } from 'react'
-import { expect, test, vi } from 'vitest'
+import { act, createElement, createRef } from 'react'
+import { expect, expectTypeOf, test, vi } from 'vitest'
 import { createMouseEvent as createEvent } from '../../support/createMouseEvent'
 
 interface Props<T extends object> extends React.PropsWithChildren {
@@ -23,407 +24,319 @@ function Page<T extends object>(props: Props<T>) {
   return <div {...attrs} />
 }
 
-interface ItemProps extends Omit<React.ComponentProps<'div'>, 'onChange'> {
-  name: string
+interface ItemProps extends Omit<UseOptionProps, 'ref' | 'value'> {
+  children?: React.ReactNode | undefined
+  ref?: React.Ref<HTMLDivElement> | undefined
   value: string
-  defaultChecked?: never
-  checked?: never
-  defaultSelected?: boolean | undefined
-  selected?: boolean | undefined
-  multiple?: boolean | undefined
-  disabled?: boolean | undefined
-  onChange?: ChangeCallback<React.SyntheticEvent, boolean> | undefined
 }
 
 function Option(props: ItemProps) {
-  props = useOption(props)
-  props = useChange(props.selected, props)
+  const option = useOption(props)
+  const { children, value, ...attrs } = option.props
 
-  const {
-    name,
-    value,
-    defaultChecked,
-    checked,
-    defaultSelected,
-    selected,
-    multiple,
-    disabled,
-    onChange,
-    ...attrs
-  } = props
-
-  return <div {...attrs} role='option' aria-selected={selected} />
+  return (
+    <div {...attrs} data-value={value}>
+      {children}
+    </div>
+  )
 }
 
-test('uses the provided name and defaults to undefined', async () => {
-  let { result } = renderHook(() => useOption({ value: '1' }))
+test('returns option props and omits consumed form props', () => {
+  const { result } = renderHook(() =>
+    useOption({
+      id: 'item',
+      className: 'root',
+      name: 'size',
+      value: 'medium',
+      defaultSelected: false,
+      selected: false,
+      multiple: false,
+      disabled: false,
+    })
+  )
 
-  expect(result.current).toEqual({
+  expectTypeOf(result.current.props).not.toHaveProperty('disabled')
+  expect(result.current.selected).toBe(false)
+  expect(result.current.disabled).toBe(false)
+  expect(result.current.props).toMatchObject({
+    id: 'item',
+    className: 'root',
     role: 'option',
-    name: undefined,
-    value: '1',
-    selected: undefined,
-    onChange: expect.any(Function),
+    value: 'medium',
+    'aria-selected': false,
   })
 
-  result = renderHook(() => useOption({ name: 'name', value: '1' })).result
-
-  expect(result.current).toEqual({
-    role: 'option',
-    name: 'name',
-    value: '1',
-    selected: undefined,
-    onChange: expect.any(Function),
-  })
+  for (const key of [
+    'name',
+    'defaultChecked',
+    'checked',
+    'defaultSelected',
+    'selected',
+    'multiple',
+    'onChange',
+    'disabled',
+  ]) {
+    expect(result.current.props).not.toHaveProperty(key)
+  }
 })
 
-test('tracks the defaultSelected prop while uncontrolled', async () => {
-  {
-    let defaultSelected: boolean | undefined = undefined
+test('preserves an explicit role', () => {
+  const { result } = renderHook(() => useOption({ role: 'menuitem', value: '1' }))
 
-    const { result, rerender } = renderHook(() =>
-      useOption<ItemProps>({
-        name: 'name',
-        value: '1',
-        defaultSelected,
-        selected: undefined,
-        multiple: true,
-      })
-    )
+  expect(result.current.props.role).toBe('menuitem')
+})
 
-    const onChange = result.current.onChange
-
-    expect(result.current).toEqual({
-      role: 'option',
-      name: 'name',
+test('types inline event handlers with Element targets', () => {
+  renderHook(() =>
+    useOption({
       value: '1',
-      defaultSelected,
-      selected: undefined,
-      multiple: true,
-      onChange: expect.any(Function),
+      onClick: (ev) => {
+        expectTypeOf(ev).toEqualTypeOf<React.MouseEvent<Element>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & Element>()
+      },
+      onKeyDown: (ev) => {
+        expectTypeOf(ev).toEqualTypeOf<React.KeyboardEvent<Element>>()
+        expectTypeOf(ev.currentTarget).toEqualTypeOf<EventTarget & Element>()
+      },
     })
+  )
+})
 
-    defaultSelected = true
-    rerender()
-    expect(result.current.defaultSelected).toBe(true)
-    expect(result.current.selected).toBe(undefined)
+test('returns disabled state and drops interaction props while disabled', () => {
+  const onChange = vi.fn()
+  const onClick = vi.fn()
 
-    await act(() => onChange?.(createEvent({}), true))
-    expect(result.current.defaultSelected).toBe(true)
-    expect(result.current.selected).toBe(undefined)
-  }
-
-  {
-    let defaultSelected: boolean | undefined = false
-
-    const { result, rerender } = renderHook(() =>
-      useOption<ItemProps>({
-        name: 'name',
-        value: '2',
-        defaultSelected,
-        selected: undefined,
-        multiple: true,
-      })
-    )
-
-    const onChange = result.current.onChange
-
-    expect(result.current).toEqual({
-      role: 'option',
-      name: 'name',
-      value: '2',
-      defaultSelected,
-      selected: undefined,
+  const { result } = renderHook(() =>
+    useOption({
+      value: '1',
+      defaultSelected: false,
       multiple: true,
-      onChange: expect.any(Function),
+      disabled: true,
+      onChange,
+      onClick,
     })
+  )
 
-    defaultSelected = true
-    rerender()
-    expect(result.current.defaultSelected).toBe(true)
-    expect(result.current.selected).toBe(undefined)
-
-    await act(() => onChange?.(createEvent({}), true))
-    expect(result.current.defaultSelected).toBe(true)
-    expect(result.current.selected).toBe(undefined)
-  }
-
-  {
-    let defaultSelected: boolean | undefined = true
-
-    const { result, rerender } = renderHook(() =>
-      useOption<ItemProps>({
-        name: 'name',
-        value: '3',
-        defaultSelected,
-        selected: undefined,
-        multiple: true,
-      })
-    )
-
-    const onChange = result.current.onChange
-
-    expect(result.current).toEqual({
-      role: 'option',
-      name: 'name',
-      value: '3',
-      defaultSelected,
-      selected: undefined,
-      multiple: true,
-      onChange: expect.any(Function),
-    })
-
-    defaultSelected = false
-    rerender()
-    expect(result.current.defaultSelected).toBe(false)
-    expect(result.current.selected).toBe(undefined)
-
-    await act(() => onChange?.(createEvent({}), false))
-    expect(result.current.defaultSelected).toBe(false)
-    expect(result.current.selected).toBe(undefined)
-  }
+  expect(result.current.disabled).toBe(true)
+  expect(result.current.selected).toBeUndefined()
+  expect(result.current.props).toMatchObject({
+    role: 'option',
+    'aria-selected': undefined,
+    'aria-disabled': true,
+    tabIndex: -1,
+    onClick: undefined,
+  })
+  expect(result.current.props).not.toHaveProperty('disabled')
 })
 
 test('tracks the selected prop while controlled', async () => {
-  {
-    let selected: boolean | undefined = undefined
+  let selected: boolean | undefined = undefined
+  const onChange = vi.fn()
 
-    const { result, rerender } = renderHook(() =>
+  const { result, rerender } = renderHook(() =>
+    useOption({
+      name: 'name',
+      value: '1',
+      selected,
+      multiple: true,
+      onChange,
+    })
+  )
+
+  expect(result.current.selected).toBeUndefined()
+
+  selected = true
+  rerender()
+  expect(result.current.selected).toBe(true)
+
+  selected = false
+  rerender()
+  expect(result.current.selected).toBe(false)
+
+  await act(() => result.current.props.onClick?.(createEvent({})))
+
+  expect(result.current.selected).toBe(false)
+  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ detail: 0 }), true)
+
+  onChange.mockImplementationOnce((ev: React.SyntheticEvent) => ev.preventDefault())
+  await act(() => result.current.props.onClick?.(createEvent({})))
+
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ detail: 0 }), true)
+})
+
+test('reports click and change events without a form context', async () => {
+  const onChange = vi.fn()
+  const onClick = vi.fn()
+
+  const { result } = renderHook(() =>
+    useOption({
+      name: 'name',
+      value: '1',
+      defaultSelected: false,
+      onChange,
+      onClick,
+    })
+  )
+
+  expect(result.current.selected).toBeUndefined()
+
+  await act(() => result.current.props.onClick?.(createEvent({ detail: 1 })))
+
+  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ detail: 1 }), true)
+  expect(onClick).toHaveBeenCalledWith(expect.objectContaining({ detail: 1 }))
+})
+
+test('ignores a click when onClick prevents the default', async () => {
+  const onChange = vi.fn()
+  const onClick = vi.fn().mockImplementationOnce((ev) => ev.preventDefault())
+  const item = createRef<HTMLDivElement>()
+
+  render(
+    <Page name='name' defaultValue={undefined} onChange={onChange}>
+      <Option name='name' value='1' ref={item} onClick={onClick}>
+        Item 1
+      </Option>
+    </Page>
+  )
+
+  await act(() => item.current?.click())
+
+  expect(item.current).toHaveAttribute('aria-selected', 'false')
+  expect(onChange).not.toHaveBeenCalled()
+  expect(onClick).toHaveBeenCalledTimes(1)
+
+  await act(() => item.current?.click())
+
+  expect(item.current).toHaveAttribute('aria-selected', 'true')
+  expect(onChange).toHaveBeenCalledTimes(1)
+})
+
+test('keeps the value unchanged when change is prevented', async () => {
+  const onChange = vi.fn().mockImplementationOnce((ev) => ev.preventDefault())
+  const groupOnChange = vi.fn()
+  const item = createRef<HTMLDivElement>()
+
+  render(
+    <Page name='name' defaultValue={undefined} onChange={groupOnChange}>
+      <Option name='name' value='1' ref={item} onChange={onChange}>
+        Item 1
+      </Option>
+    </Page>
+  )
+
+  await act(() => item.current?.click())
+
+  expect(item.current).toHaveAttribute('aria-selected', 'false')
+  expect(onChange).toHaveBeenCalledTimes(1)
+  expect(groupOnChange).not.toHaveBeenCalled()
+})
+
+test('closes the overlay after a single selection change unless disabled by multiple', async () => {
+  const toggle = vi.fn()
+  const overlay = { toggle } as Partial<Overlay> as Overlay
+  const onChange = vi.fn()
+
+  function Wrapper(props: React.PropsWithChildren) {
+    return createElement(OverlayContext, { value: overlay }, props.children)
+  }
+
+  const single = renderHook(
+    () => useOption({ name: 'name', value: '1', defaultSelected: false, onChange }),
+    { wrapper: Wrapper }
+  )
+
+  await act(() => single.result.current.props.onClick?.(createEvent({ detail: 1 })))
+
+  expect(toggle).toHaveBeenCalledWith(expect.objectContaining({ detail: 1 }), false, 'close')
+
+  toggle.mockClear()
+
+  const multiple = renderHook(
+    () =>
       useOption({
         name: 'name',
         value: '1',
-        defaultSelected: undefined,
-        selected,
+        defaultSelected: false,
         multiple: true,
-      })
-    )
+        onChange,
+      }),
+    { wrapper: Wrapper }
+  )
 
-    expect(result.current).toEqual({
+  await act(() => multiple.result.current.props.onClick?.(createEvent({ detail: 1 })))
+
+  expect(toggle).not.toHaveBeenCalled()
+})
+
+test('inherits the group name and selected state from context', () => {
+  const onChange = vi.fn() as unknown as NonNullable<
+    React.ContextType<typeof FormContext>
+  >['onChange']
+
+  function wrapperFor(name: string | undefined, value: Record<string, unknown>) {
+    return function Wrapper(props: React.PropsWithChildren) {
+      return createElement(FormContext, { value: { name, value, onChange } }, props.children)
+    }
+  }
+
+  expect(
+    renderHook(() => useOption({ value: '1' }), { wrapper: wrapperFor('size', {}) }).result.current
+  ).toMatchObject({
+    selected: false,
+    props: {
       role: 'option',
-      name: 'name',
       value: '1',
-      defaultSelected: undefined,
-      selected: undefined,
-      multiple: true,
-      onChange: expect.any(Function),
-    })
+      'aria-selected': false,
+    },
+  })
 
-    selected = true
-    rerender()
-    expect(result.current.defaultSelected).toBe(undefined)
-    expect(result.current.selected).toBe(true)
-
-    selected = undefined
-    rerender()
-    expect(result.current.defaultSelected).toBe(undefined)
-    expect(result.current.selected).toBe(undefined)
-
-    selected = false
-    rerender()
-    expect(result.current.defaultSelected).toBe(undefined)
-    expect(result.current.selected).toBe(false)
-  }
-
-  {
-    let selected: boolean | undefined = false
-
-    const { result, rerender } = renderHook(() =>
-      useOption<ItemProps>({
-        name: 'name',
-        value: '2',
-        defaultSelected: undefined,
-        selected,
-        multiple: true,
-      })
-    )
-
-    const onChange = result.current.onChange
-
-    expect(result.current).toEqual({
+  expect(
+    renderHook(() => useOption({ value: '1' }), { wrapper: wrapperFor('size', { size: '1' }) })
+      .result.current
+  ).toMatchObject({
+    selected: true,
+    props: {
       role: 'option',
-      name: 'name',
-      value: '2',
-      defaultSelected: undefined,
-      selected: false,
-      multiple: true,
-      onChange: expect.any(Function),
-    })
+      value: '1',
+      'aria-selected': true,
+    },
+  })
+})
 
-    selected = true
-    rerender()
-    expect(result.current.defaultSelected).toBe(undefined)
-    expect(result.current.selected).toBe(true)
+test('uses defaultSelected from the form context', () => {
+  const onChange = vi.fn() as unknown as NonNullable<
+    React.ContextType<typeof FormContext>
+  >['onChange']
 
-    await act(() => onChange?.(createEvent({}), false))
-    expect(result.current.defaultSelected).toBe(undefined)
-    expect(result.current.selected).toBe(true)
-  }
-
-  {
-    let selected: boolean | undefined = true
-
-    const { result, rerender } = renderHook(() =>
-      useOption<ItemProps>({
-        name: 'name',
-        value: '3',
-        defaultSelected: undefined,
-        selected,
-        multiple: true,
-      })
+  function Wrapper(props: React.PropsWithChildren) {
+    return createElement(
+      FormContext,
+      { value: { name: 'size', value: {}, onChange } },
+      props.children
     )
-
-    const onChange = result.current.onChange
-
-    expect(result.current).toEqual({
-      role: 'option',
-      name: 'name',
-      value: '3',
-      defaultSelected: undefined,
-      selected: true,
-      multiple: true,
-      onChange: expect.any(Function),
-    })
-
-    selected = false
-    rerender()
-    expect(result.current.defaultSelected).toBe(undefined)
-    expect(result.current.selected).toBe(false)
-
-    await act(() => onChange?.(createEvent({}), true))
-    expect(result.current.defaultSelected).toBe(undefined)
-    expect(result.current.selected).toBe(false)
-  }
-})
-
-test('keeps the value unchanged when click or change is prevented', async () => {
-  const defaultSelected = false
-  const spy1 = vi.fn().mockImplementationOnce((ev) => ev.preventDefault())
-  const spy2 = vi.fn().mockImplementationOnce((ev) => ev.preventDefault())
-
-  const { result } = renderHook(() =>
-    useOption<ItemProps>({
-      name: 'name',
-      value: '0',
-      defaultSelected,
-      multiple: true,
-      onChange: spy2,
-      onClick: spy1,
-    })
-  )
-
-  const onChange = result.current.onChange
-  const onClick = result.current.onClick
-
-  expect(result.current).toEqual({
-    role: 'option',
-    name: 'name',
-    value: '0',
-    defaultSelected,
-    selected: undefined,
-    multiple: true,
-    onChange: expect.any(Function),
-    onClick: expect.any(Function),
-  })
-
-  await act(() => onClick?.(createEvent({})))
-  expect(result.current.defaultSelected).toBe(defaultSelected)
-  expect(result.current.selected).toBe(undefined)
-
-  await act(() => onClick?.(createEvent({})))
-  expect(result.current.defaultSelected).toBe(defaultSelected)
-  expect(result.current.selected).toBe(undefined)
-
-  await act(() => onChange?.(createEvent({}), true))
-  expect(result.current.defaultSelected).toBe(defaultSelected)
-  expect(result.current.selected).toBe(undefined)
-
-  await act(() => onChange?.(createEvent({}), true))
-  expect(result.current.defaultSelected).toBe(defaultSelected)
-  expect(result.current.selected).toBe(undefined)
-
-  expect(spy1).toHaveBeenCalledTimes(2)
-  expect(spy1).toHaveBeenNthCalledWith(1, expect.objectContaining({ defaultPrevented: true }))
-  expect(spy1).toHaveBeenNthCalledWith(2, expect.objectContaining({ defaultPrevented: false }))
-  expect(spy2).toHaveBeenCalledTimes(2)
-  expect(spy2).toHaveBeenNthCalledWith(1, expect.objectContaining({ defaultPrevented: true }), true)
-  expect(spy2).toHaveBeenNthCalledWith(
-    2,
-    expect.objectContaining({ defaultPrevented: false }),
-    true
-  )
-})
-
-test('ignores changes while disabled', async () => {
-  const defaultSelected = false
-  let disabled = true
-  const spy = vi.fn()
-
-  const { result, rerender } = renderHook(() =>
-    useOption<ItemProps>({
-      name: 'name',
-      value: '0',
-      defaultSelected,
-      multiple: true,
-      disabled,
-      onChange: spy,
-    })
-  )
-
-  let onChange = result.current.onChange
-
-  expect(result.current).toEqual({
-    role: 'option',
-    name: 'name',
-    value: '0',
-    defaultSelected,
-    selected: undefined,
-    multiple: true,
-    disabled,
-    onChange: expect.any(Function),
-  })
-
-  await act(() => onChange?.(createEvent({}), true))
-  expect(result.current.defaultSelected).toBe(defaultSelected)
-  expect(result.current.selected).toBe(undefined)
-  expect(result.current.disabled).toBe(disabled)
-
-  disabled = false
-  rerender()
-  onChange = result.current.onChange
-
-  await act(() => onChange?.(createEvent({}), true))
-  expect(result.current.defaultSelected).toBe(defaultSelected)
-  expect(result.current.selected).toBe(undefined)
-  expect(result.current.disabled).toBe(disabled)
-
-  expect(spy).toHaveBeenCalledTimes(1)
-  expect(spy).toHaveBeenCalledWith(expect.objectContaining({ defaultPrevented: false }), true)
-})
-
-test('inherits the group name from context', async () => {
-  let name: string | undefined = undefined
-
-  const wrapper = function Wrapper(props: React.PropsWithChildren) {
-    return useGroup({ name, ...props }).props.children
   }
 
-  expect(renderHook(() => useOption({ value: '1' }), { wrapper }).result.current).toEqual({
-    role: 'option',
-    name: expect.stringMatching(/^group-[a-z0-9]{8}$/),
-    value: '1',
-    selected: false,
-    onChange: expect.any(Function),
+  const { result } = renderHook(() => useOption({ value: 'medium', defaultSelected: true }), {
+    wrapper: Wrapper,
   })
 
-  name = 'name'
+  expect(result.current.selected).toBe(true)
+  expect(result.current.props['aria-selected']).toBe(true)
+})
 
-  expect(renderHook(() => useOption({ value: '1' }), { wrapper }).result.current).toEqual({
-    role: 'option',
-    name: 'name',
-    value: '1',
-    selected: false,
-    onChange: expect.any(Function),
-  })
+test('uses the group default value while uncontrolled', () => {
+  const onChange = vi.fn()
+  const item = createRef<HTMLDivElement>()
+
+  render(
+    <Page name='name' defaultValue={'1'} onChange={onChange}>
+      <Option name='name' value='1' ref={item}>
+        Item 1
+      </Option>
+    </Page>
+  )
+
+  expect(item.current).toHaveAttribute('aria-selected', 'true')
 })
 
 test('selects one option at a time when uncontrolled', async () => {

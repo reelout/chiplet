@@ -2,7 +2,7 @@
 import clsx from 'clsx'
 import { useLayoutEffect, type JSX } from 'react'
 import { FormContext } from '../../hook/form/context'
-import { useAutoComplete, type AutoCompleteOptions } from '../../hook/form/useAutoComplete'
+import { useAutoComplete, type UseAutoCompleteProps } from '../../hook/form/useAutoComplete'
 import { highlightName } from '../../hook/document/useHighlight.css'
 import { ChevronDown24Regular } from '../icon'
 import { Input, type InputProps } from '../input/Input'
@@ -13,8 +13,8 @@ import { menuListClass } from '../menu/Menu.css'
 
 export interface AutoCompleteProps<T extends string>
   extends
-    Omit<InputProps, keyof AutoCompleteOptions<T>>,
-    Omit<AutoCompleteOptions<T>, 'ref'>,
+    Omit<InputProps, keyof UseAutoCompleteProps<T>>,
+    Omit<UseAutoCompleteProps<T>, 'ref'>,
     React.RefAttributes<AutoComplete> {
   options?: readonly Option<T>[] | undefined
   icon?: JSX.Element | null | undefined
@@ -40,26 +40,27 @@ export function AutoComplete<T extends string>(props: AutoCompleteProps<T>) {
     }
   }, [select.highlight])
 
+  const { slot } = props
+  const { icon, ...attrs } = { ...select.input.props, icon: props.icon }
+
+  const after =
+    icon !== undefined ? (
+      icon
+    ) : attrs.after !== undefined ? (
+      attrs.after
+    ) : (
+      <ChevronDown24Regular
+        {...slot?.icon}
+        className={clsx(inputAfterClass, slot?.icon?.className)}
+      />
+    )
+
   return (
     <Popover
       {...select.popover.props}
       elementType='ul'
       className={clsx(menuListClass, select.popover.props.className)}
-      anchor={
-        <Input
-          {...select.input.props}
-          after={
-            props.icon !== undefined ? (
-              props.icon
-            ) : (
-              <ChevronDown24Regular
-                {...props.slot?.icon}
-                className={clsx(inputAfterClass, props.slot?.icon?.className)}
-              />
-            )
-          }
-        />
-      }
+      anchor={<Input {...attrs} after={after} />}
     >
       <FormContext value={select.context}>
         {select.options?.map(({ label, ...option }, index) => (
