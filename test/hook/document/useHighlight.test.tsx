@@ -1,7 +1,8 @@
 import { useHighlight } from '#hook/document/useHighlight'
+import { highlightName } from '#hook/document/useHighlight.css'
 import { renderHook } from '@testing-library/react'
 import { act, type RefObject } from 'react'
-import { beforeAll, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import { createElement } from '../../support/createElement'
 
 function toArray(highlight: Highlight | null | undefined) {
@@ -18,6 +19,10 @@ function toArray(highlight: Highlight | null | undefined) {
 beforeAll(() => {
   globalThis.Highlight ??= Set as unknown as typeof Highlight
   vi.useFakeTimers({ shouldAdvanceTime: true })
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
 })
 
 test('returns undefined unless the pattern is non-empty and the node has a match', async () => {
@@ -190,4 +195,36 @@ test('clears the highlight when mutations remove all matches', async () => {
     expect(result.current).toBe(undefined)
     expect(toArray(result.current)).toBe(null)
   }
+})
+
+test('registers the highlight in CSS.highlights and clears it on cleanup', async () => {
+  const highlights = new Map<string, Highlight>()
+  vi.stubGlobal('CSS', { highlights })
+
+  let pattern = 'ab'
+  const el = document.createElement('div')
+  el.textContent = 'abc'
+  const ref = { current: el }
+  const { result, rerender, unmount } = renderHook(() => useHighlight(pattern, ref))
+
+  await act(() => vi.runOnlyPendingTimersAsync())
+
+  expect(result.current).toBeInstanceOf(Highlight)
+  expect(highlights.get(highlightName)).toBe(result.current)
+
+  pattern = ''
+  rerender()
+  await act(() => vi.runOnlyPendingTimersAsync())
+
+  expect(highlights.has(highlightName)).toBe(false)
+
+  pattern = 'ab'
+  rerender()
+  await act(() => vi.runOnlyPendingTimersAsync())
+
+  expect(highlights.get(highlightName)).toBe(result.current)
+
+  unmount()
+
+  expect(highlights.has(highlightName)).toBe(false)
 })

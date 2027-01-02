@@ -1,7 +1,14 @@
 import { AutoComplete } from '#component/select/AutoComplete'
+import { inputRecipe } from '#component/input/Input.css'
 import { fireEvent, render } from '@testing-library/react'
 import { act } from 'react'
 import { beforeAll, expect, test, vi } from 'vitest'
+
+vi.mock(import('#component/input/Input'), () => ({
+  Input: () => {
+    throw new Error('AutoComplete must render its own input instead of composing Input')
+  },
+}))
 
 function toArray() {
   return Array.from(CSS.highlights.values()).flatMap((highlight) => {
@@ -39,6 +46,20 @@ test('renders an input combobox and a listbox of option items', () => {
   expect(getByRole('listbox')).toBeInstanceOf(HTMLUListElement)
   expect(getByRole('option', { name: '001' })).toBeInstanceOf(HTMLLIElement)
   expect(getByRole('option', { name: '002' })).toBeInstanceOf(HTMLLIElement)
+})
+
+test('renders the shared input root directly without composing Input', () => {
+  const { getByRole } = render(
+    <AutoComplete className='root' slot={{ input: { id: 'autocomplete-input' } }} />
+  )
+
+  const input = getByRole('combobox')
+
+  expect(input).toHaveAttribute('id', 'autocomplete-input')
+  expect(input.parentElement).toHaveClass(
+    inputRecipe({ variant: 'primary', size: 'medium' }),
+    'root'
+  )
 })
 
 test('accepts the icon from either the slot or the icon prop without forwarding it', () => {

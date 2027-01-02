@@ -2,6 +2,7 @@
 import { useCallback, useLayoutEffect, useState } from 'react'
 import { refValue, type RefValue } from '../react/refValue'
 import { useRegExp } from '../react/useRegExp'
+import { highlightName } from './useHighlight.css'
 
 export function useHighlight(pattern: string | undefined, ref: RefValue<Node> | undefined) {
   const RE = useRegExp(pattern, 'gi')
@@ -71,6 +72,20 @@ export function useHighlight(pattern: string | undefined, ref: RefValue<Node> | 
       observer.disconnect()
     }
   }, [apply, ref])
+
+  useLayoutEffect(() => {
+    if (!highlight) return
+
+    const highlights = typeof CSS === 'undefined' ? undefined : CSS.highlights
+
+    if (!highlights) return
+
+    highlights.set(highlightName, highlight)
+
+    return () => {
+      highlights.delete(highlightName)
+    }
+  }, [highlight])
 
   return highlight
 }
